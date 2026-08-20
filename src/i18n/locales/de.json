@@ -270,6 +270,7 @@
   "tour.skip": "Überspringen",
   "tour.subtitle": "Ein kurzer Blick auf die Möglichkeiten. Dauert nur ein paar Sekunden.",
   "tour.title": "Willkommen bei Chimer",
+  "whatsNew.count": "{count} Änderungen in dieser Version",
   "whatsNew.subtitle": "Das hat sich seit Ihrer vorherigen Version geändert.",
   "whatsNew.title": "Neu in Version {version}",
   "window.close": "Schließen",

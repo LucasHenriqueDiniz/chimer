@@ -7,6 +7,7 @@ import {
   type ReleaseInfo,
 } from "../../services/releases/releaseService";
 import { useT } from "../../i18n";
+import brandIcon from "../../assets/brand-icon.png";
 import styles from "./Onboarding.module.css";
 
 /**
@@ -54,6 +55,19 @@ export function WhatsNewDialog({ open, onClose }: { open: boolean; onClose: () =
         </Button>
       }
     >
+      {/*
+        A banner rather than opening straight into a wall of bullets. It uses
+        the brand gradient and the app icon that already ship with the app —
+        no new asset to keep in sync with the palette.
+      */}
+      <div className={styles.releaseBanner}>
+        <img className={styles.releaseIcon} src={brandIcon} alt="" aria-hidden="true" />
+        <div>
+          <p className={styles.releaseVersion}>{getCurrentVersion()}</p>
+          <p className={styles.releaseCount}>{t("whatsNew.count", { count: release.notes.length })}</p>
+        </div>
+      </div>
+
       <ul className={styles.notes}>
         {release.notes.map((note) => (
           <li key={note}>{note}</li>
