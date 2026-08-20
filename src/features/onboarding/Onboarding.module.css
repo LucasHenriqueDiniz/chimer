@@ -53,6 +53,50 @@
   background: var(--accent);
 }
 
+/*
+ * Carries the brand gradient, which is the one place in the app it appears at
+ * this size. White text is fixed here on purpose: the gradient is the same in
+ * both themes, so the pairing does not change with them.
+ */
+.releaseBanner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  /*
+   * Not --brand-gradient. That one ends at #f0997b, where white text measures
+   * 1.97:1 — the same trap the site's download card had. This keeps the same
+   * warm-to-pink journey but deep enough that white clears 5.4:1 at every
+   * point along it. The brand gradient stays as-is for fills carrying no text.
+   */
+  background: linear-gradient(135deg, #b4453a, #9c2b50);
+}
+
+.releaseIcon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-md);
+  /* The icon is light-on-transparent; a scrim keeps it readable. */
+  background: rgba(26, 26, 26, 0.22);
+}
+
+.releaseVersion {
+  margin: 0;
+  font: var(--text-xl);
+  color: #ffffff;
+}
+
+.releaseCount {
+  margin: var(--space-1) 0 0;
+  font: var(--text-xs);
+  /* 0.85 measured 4.39:1 against the gradient's lighter stop, just under AA;
+     0.94 clears it while still reading as secondary. */
+  color: rgba(255, 255, 255, 0.94);
+}
+
 .notes {
   display: flex;
   flex-direction: column;
