@@ -1,5 +1,6 @@
 import type { PackEventAssignment } from "../../types/soundEvent";
 import type { SoundPack } from "../../types/pack";
+import { migrateEventId } from "../eventIdCompat";
 
 /**
  * Local-only pack storage. Custom packs never leave the machine — no upload,
@@ -48,12 +49,38 @@ function slugify(name: string): string {
   return slug || "pack";
 }
 
+/**
+ * Repoints assignments at event ids the catalog has since re-spelled (see
+ * eventIdCompat). A custom pack keeps its own assignments, so a stale id
+ * survives here indefinitely: the editor stops showing the sound, and apply
+ * still writes it to a registry key nothing reads.
+ */
+function migrateEventIds(packs: SoundPack[]): { packs: SoundPack[]; changed: boolean } {
+  let changed = false;
+  const migrated = packs.map((pack) => {
+    let packChanged = false;
+    const assignments = (pack.assignments ?? []).map((assignment): PackEventAssignment => {
+      const eventId = migrateEventId(assignment.eventId);
+      if (eventId === assignment.eventId) return assignment;
+      packChanged = true;
+      return { ...assignment, eventId };
+    });
+    if (!packChanged) return pack;
+    changed = true;
+    return { ...pack, assignments };
+  });
+  return { packs: migrated, changed };
+}
+
 function readAll(): SoundPack[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as SoundPack[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    const { packs, changed } = migrateEventIds(parsed as SoundPack[]);
+    if (changed) writeAll(packs);
+    return packs;
   } catch {
     return [];
   }

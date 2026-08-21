@@ -105,19 +105,23 @@ export const SOUND_EVENT_CATALOG: EventFriendlyMeta[] = [
     category: "power",
   },
 
-  // Explorer
+  // Explorer. The first three live under the `Explorer` app in the registry,
+  // not `.Default` — HKCU\AppEvents\Schemes\Apps\.Default has no key for
+  // them at all. Getting this wrong is silent: `apply_sound` creates the
+  // missing `.Default\<event>` key, writes to it, reports success, and the
+  // sound the user actually hears never changes.
   {
-    id: { app: ".Default", event: "Navigating" },
+    id: { app: "Explorer", event: "Navigating" },
     friendlyName: "Explorer navigation",
     category: "explorer",
   },
   {
-    id: { app: ".Default", event: "EmptyRecycleBin" },
+    id: { app: "Explorer", event: "EmptyRecycleBin" },
     friendlyName: "Empty Recycle Bin",
     category: "explorer",
   },
   {
-    id: { app: ".Default", event: "BlockedPopup" },
+    id: { app: "Explorer", event: "BlockedPopup" },
     friendlyName: "Pop-up blocked",
     category: "explorer",
   },

@@ -1,5 +1,6 @@
 import type { PackEventAssignment, WindowsEventId } from "../../types/soundEvent";
 import { eventKey } from "../../types/soundEvent";
+import { migrateEventKey } from "../eventIdCompat";
 
 /**
  * Per-pack event overrides, persisted locally.
@@ -25,6 +26,30 @@ export type EventOverride = Pick<
 
 type OverrideStore = Record<string, Record<string, EventOverride>>;
 
+/**
+ * Rewrites keys the catalog has since re-spelled (see eventIdCompat). An
+ * override under a stale key matches nothing, so it would be dropped in
+ * silence — the user's edit simply reverts with no way to tell why.
+ */
+function migrateKeys(store: OverrideStore): { store: OverrideStore; changed: boolean } {
+  let changed = false;
+  const migrated: OverrideStore = {};
+  for (const [packId, forPack] of Object.entries(store)) {
+    const forPackMigrated: Record<string, EventOverride> = {};
+    for (const [key, override] of Object.entries(forPack ?? {})) {
+      const migratedKey = migrateEventKey(key);
+      if (migratedKey !== key) {
+        changed = true;
+        // A correctly-keyed entry written after the fix is the newer edit.
+        if (migratedKey in forPack) continue;
+      }
+      forPackMigrated[migratedKey] = override;
+    }
+    migrated[packId] = forPackMigrated;
+  }
+  return { store: migrated, changed };
+}
+
 function readAll(): OverrideStore {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -32,7 +57,10 @@ function readAll(): OverrideStore {
     const parsed: unknown = JSON.parse(raw);
     // A hand-edited or half-written value should cost the user their
     // overrides, not the whole screen.
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as OverrideStore) : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const { store, changed } = migrateKeys(parsed as OverrideStore);
+    if (changed) writeAll(store);
+    return store;
   } catch {
     return {};
   }
