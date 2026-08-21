@@ -1,5 +1,14 @@
 import type { SoundPack } from "../types/pack";
 import type { EventAssignmentState, PackEventAssignment } from "../types/soundEvent";
+import { SOUND_EVENT_CATALOG } from "./soundEventCatalog";
+
+/**
+ * Most events live under `.Default`, but the Explorer ones don't — and an
+ * assignment whose `app` disagrees with the catalog's is silently dropped by
+ * every lookup (they all key on `eventKey`). Reading the app back out of the
+ * catalog keeps the two from drifting instead of repeating the exceptions.
+ */
+const APP_BY_EVENT = new Map(SOUND_EVENT_CATALOG.map((m) => [m.id.event, m.id.app]));
 
 function a(
   event: string,
@@ -7,7 +16,12 @@ function a(
   fileName?: string,
   durationMs?: number,
 ): PackEventAssignment {
-  return { eventId: { app: ".Default", event }, state, fileName, durationMs };
+  return {
+    eventId: { app: APP_BY_EVENT.get(event) ?? ".Default", event },
+    state,
+    fileName,
+    durationMs,
+  };
 }
 
 /** None of the hand-authored packs below assign window-action sounds — added later than the rest of the catalog. */

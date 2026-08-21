@@ -167,6 +167,16 @@ function normalize(fileName) {
 
 const ev = (event) => ({ app: ".Default", event });
 
+/**
+ * Explorer's own events. They are NOT under `.Default` in the registry —
+ * HKCU\AppEvents\Schemes\Apps\.Default has no key for any of the three —
+ * so a file mapped to `.Default\<event>` is written to a key Windows never
+ * reads, with no error to show for it. Must stay in step with the `Explorer`
+ * entries in src/mocks/soundEventCatalog.ts: the app matches assignments to
+ * events by the full `<app>\<event>` key, and a mismatch drops the file.
+ */
+const explorerEv = (event) => ({ app: "Explorer", event });
+
 // Ordered most-specific-first: the first match wins.
 const KEYWORD_TABLE = [
   { match: ["battery critical", "critical battery"], events: [ev("CriticalBatteryAlarm")] },
@@ -181,17 +191,17 @@ const KEYWORD_TABLE = [
   { match: ["notify calendar"], events: [ev("Notification.Reminder")] },
   { match: ["notify email"], events: [ev("Notification.Mail")] },
   { match: ["notify messaging"], events: [ev("Notification.IM")] },
-  { match: ["notify system generic"], events: [ev("BlockedPopup")] },
+  { match: ["notify system generic"], events: [explorerEv("BlockedPopup")] },
   { match: ["message nudge"], events: [ev("Notification.IM")] },
   { match: ["new mail", "newmail", "email", "mail"], events: [ev("Notification.Mail")] },
   { match: ["new message", "message"], events: [ev("Notification.IM")] },
   { match: ["reminder"], events: [ev("Notification.Reminder")] },
   { match: ["notify"], events: [ev("Notification.Default")] },
   { match: ["account control", "uac"], events: [ev("WindowsUAC")] },
-  { match: ["balloon", "ballo"], events: [ev("BlockedPopup")] },
-  { match: ["pop up blocked", "popup blocked", "blocked popup", "blockedpopup"], events: [ev("BlockedPopup")] },
-  { match: ["recycle", "empty"], events: [ev("EmptyRecycleBin")] },
-  { match: ["navigat"], events: [ev("Navigating")] },
+  { match: ["balloon", "ballo"], events: [explorerEv("BlockedPopup")] },
+  { match: ["pop up blocked", "popup blocked", "blocked popup", "blockedpopup"], events: [explorerEv("BlockedPopup")] },
+  { match: ["recycle", "empty"], events: [explorerEv("EmptyRecycleBin")] },
+  { match: ["navigat"], events: [explorerEv("Navigating")] },
   { match: ["minimize"], events: [ev("Minimize")] },
   { match: ["maximize"], events: [ev("Maximize")] },
   { match: ["open"], events: [ev("Open")] },

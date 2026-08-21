@@ -116,6 +116,18 @@ Two things here are non-obvious and already solved — don't regress on them:
    empty value. `some_silent_event()` is the counterpart — use it when you
    add write-path coverage.
 
+4. **`<app>` is not always `.Default`.** Three of the catalogued events —
+   `Navigating`, `EmptyRecycleBin` and `BlockedPopup` — live under
+   `Explorer`, and `.Default` has no key for them at all. `apply_sound` uses
+   `create()`, so pointing one of them at `.Default` doesn't fail: it makes
+   the missing key, writes into it, reports success, and the sound the user
+   hears never changes. The app id is spelled in two places that must agree —
+   `src/mocks/soundEventCatalog.ts` and the `KEYWORD_TABLE` in
+   `scripts/build-catalog.mjs` — because assignments are matched to events by
+   the full `<app>\<event>` key, and a mismatch silently drops the file to
+   "Windows default". `src/services/eventIdCompat.ts` repairs ids already
+   saved under the old spelling; leave it in place while old profiles exist.
+
 Security boundaries the app promises on the landing page and in the
 README — **don't break any of them**: nothing outside `HKCU`, no system
 file touched, no privilege elevation, and a backup before every write.
