@@ -104,6 +104,8 @@ async function launch(asIs = false) {
     await sleep(500);
   }
   if (!p) throw new Error('a janela nao respondeu');
+  // A slow machine answers while the window is still blank, and then the page changes under us.
+  await p.waitForURL(/tauri\.localhost/, { timeout: 60000 }); await p.waitForLoadState('load');
   await p.waitForTimeout(2500);
   if (asIs) return;
   if ((await p.evaluate(() => localStorage.getItem('sounddeck.lang'))) !== 'en') { await p.evaluate(() => localStorage.setItem('sounddeck.lang', 'en')); await p.reload(); await p.waitForTimeout(2500); }
