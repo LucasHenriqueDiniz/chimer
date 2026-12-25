@@ -88,6 +88,11 @@ pub fn let_notifications_read(folder: &Path) -> std::io::Result<()> {
     })?;
     // `current` points inside the descriptor, so this has to outlive its use.
     let _descriptor = Local(descriptor);
+    // No list at all means everyone may do everything, as on a disk without
+    // permissions. A list with only our entries would lock the person out.
+    if current.is_null() {
+        return Ok(());
+    }
 
     let mut merged: *mut ACL = null_mut();
     check(unsafe {
@@ -123,8 +128,10 @@ mod tests {
         let bytes = std::fs::read(&out).expect("saved");
         let _ = std::fs::remove_file(&out);
         let units: Vec<u16> = bytes
-            .chunks_exact(2)
-            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|pair| u16::from_le_bytes(*pair))
             .collect();
         String::from_utf16_lossy(&units)
     }
