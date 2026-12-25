@@ -1,4 +1,5 @@
 pub mod backups;
+pub mod file_access;
 pub mod pack_download;
 pub mod sound_file;
 pub mod windows_sound;
@@ -334,8 +335,21 @@ pub fn run_uninstall_step() -> Option<i32> {
     })
 }
 
+/// Here and not when a pack is applied, so the sounds an earlier version left in
+/// use are heard too.
+fn open_packs_to_notifications() {
+    let Ok(dirs) = data_dirs() else { return };
+    let opened = std::fs::create_dir_all(&dirs.packs)
+        .and_then(|()| file_access::let_notifications_read(&dirs.packs));
+    // Every other sound still plays, so this is no reason not to open.
+    if let Err(err) = opened {
+        eprintln!("notifications won't play pack sounds: {err}");
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    open_packs_to_notifications();
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
