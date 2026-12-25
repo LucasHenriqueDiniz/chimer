@@ -51,7 +51,11 @@ public static class Snd {
   public static string State() { var r = new List<string>(); foreach (var d in Outs()) { bool m; ((IVol)Act(d, "5CDF2C82-841E-4546-9722-0CF74078229A")).GetMute(out m); r.Add(Id(d) + "=" + (m ? "mudo" : "aberto")); } return string.Join(";", r); }
   public static void Mute(string id, bool on) { var g = Guid.Empty; foreach (var d in Outs()) if (id == "*" || Id(d) == id) ((IVol)Act(d, "5CDF2C82-841E-4546-9722-0CF74078229A")).SetMute(on, ref g); }
   public static float Loudest() { float x = 0; foreach (var d in Outs()) { float p; ((IMeter)Act(d, "C02216F6-8C67-4B5B-9D00-D008E73E0064")).GetPeakValue(out p); x = Math.Max(x, p); } return x; }
-  static List<IMeter> Sys() { var l = new List<IMeter>(); foreach (var d in Outs()) { ISessEnum e; int n; ((IMgr)Act(d, "77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F")).GetSessionEnumerator(out e); e.GetCount(out n); for (int i = 0; i < n; i++) { object s; e.GetSession(i, out s); if (((ISess2)s).IsSystemSoundsSession() == 0) l.Add((IMeter)s); } } return l; }
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  static uint own = 0;
+  // A window command on Chimer's own window, and what was heard from it or from the system.
+  public static string Win(int pid, int command, int ms) { own = (uint)pid; var h = System.Diagnostics.Process.GetProcessById(pid).MainWindowHandle; if (h == IntPtr.Zero) return "sem janela"; var m = Sys(); PostMessage(h, 0x112, (IntPtr)command, IntPtr.Zero); return Watch(m, ms); }
+  static List<IMeter> Sys() { var l = new List<IMeter>(); foreach (var d in Outs()) { ISessEnum e; int n; ((IMgr)Act(d, "77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F")).GetSessionEnumerator(out e); e.GetCount(out n); for (int i = 0; i < n; i++) { object s; e.GetSession(i, out s); uint who = 0; try { ((ISess2)s).l(out who); } catch { } if (((ISess2)s).IsSystemSoundsSession() == 0 || (own != 0 && who == own)) l.Add((IMeter)s); } } return l; }
   // Milliseconds with signal and the highest level, in the system sounds only, for one MessageBeep.
   public static string Beep(uint kind, int ms) { var m = Sys(); MessageBeep(kind); return Watch(m, ms); }
   public static string Wait(int ms) { return Watch(Sys(), ms); }
@@ -103,7 +107,7 @@ async function launch() {
   const d = p.locator('dialog[open]'); if (await d.count()) { await d.getByRole('button', { name: /Skip|Close|Done/ }).first().click().catch(() => {}); await sleep(400); }
 }
 async function quit() {
-  const pid = app?.pid; try { await p.locator('header button').last().click({ timeout: 3000 }); } catch { /* closing */ }
+  const pid = app?.pid; try { await p.locator('[data-tauri-drag-region] button[aria-label="Close"]').last().click({ timeout: 3000 }); } catch { /* closing */ }
   for (let i = 0; i < 20 && app.exitCode === null; i++) await sleep(300);
   const alone = app.exitCode !== null; if (!alone) { try { execFileSync('taskkill', ['/F', '/T', '/PID', String(pid)], quiet); } catch { /* gone */ } }
   p = null; await sleep(1200); return alone;
@@ -121,6 +125,12 @@ async function applyPack(name) {
 const wavOk = (f) => { try { const h = Buffer.alloc(12); const fd = fs.openSync(f, 'r'); fs.readSync(fd, h, 0, 12, 0); fs.closeSync(fd); return h.toString('latin1', 0, 4) === 'RIFF' && h.toString('latin1', 8, 12) === 'WAVE'; } catch { return false; } };
 const BEEPS = { SystemHand: 0x10, SystemQuestion: 0x20, SystemExclamation: 0x30, SystemAsterisk: 0x40, '.Default': 0 };
 function played() { if (CI) return {}; mustBeMuted(); return Object.fromEntries(audio(Object.entries(BEEPS).map(([k, v]) => `'${k}=' + [Snd]::Beep(${v}, 3500)`).join('; ')).split(/\r?\n/).map((l) => l.split('='))); }
+
+// XP and Vista have a sound for these. Restored at the end, so the app is left as it was.
+function windowSounds() {
+  if (CI) return {}; mustBeMuted(); const go = { minimizar: 0xF020, 'voltar do minimizado': 0xF120, maximizar: 0xF030, 'voltar do maximizado': 0xF120 };
+  return Object.fromEntries(audio(Object.entries(go).map(([k, v]) => `'${k}=' + [Snd]::Win(${app.pid}, ${v}, 2500)`).join('; ')).split(/\r?\n/).map((l) => l.split('=')));
+}
 
 const run = {
   async audio() { say('som'); fact('saidas', audio('[Snd]::State()')); fact('mais alto agora', audio('[Snd]::Loudest()')); fact('sons do sistema, 300 ms', audio('[Snd]::Wait(300)')); },
@@ -153,6 +163,7 @@ const run = {
 
   async test(setup) {
     if (!fs.existsSync(STATE)) stop('rode "before" primeiro');
+    const had = using().length; if (had) fact('atencao', `o esquema de antes ja usa ${had} arquivos do Chimer: ao desinstalar, a versao nova devolve sons do Windows`);
     const label = path.basename(setup).replace(/[^\w.]+/g, '-').slice(0, 24); const start = currents();
     const step = async (name, fn) => { say(name); try { await fn(); return true; } catch (e) { bad++; console.log('  FALHOU  parou aqui: ' + String(e).slice(0, 900)); try { await shot(`${label}-falhou`); } catch { /* no window */ } return false; } };
     let ok = await step(`instalar ${path.basename(setup)}`, async () => {
@@ -165,7 +176,7 @@ const run = {
     ok &&= await step('aplicar Windows XP', async () => {
       fact('tela', await applyPack('Windows XP')); await shot(`${label}-2-xp`); first = currents(); const u = using(first);
       want('registro mudou', u.length > 5, u.length); want('todo arquivo existe e e WAV', u.every(([, v]) => wavOk(v)), u.filter(([, v]) => !wavOk(v)));
-      if (!CI) { const now = played(); fact('avisos do Windows com o XP', now); want('o Windows toca os sons novos (medido no mudo)', JSON.stringify(now) !== JSON.stringify(silence) && now.SystemHand !== 'silencio'); }
+      if (!CI) { const now = played(); fact('avisos do Windows com o XP', now); want('o Windows toca os sons novos (medido no mudo)', JSON.stringify(now) !== JSON.stringify(silence) && now.SystemHand !== 'silencio'); fact('janela do Chimer', windowSounds()); }
     });
     ok &&= await step('trocar por Windows 98', async () => { fact('tela', await applyPack('Windows 98')); await shot(`${label}-3-98`); const u = using(); want('registro mudou de novo', u.length > 5 && changed(first, currents()).length > 5, u.length); want('todo arquivo existe e e WAV', u.every(([, v]) => wavOk(v)), u.filter(([, v]) => !wavOk(v))); });
     ok &&= await step('fechar e abrir', async () => { want('fechou sozinho', await quit()); await launch(); const l = await card('Windows 98').getAttribute('aria-label'); want('ainda sabe o que esta aplicado', /applied/i.test(l), l); });
