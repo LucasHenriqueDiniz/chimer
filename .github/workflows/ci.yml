@@ -43,6 +43,9 @@ jobs:
       - name: Typecheck and build the frontend
         run: npm run build
 
+      - name: Frontend tests
+        run: npm test
+
       - name: Clippy
         working-directory: src-tauri
         run: cargo clippy --all-targets -- -D warnings
