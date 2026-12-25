@@ -18,18 +18,21 @@ interface LayoutProps {
    * reading location during SSR yields "/" and mismatches on hydration.
    */
   routePath: string;
+  /** Which of the proposed tops the page opens with; see src/hero. */
+  tone?: 'desk' | 'keys';
   children: ReactNode;
 }
 
-export function Layout({ lang, t, downloadHref, onDownload, homeAnchors, routePath, children }: LayoutProps) {
+export function Layout({ lang, t, downloadHref, onDownload, homeAnchors, routePath, tone, children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const home = hrefFor(lang, '/');
   const anchor = (hash: string) => (homeAnchors ? hash : `${home}${hash}`);
 
   return (
-    <main className="site-shell">
+    <main className={tone ? `site-shell tone-${tone}` : 'site-shell'}>
       <div className="grain" aria-hidden="true" />
 
+      <div className="nav-band">
       <nav className="nav container">
         <a href={home} className="brand" aria-label={t('a11y.home')}>
           <img src={ICON_PATH} alt="" className="brand-icon" />
@@ -53,6 +56,7 @@ export function Layout({ lang, t, downloadHref, onDownload, homeAnchors, routePa
           </button>
         </div>
       </nav>
+      </div>
 
       {children}
 

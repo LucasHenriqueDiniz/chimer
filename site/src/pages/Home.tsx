@@ -17,6 +17,15 @@ import { Layout } from '../Layout';
 import { PACKS, PACK_COUNT } from '../packs.generated';
 import type { Lang, Translate, TranslationKey } from '../i18n';
 import { hrefFor } from '../i18n';
+import { DeskHero } from '../hero/DeskHero';
+import { KeysHero } from '../hero/KeysHero';
+
+/**
+ * The two tops being chosen between, one per preview build. Unset, which is
+ * what the live site is built with, keeps the current one.
+ */
+const HERO: string | undefined = import.meta.env.VITE_HERO;
+const TONE = HERO === '1' ? 'desk' : HERO === '2' ? 'keys' : undefined;
 
 /** How many cards show before the grid is expanded. */
 const FEATURED_COUNT = 6;
@@ -75,8 +84,10 @@ export function Home({ lang, t, downloadHref, version, onDownload, notice, dismi
   }));
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} onDownload={onDownload} homeAnchors routePath="/">
-      <section className="hero container" id="top">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} onDownload={onDownload} homeAnchors routePath="/" tone={TONE}>
+      {TONE === 'desk' && <DeskHero lang={lang} t={t} downloadHref={downloadHref} onDownload={onDownload} />}
+      {TONE === 'keys' && <KeysHero lang={lang} t={t} downloadHref={downloadHref} onDownload={onDownload} />}
+      {!TONE && <section className="hero container" id="top">
         <div className="hero-copy">
           <div className="eyebrow"><span className="status-dot" /> {t('h.eyebrow')}</div>
           <h1>{t('h.title')}<br /><em>{t('h.titleEm')}</em></h1>
@@ -114,7 +125,7 @@ export function Home({ lang, t, downloadHref, version, onDownload, notice, dismi
             <div><strong>{t('h.explore')}</strong><small>{t('c.eyebrow')}</small></div>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="ticker" aria-hidden="true">
         <div className="ticker-track">
