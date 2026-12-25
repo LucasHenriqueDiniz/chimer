@@ -1,84 +1,68 @@
 .dialog {
+  width: min(560px, calc(100vw - 40px));
   padding: 0;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-overlay);
-  background: var(--surface-overlay);
-  color: var(--text-primary);
-  width: 90vw;
-  /*
-   * The UA stylesheet gives <dialog> overflow: auto, so the element itself
-   * scrolled alongside .body — a 14px scrollbar wrapped around a 12px one.
-   * .content clips at 82vh and .body is the only thing that should scroll.
-   */
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--deck);
+  color: var(--on-deck);
   overflow: hidden;
+  box-shadow: 0 0 0 3px rgb(255 243 220 / 0.2), 0 30px 80px rgb(0 0 0 / 0.5);
+  --hollow: var(--deck-hollow);
+  --hollow-hover: var(--deck-hover);
 }
 
-.md {
-  max-width: 480px;
-}
-
-.lg {
-  max-width: 640px;
+.dialog[open] {
+  animation: pop 0.32s var(--bounce);
 }
 
 .dialog::backdrop {
   background: var(--scrim);
 }
 
-.content {
+@keyframes pop {
+  0% {
+    transform: translateY(30px) scale(0.94);
+    opacity: 0;
+  }
+}
+
+.sheet {
   display: flex;
   flex-direction: column;
-  max-height: 82vh;
+  max-height: calc(100vh - 60px);
+}
+
+.scene {
+  flex: none;
   overflow: hidden;
 }
 
 .header {
-  padding: var(--space-5) var(--space-6) var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 22px 0 28px;
 }
 
-.title {
-  font: var(--text-xl);
+.header h2 {
+  padding-top: 8px;
+  font-size: 27px;
 }
 
-.description {
-  margin-top: var(--space-1);
-  font: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-/*
- * min-height: 0 is what makes the scrolling work. This is a flex column item,
- * and the default min-height: auto refuses to shrink below the content's
- * height — so the body grew to its full size, .content blew past its 82vh,
- * and the <dialog> itself started scrolling as well. Two scrollbars, one
- * inside the other. Only tall dialogs ever hit it.
- */
+/* min-height: 0 lets this shrink and scroll; without it the dialog itself did. */
 .body {
-  padding: var(--space-5) var(--space-6);
   min-height: 0;
   overflow-y: auto;
+  padding: 12px 28px 6px;
+  font-size: 16px;
+  line-height: 1.45;
+  user-select: text;
 }
 
 .footer {
   display: flex;
   justify-content: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-6);
-  border-top: 1px solid var(--border-subtle);
-}
-
-@starting-style {
-  .dialog[open] {
-    opacity: 0;
-    transform: scale(0.98);
-  }
-}
-
-.dialog[open] {
-  opacity: 1;
-  transform: scale(1);
-  transition: opacity var(--motion-base) var(--ease-standard), transform var(--motion-base) var(--ease-standard),
-    overlay var(--motion-base) allow-discrete, display var(--motion-base) allow-discrete;
+  gap: 10px;
+  padding: 18px 28px 26px;
 }

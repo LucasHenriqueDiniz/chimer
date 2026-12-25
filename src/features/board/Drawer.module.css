@@ -1,0 +1,51 @@
+.drawer {
+  grid-area: deck;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  margin: 0 0 14px 14px;
+  padding: 18px 14px 14px;
+  border-radius: var(--radius-xl);
+  background: var(--deck);
+  color: var(--on-deck);
+  box-shadow: inset 0 -10px 0 rgb(0 0 0 / 0.3), inset 0 0 0 3px rgb(255 243 220 / 0.22);
+  animation: slide 0.3s cubic-bezier(0.3, 1.2, 0.5, 1);
+  --hollow: var(--deck-hollow);
+  --hollow-hover: var(--deck-hover);
+}
+
+@keyframes slide {
+  0% {
+    transform: translateX(-105%);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-left: 6px;
+}
+
+.header h2 {
+  flex: 1;
+  padding-top: 4px;
+  font-size: 21px;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin-right: -10px;
+  padding-right: 4px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.footer {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 8px;
+}

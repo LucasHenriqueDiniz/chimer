@@ -1,162 +1,68 @@
-import { IconButton } from "../components/IconButton";
-import { StatusBanner } from "../components/StatusBanner";
-import { DownloadIcon, HeartIcon, PlugOffIcon, RefreshIcon } from "../components/icons/icons";
-import { ApplyPackDialog } from "../features/apply-pack/ApplyPackDialog";
-import { AppNavigation } from "./AppNavigation";
-import { WindowControls } from "./WindowControls";
-import { useAppState } from "./AppState";
-import { LibraryView } from "./views/LibraryView";
-import { EditorView } from "./views/EditorView";
-import { BackupsView } from "./views/BackupsView";
-import { SettingsView } from "./views/SettingsView";
-import { CreateCustomPackView } from "../features/custom-pack/CreateCustomPackView";
-import { WelcomeTour } from "../features/onboarding/WelcomeTour";
-import { WhatsNewDialog } from "../features/onboarding/WhatsNewDialog";
-import { UpdateNotice, downloadPageUrl } from "../features/onboarding/UpdateNotice";
-import { useUpdateCheck } from "../features/onboarding/useUpdateCheck";
-import styles from "./AppShell.module.css";
-import { useI18n } from "../i18n";
 /*
  * Imported rather than referenced as /favicon.png so Vite emits it with a
- * content hash in the filename. The webview caches by URL and the bucket-style
- * "same path, new bytes" swap is exactly what left the old logo on screen
- * after the icon was replaced; a hashed name makes a stale copy impossible.
+ * content hash in the filename: the webview caches by URL, and "same path, new
+ * bytes" is what left the old logo on screen after the icon was replaced.
  */
 import brandIcon from "../assets/brand-icon.png";
-
-const SUPPORT_URL = "https://lucashdo.com/donate?project=SoundDeck";
+import { ButtonLink } from "../components/Button";
+import { DownloadIcon, HeartIcon } from "../components/icons/icons";
+import { Toast } from "../components/Toast";
+import { ApplyFailed } from "../features/apply-pack/ApplyFailed";
+import { Board } from "../features/board/Board";
+import { Maker } from "../features/maker/Maker";
+import { UpdateNotice } from "../features/onboarding/UpdateNotice";
+import { useUpdateCheck } from "../features/onboarding/useUpdateCheck";
+import { WelcomeTour } from "../features/onboarding/WelcomeTour";
+import { WhatsNewDialog } from "../features/onboarding/WhatsNewDialog";
+import { Saved } from "../features/saved/Saved";
+import { Settings } from "../features/settings/Settings";
+import { Shelves } from "../features/shelves/Shelves";
+import { useI18n } from "../i18n";
+import styles from "./AppShell.module.css";
+import { useAppState } from "./AppState";
+import { Deck } from "./Deck";
+import { downloadPageUrl, SUPPORT_URL } from "./links";
+import { WindowControls } from "./WindowControls";
 
 export function AppShell() {
   const { t, lang } = useI18n();
   const { update, noticeOpen, closeNotice } = useUpdateCheck();
-  const {
-    onboarding,
-    dismissOnboarding,
-    view,
-    nativeCapability,
-    externallyChanged,
-    acknowledgeExternalChange,
-    appliedPackId,
-    packsState,
-    selectedPack,
-    applyDialogOpen,
-    closeApplyDialog,
-    onApplySuccess,
-    setView,
-    onCustomPackCreated,
-  } = useAppState();
-
-  const nativeUnavailable = nativeCapability.status === "success" && !nativeCapability.data.available;
-  const appliedPack =
-    packsState.status === "success" ? packsState.data.find((p) => p.id === appliedPackId) : undefined;
+  const { view, pack, makerStart, toast, closeToast, failure, closeFailure, apply, onboarding, dismissOnboarding } =
+    useAppState();
+  const updateLabel = update && t("update.available", { version: update.version.replace(/^v/i, "") });
 
   return (
     <div className={styles.shell}>
-      <header className={styles.titlebar} data-tauri-drag-region="deep">
-        <div className={styles.brand}>
-          <img className={styles.brandMark} src={brandIcon} alt="" aria-hidden="true" />
-          <span className={styles.brandName}>Chimer</span>
-        </div>
-        <AppNavigation />
-        <div className={styles.titlebarSpacer} />
-        <div className={styles.titlebarStatus}>
-          {nativeUnavailable && (
-            <IconButton
-              label={t("shell.nativeUnavailable")}
-              icon={<PlugOffIcon />}
-              variant="ghost"
-            />
-          )}
-          {/* What is left of the notice once it is closed. */}
-          {update && !noticeOpen && (
-            <IconButton
-              label={t("shell.updateAvailable", { version: update.version.replace(/^v/i, "") })}
-              icon={<DownloadIcon />}
-              variant="accent"
-              href={downloadPageUrl(lang)}
-            />
-          )}
-          <IconButton label={t("shell.support")} icon={<HeartIcon />} variant="ghost" href={SUPPORT_URL} />
-        </div>
-        <WindowControls />
-      </header>
-
-      <div className={styles.banners}>
-        {update && noticeOpen && <UpdateNotice release={update} onClose={closeNotice} />}
-        {externallyChanged && (
-          <StatusBanner
-            severity="warning"
-            title={t("shell.externalChange.title")}
-            description={
-              appliedPack
-                ? t("shell.externalChange.known", { pack: appliedPack.name })
-                : t("shell.externalChange.unknown")
-            }
-            action={
-              <IconButton
-                label={t("shell.resync")}
-                icon={<RefreshIcon />}
-                variant="default"
-                onClick={acknowledgeExternalChange}
-              />
-            }
+      <header className={styles.bar} data-tauri-drag-region="deep">
+        <img src={brandIcon} alt="" />
+        <b>Chimer</b>
+        <span className={styles.space} />
+        {/* What is left of the notice once it is closed. */}
+        {update && updateLabel && !noticeOpen && (
+          <ButtonLink
+            className={styles.newVersion}
+            icon={<DownloadIcon />}
+            aria-label={updateLabel}
+            title={updateLabel}
+            href={downloadPageUrl(lang)}
           />
         )}
-      </div>
+        <ButtonLink icon={<HeartIcon />} aria-label={t("shell.support")} title={t("shell.support")} href={SUPPORT_URL} />
+        <WindowControls />
+      </header>
+      {update && noticeOpen && <UpdateNotice release={update} onClose={closeNotice} />}
 
-      <div className={styles.content}>
-        <section
-          id="panel-library"
-          role="tabpanel"
-          aria-labelledby="tab-library"
-          hidden={view !== "library"}
-          className={styles.panel}
-        >
-          <LibraryView />
-        </section>
-        <section
-          id="panel-editor"
-          role="tabpanel"
-          aria-labelledby="tab-editor"
-          hidden={view !== "editor"}
-          className={styles.panel}
-        >
-          <EditorView />
-        </section>
-        <section
-          id="panel-backups"
-          role="tabpanel"
-          aria-labelledby="tab-backups"
-          hidden={view !== "backups"}
-          className={styles.panel}
-        >
-          <BackupsView />
-        </section>
-        <section
-          id="panel-settings"
-          role="tabpanel"
-          aria-labelledby="tab-settings"
-          hidden={view !== "settings"}
-          className={styles.panel}
-        >
-          <SettingsView />
-        </section>
-        <section hidden={view !== "createCustomPack"} className={styles.panel}>
-          {view === "createCustomPack" && (
-            <CreateCustomPackView onCancel={() => setView("library")} onCreated={onCustomPackCreated} />
-          )}
-        </section>
-      </div>
+      {view === "maker" ? <Maker key={makerStart.key} start={makerStart} /> : <Deck />}
+      {/* Stays there while a pack is open, so that coming back finds the same place. */}
+      <Shelves hidden={view !== "packs" || pack !== null} />
+      {view === "packs" && pack && <Board key={pack.id} pack={pack} />}
+      {view === "saved" && <Saved />}
+      {view === "settings" && <Settings />}
 
-      <ApplyPackDialog
-        pack={selectedPack}
-        open={applyDialogOpen}
-        onClose={closeApplyDialog}
-        onApplied={onApplySuccess}
-      />
-
-      <WelcomeTour open={onboarding === "tour"} onClose={dismissOnboarding} />
-      <WhatsNewDialog open={onboarding === "whatsNew"} onClose={dismissOnboarding} />
+      <Toast toast={toast} onClose={closeToast} />
+      {failure && <ApplyFailed failure={failure} onRetry={(failed) => void apply(failed)} onClose={closeFailure} />}
+      {onboarding === "tour" && <WelcomeTour onClose={dismissOnboarding} />}
+      {onboarding === "whatsNew" && <WhatsNewDialog onClose={dismissOnboarding} />}
     </div>
   );
 }

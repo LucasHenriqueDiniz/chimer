@@ -1,0 +1,115 @@
+.saved {
+  grid-area: main;
+  min-height: 0;
+  padding: 6px 26px 100px;
+  overflow-y: auto;
+}
+
+.saved h1 {
+  font-size: 40px;
+}
+
+.lead {
+  margin: 8px 0 24px;
+  font-size: 18px;
+}
+
+.tapes {
+  display: grid;
+  gap: 12px;
+}
+
+.tapes li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--panel);
+}
+
+.tapes li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.tapes h2 {
+  font-size: 18px;
+}
+
+.tapes p {
+  margin-top: 3px;
+  font-size: 15px;
+}
+
+.tapes .own {
+  padding: 24px 22px;
+  background: var(--red);
+  color: #fff;
+}
+
+.own h2 {
+  font-size: 25px;
+}
+
+.tape {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  flex: none;
+  width: 96px;
+  height: 60px;
+  border-radius: 10px;
+  background: var(--ink);
+  box-shadow: inset 0 -5px 0 #000, 0 0 0 2px rgb(255 243 220 / 0.16);
+}
+
+.tape i {
+  width: 28px;
+  height: 28px;
+  border: 6px dotted var(--cream);
+  border-radius: 50%;
+  background: var(--violet);
+}
+
+.tapes li:hover .tape i,
+.going .tape i {
+  animation: turn 1.4s linear infinite;
+}
+
+.going .tape i {
+  animation-duration: 0.5s;
+  animation-direction: reverse;
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.loading {
+  display: grid;
+  gap: 12px;
+}
+
+.loading span {
+  height: 88px;
+  border-radius: 22px;
+  background: var(--panel);
+  animation: breathe 0.9s ease-in-out infinite alternate;
+}
+
+.loading span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loading span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.35;
+  }
+}

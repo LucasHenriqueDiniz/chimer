@@ -1,0 +1,43 @@
+.loading {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 30px 18px;
+  padding-top: 42px;
+}
+
+.loading span {
+  height: 116px;
+  border-radius: 12px 12px 8px 8px;
+  background: var(--panel);
+  animation: breathe 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.95;
+    transform: translateY(-5px);
+  }
+}
+
+.plug {
+  animation: reach 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes reach {
+  to {
+    transform: translateX(24px);
+  }
+}
+
+.sparks {
+  animation: spark 1.4s steps(2) infinite;
+}
+
+@keyframes spark {
+  50% {
+    opacity: 0;
+  }
+}

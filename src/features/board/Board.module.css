@@ -1,0 +1,69 @@
+.board {
+  grid-area: main;
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 22px 14px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 84px;
+}
+
+.cartridge {
+  flex: none;
+  width: 92px;
+  margin: 0 4px 0 2px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.name h1 {
+  overflow: hidden;
+  font-size: 33px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name h1:focus {
+  outline: 0;
+}
+
+.name p {
+  margin-top: 3px;
+}
+
+.board .inWindows {
+  background: var(--green);
+  box-shadow: none;
+  opacity: 1;
+}
+
+.idle {
+  padding-left: 12px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@media (max-width: 1150px) {
+  .header {
+    gap: 8px;
+  }
+
+  .cartridge {
+    display: none;
+  }
+
+  .name h1 {
+    font-size: 26px;
+  }
+}

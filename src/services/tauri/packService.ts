@@ -1,5 +1,7 @@
-import { CURRENT_APPLIED_PACK_ID, SOUND_PACKS } from "../../mocks/packs";
+import { SOUND_PACKS } from "../../mocks/packs";
+import { isFromChimer, originTag } from "../../lib/schemeMatch";
 import type { SoundPack } from "../../types/pack";
+import type { SoundEvent } from "../../types/windowsSound";
 import { fetchRemoteCatalog, getConfiguredCatalogBaseUrl } from "./remoteCatalogService";
 import { listCustomPacks } from "./customPackService";
 import { isRunningInTauri, scanEvents } from "./windowsSoundService";
@@ -19,25 +21,6 @@ function delay<T>(value: T, ms = LATENCY_MS): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));
 }
 
-/**
- * Which pack is currently applied isn't derivable from the registry — the
- * scheme holds file paths, not a pack identity — so it's remembered here.
- * Persisted because the answer has to survive a restart to still be true.
- */
-function loadAppliedPackId(): string | null {
-  // The demo id is for the browser build only. In the desktop app it made a
-  // fresh install claim Windows 7 was applied, and refuse to apply it.
-  const fallback = isRunningInTauri() ? null : CURRENT_APPLIED_PACK_ID;
-  try {
-    return localStorage.getItem(APPLIED_PACK_KEY) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-let appliedPackId: string | null = loadAppliedPackId();
-let externallyChanged = false;
-
 export async function listPacks(): Promise<SoundPack[]> {
   const baseUrl = getConfiguredCatalogBaseUrl();
   const basePacks = baseUrl ? await fetchRemoteCatalog(baseUrl) : await delay(SOUND_PACKS);
@@ -46,69 +29,72 @@ export async function listPacks(): Promise<SoundPack[]> {
   return [...listCustomPacks(), ...basePacks];
 }
 
-/** The folder every applied sound lives in, as it shows up in a path. */
-const PACKS_FOLDER = "\\com.sounddeck.app\\packs\\";
+/** What Chimer put in Windows, and what Windows plays now. */
+export interface WindowsNow {
+  appliedId: string | null;
+  /** Null when Windows could not be asked. */
+  live: SoundEvent[] | null;
+}
 
 /** Set when the applied pack is nothing but silences and Windows sounds. */
 const APPLIED_WITHOUT_FILES_KEY = `${APPLIED_PACK_KEY}.withoutFiles`;
 
+/** One of our packs, with nothing left to say which. No pack has this id. */
+const SOME_PACK = "?";
+
+/** The browser build has no Windows to ask, so it keeps what it would have written. */
+let simulated: SoundEvent[] = [];
+
 /**
- * Whether Windows is still playing what was applied. The id above is only a
- * memory: picking another scheme in the Windows Sound panel, or uninstalling
- * and installing again, leaves it pointing at a pack that is no longer there —
- * and a pack believed to be applied cannot be applied again.
+ * Which pack is there can't be read from the registry — it holds file paths, not
+ * a pack — so the id is remembered, and it has to survive a restart. It is only
+ * a memory, though: picking another scheme in the Windows Sound panel, or
+ * uninstalling and installing again, leaves it pointing at a pack that is gone.
  */
-async function isStillApplied(): Promise<boolean> {
-  if (!isRunningInTauri()) return true;
+export async function readWindows(): Promise<WindowsNow> {
+  let live: SoundEvent[] | null = simulated;
+  if (isRunningInTauri()) live = await scanEvents().catch(() => null);
+
   try {
+    const appliedId = localStorage.getItem(APPLIED_PACK_KEY);
     // Such a pack leaves no file to look for, so the memory is all there is.
-    if (localStorage.getItem(APPLIED_WITHOUT_FILES_KEY)) return true;
-    const events = await scanEvents();
-    return events.some((e) => e.current_sound?.toLowerCase().includes(PACKS_FOLDER));
+    const leavesNoFile = localStorage.getItem(APPLIED_WITHOUT_FILES_KEY) !== null;
+    if (appliedId && live && !leavesNoFile && !live.some((event) => isFromChimer(event.current_sound))) {
+      forgetApplied();
+      return { appliedId: null, live };
+    }
+    // Ours are there, but the memory is gone with the data folder: without this
+    // the person would be told those are their own sounds.
+    if (!appliedId && live?.some((event) => isFromChimer(event.current_sound))) return { appliedId: SOME_PACK, live };
+    return { appliedId, live };
   } catch {
-    return true;
+    return { appliedId: null, live };
   }
 }
 
-/** Returns the applied pack id, or null when Windows has moved on from it. */
-export async function getAppliedPackId(): Promise<string | null> {
-  if (appliedPackId && !(await isStillApplied())) clearAppliedPackId();
-  return delay(appliedPackId, 120);
-}
-
-export function clearAppliedPackId(): void {
-  appliedPackId = null;
-  externallyChanged = false;
+export function forgetApplied(): void {
+  simulated = [];
   try {
     localStorage.removeItem(APPLIED_PACK_KEY);
     localStorage.removeItem(APPLIED_WITHOUT_FILES_KEY);
   } catch {
-    // Non-fatal: the id stays correct for this session either way.
+    // Without storage nothing was remembered either.
   }
 }
 
-export function setAppliedPack(pack: SoundPack): void {
-  appliedPackId = pack.id;
-  externallyChanged = false;
+export function rememberApplied(pack: SoundPack): void {
+  simulated = pack.assignments.map((a) => ({
+    ...a.eventId,
+    current_sound:
+      a.state === "pack"
+        ? `C:\\com.sounddeck.app\\packs\\${a.filePath ? `custom\\${originTag(a.filePath)}-0` : (a.sourcePackId ?? pack.id)}\\${a.fileName}`
+        : null,
+  }));
   try {
     localStorage.setItem(APPLIED_PACK_KEY, pack.id);
     if (pack.assignments.some((a) => a.state === "pack")) localStorage.removeItem(APPLIED_WITHOUT_FILES_KEY);
     else localStorage.setItem(APPLIED_WITHOUT_FILES_KEY, "1");
   } catch {
-    // Non-fatal: the id stays correct for this session either way.
+    // The pack is in Windows either way; only the name of it is lost.
   }
-}
-
-/** Demo-only affordance for exercising the "estado alterado externamente" state. */
-export function simulateExternalChange(): void {
-  externallyChanged = true;
-}
-
-export function isExternallyChanged(): boolean {
-  return externallyChanged;
-}
-
-/** Acknowledges the drift and treats the last-applied pack as authoritative again. */
-export function resyncAppliedState(): void {
-  externallyChanged = false;
 }

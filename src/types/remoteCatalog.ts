@@ -32,6 +32,8 @@ export interface RemoteCatalogPack {
   imageCreditKey?: string;
   imageCreditVars?: Record<string, string>;
   files: RemoteCatalogFile[];
+  /** Events that Windows went through without a sound. See `SoundPack.silent`. */
+  silent?: string[];
 }
 
 export interface RemoteCatalog {

@@ -92,6 +92,7 @@ export async function fetchRemoteCatalog(baseUrl: string): Promise<SoundPack[]> 
       imageCreditKey: pack.imageCreditKey,
       imageCreditVars: pack.imageCreditVars,
       remoteBaseUrl: baseUrl,
+      silent: pack.silent,
     } satisfies SoundPack;
   });
 }

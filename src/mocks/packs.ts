@@ -171,8 +171,6 @@ const calmAssignments: PackEventAssignment[] = [
   a("WindowsUAC", "default"),
 ];
 
-export const CURRENT_APPLIED_PACK_ID = "win7";
-
 export const SOUND_PACKS: SoundPack[] = [
   {
     id: "xp",

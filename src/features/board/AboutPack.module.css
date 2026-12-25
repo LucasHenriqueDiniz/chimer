@@ -1,0 +1,26 @@
+.scene {
+  display: grid;
+  place-items: center;
+  height: 190px;
+  padding-top: 26px;
+}
+
+.scene > * {
+  width: 190px;
+}
+
+.facts {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 26px;
+}
+
+.facts dt {
+  font-weight: 700;
+  color: var(--sun);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 15px;
+}

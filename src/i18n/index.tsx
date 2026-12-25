@@ -87,8 +87,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     (key: TranslationKey, vars?: Record<string, string | number>) => {
       // Falling back to English rather than showing the raw key: a missing
       // translation should degrade to readable text, not to debug output.
-      const template = DICTIONARIES[lang][key] ?? en[key] ?? key;
-      if (!vars) return template;
+      const text = DICTIONARIES[lang][key] ?? en[key] ?? key;
+      if (!vars) return text;
+      // "1 sound|2 sounds": a pack someone made can hold a single sound.
+      const forms = text.split("|");
+      const template = forms[vars.count === 1 ? 0 : forms.length - 1];
       return template.replace(/\{(\w+)\}/g, (m, name) => String(vars[name] ?? m));
     },
     [lang],

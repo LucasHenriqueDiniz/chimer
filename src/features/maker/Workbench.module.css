@@ -1,0 +1,148 @@
+.bench {
+  --hollow: var(--deck-hollow);
+  --hollow-hover: var(--deck-hover);
+  grid-area: deck;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  margin: 0 0 14px 14px;
+  padding: 26px 20px 22px;
+  border-radius: var(--radius-xl);
+  background: var(--deck);
+  color: var(--on-deck);
+  box-shadow: inset 0 -10px 0 rgb(0 0 0 / 0.3);
+}
+
+.cartridge {
+  flex: none;
+  width: min(204px, 27vh);
+  margin: 0 auto 6px;
+  animation: wobble 0.4s var(--bounce);
+}
+
+@keyframes wobble {
+  0% {
+    transform: rotate(-6deg) scale(0.93);
+  }
+}
+
+.name {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.name::placeholder {
+  color: var(--ink);
+  opacity: 0.6;
+}
+
+.name:focus-visible {
+  outline-color: var(--sun);
+}
+
+.colors,
+.stickers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.colors button {
+  height: 36px;
+  border-radius: 9px;
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.28);
+  transition: transform 0.12s;
+}
+
+.colors button:hover,
+.stickers button:hover {
+  transform: translateY(-3px);
+}
+
+.colors button[aria-pressed="true"] {
+  outline: 3px solid var(--cream);
+  outline-offset: 1px;
+}
+
+.stickers button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--sun);
+  opacity: 0.72;
+  transition: transform 0.12s, opacity 0.12s;
+}
+
+.stickers button:hover,
+.stickers button[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.stickers button[aria-pressed="true"] {
+  outline: 3px solid var(--cream);
+}
+
+.end {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.end p {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fill {
+  height: 14px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.fill i {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--glow);
+  transition: width 0.35s var(--bounce);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+}
+
+.end .hint {
+  min-height: 36px;
+  padding-top: 4px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+@media (max-height: 730px) {
+  .bench {
+    gap: 10px;
+    padding-top: 18px;
+  }
+
+  .colors {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .stickers button {
+    height: 36px;
+  }
+}
