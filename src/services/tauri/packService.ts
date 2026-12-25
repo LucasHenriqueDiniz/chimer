@@ -39,6 +39,9 @@ export interface WindowsNow {
 /** Set when the applied pack is nothing but silences and Windows sounds. */
 const APPLIED_WITHOUT_FILES_KEY = `${APPLIED_PACK_KEY}.withoutFiles`;
 
+/** One of our packs, with nothing left to say which. No pack has this id. */
+const SOME_PACK = "?";
+
 /** The browser build has no Windows to ask, so it keeps what it would have written. */
 let simulated: SoundEvent[] = [];
 
@@ -60,6 +63,9 @@ export async function readWindows(): Promise<WindowsNow> {
       forgetApplied();
       return { appliedId: null, live };
     }
+    // Ours are there, but the memory is gone with the data folder: without this
+    // the person would be told those are their own sounds.
+    if (!appliedId && live?.some((event) => isFromChimer(event.current_sound))) return { appliedId: SOME_PACK, live };
     return { appliedId, live };
   } catch {
     return { appliedId: null, live };
