@@ -166,6 +166,21 @@ pub fn disable_sound(app: &str, event: &str) -> windows_registry::Result<()> {
     current_key.set_string("", "")
 }
 
+pub fn restore_sound(snapshot: &EventSnapshot) -> windows_registry::Result<()> {
+    let current_key = CURRENT_USER.create(current_key_path(&snapshot.app, &snapshot.event))?;
+
+    match &snapshot.previous_raw {
+        Some(raw) => write_raw_value(&current_key, raw.reg_type, &raw.bytes)?,
+        None => {
+            // No prior sound registered for this event; clearing the value
+            // is the closest equivalent to "restore to how we found it".
+            let _ = current_key.remove_value("");
+        }
+    }
+
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -179,7 +194,6 @@ mod tests {
             .find(|e| e.current_sound.is_some())
             .expect("at least one event has a sound")
     }
-
 
     /// The counterpart to `some_event_with_sound`. Every test above picks an
     /// event that *has* a sound, which is why the empty-value write path went
@@ -308,19 +322,4 @@ mod tests {
 
         restore_sound(&original).expect("restore");
     }
-}
-
-pub fn restore_sound(snapshot: &EventSnapshot) -> windows_registry::Result<()> {
-    let current_key = CURRENT_USER.create(current_key_path(&snapshot.app, &snapshot.event))?;
-
-    match &snapshot.previous_raw {
-        Some(raw) => write_raw_value(&current_key, raw.reg_type, &raw.bytes)?,
-        None => {
-            // No prior sound registered for this event; clearing the value
-            // is the closest equivalent to "restore to how we found it".
-            let _ = current_key.remove_value("");
-        }
-    }
-
-    Ok(())
 }
