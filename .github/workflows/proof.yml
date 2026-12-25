@@ -54,12 +54,12 @@ jobs:
         if: always()
         with: { name: "fotos-${{ matrix.os }}", path: "w/fotos" }
   next:
-    if: ${{ contains(github.event.head_commit.message, 'perf') || contains(github.event.head_commit.message, 'win10') }}
+    if: ${{ contains(github.event.head_commit.message, 'perf') || contains(github.event.head_commit.message, 'win10') || contains(github.event.head_commit.message, 'box') }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with: { ref: app/next }
+        with: { ref: app/box }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
@@ -69,7 +69,7 @@ jobs:
       - run: sed -i 's#/catalog.json#/catalog-next.json#' src/services/tauri/remoteCatalogService.ts && git diff --stat && npm ci && npx tauri build --bundles nsis
         shell: bash
       - uses: actions/upload-artifact@v4
-        with: { name: next, path: src-tauri/target/release/bundle/nsis/*-setup.exe }
+        with: { name: next, path: "src-tauri/target/release/bundle/nsis/*-setup.exe\nsrc/i18n/locales/en.json" }
   perf:
     if: ${{ contains(github.event.head_commit.message, 'perf') }}
     needs: next
@@ -104,6 +104,34 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "perf-${{ matrix.os }}-${{ matrix.version }}", path: "perf.*" }
+  # The new look on a real Windows, coming from the version people have today, with photographs of the real screen.
+  box:
+    if: ${{ contains(github.event.head_commit.message, 'box') }}
+    needs: next
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: { CHIMER_WORK: "${{ github.workspace }}\\w" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: next, path: novo }
+      - name: Installers and tools
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\new", "$env:RUNNER_TEMP\old", "$env:CHIMER_WORK\pw" | Out-Null
+          Copy-Item (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName "$env:RUNNER_TEMP\new\Chimer-setup.exe"; Copy-Item (Get-ChildItem novo -Recurse -Filter en.json)[0].FullName "$env:RUNNER_TEMP\en.json"
+          gh release download v0.6.1 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
+          Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
+          foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
+      - run: node scripts/proof/box.mjs "$env:RUNNER_TEMP\old\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer-setup.exe" "$env:RUNNER_TEMP\en.json"
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "caixa-${{ matrix.os }}", path: "w/fotos" }
   # The next catalog on the versions people already have.
   catalog:
     if: ${{ contains(github.event.head_commit.message, 'catalog') }}
