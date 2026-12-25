@@ -25,7 +25,7 @@ jobs:
       - run: npm run build && mv dist dist-${{ matrix.top }}
         env:
           VITE_TOP: ${{ matrix.top }}
-      - run: node proof/tops.mjs ${{ matrix.top }} fotos toques
+      - run: node proof/tops.mjs ${{ matrix.top }} fotos toques anos
         timeout-minutes: 12
       - uses: actions/upload-artifact@v4
         if: always()
