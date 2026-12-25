@@ -45,4 +45,5 @@ export interface ApplyProgressState {
 export type ApplyOutcome =
   | { status: "success"; appliedCount: number }
   | { status: "recoverable-error"; message: string; detail?: string }
-  | { status: "unrecoverable-error"; message: string; detail?: string };
+  /** `changed`: the sounds were written, so "nothing changed" would be a lie. */
+  | { status: "unrecoverable-error"; message: string; detail?: string; changed?: boolean };

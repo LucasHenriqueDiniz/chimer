@@ -44,13 +44,15 @@ thrown away. Everything else is verified manually by running the app.
 
 ### The Rust ↔ TypeScript boundary
 
-All communication goes through **5 Tauri commands**, declared in
+All communication goes through **7 Tauri commands**, declared in
 [src-tauri/src/lib.rs](src-tauri/src/lib.rs):
 
 | Command | Does |
 |---|---|
 | `scan_events` | reads every sound event from the registry |
 | `download_pack_asset` | downloads a `.wav` from the remote catalog (skips if already cached) |
+| `check_sound` | says whether a file the user picked is a `.wav` Windows can play |
+| `import_sound` | copies that file into the app's folder, at apply time |
 | `apply_sound_pack` | backs up the whole scheme, then writes a pack in one pass |
 | `list_backups` | lists saved backups |
 | `restore_backup` | backs up the current scheme, then writes a backup's snapshots back |
@@ -102,7 +104,8 @@ install path, so an upgrade or reinstall keeps it:
 - **Backups** — one JSON file per backup under the app data dir
   (`%APPDATA%\com.sounddeck.app\backups\`), holding the raw registry bytes
   and type of every sound event on the PC.
-- **Downloaded pack audio** — `%APPDATA%\com.sounddeck.app\packs\<id>\`.
+- **Pack audio** — `%APPDATA%\com.sounddeck.app\packs\<id>\`, and
+  `packs\custom\` for files the user picked.
 - **Custom packs, theme, language, applied-pack id** — `localStorage`, which
   WebView2 stores under `%LOCALAPPDATA%\com.sounddeck.app`.
 
@@ -171,6 +174,12 @@ src/
   i18n/         useT() + locales/*.json — 5 languages (en/pt/es/de/fr), see below
   hooks/ lib/ types/ mocks/ styles/
 ```
+
+A new host the app talks to has to be added to the CSP in `tauri.conf.json`,
+and a new link to the web to the `opener:allow-open-url` list in
+`src-tauri/capabilities/default.json`; anything else is blocked. Links must be
+real anchors (`IconButton href`, `ButtonLink`) — `window.open` does nothing in
+the app.
 
 CSS Modules per component (`Foo.module.css`). [DESIGN.md](DESIGN.md) is the
 design contract — typography, semantic colors, geometry, motion. Read it
@@ -294,10 +303,17 @@ play an arbitrary local `.wav` — see `tonePreview.ts`).
 
 An assignment keeps **both** `fileName` (for display) and `filePath` (the
 absolute path the native dialog returned). `filePath` is what makes a custom
-pack appliable at all — the file is never copied into the app, so losing the
-path would leave a pack that looks fine in the library and cannot be
-applied. Catalog packs have no `filePath` and resolve their audio by
-downloading at apply time instead.
+pack appliable at all: applying copies that file to `packs\custom\` and points
+Windows at the copy, so tidying up the Downloads folder doesn't silence an event
+weeks later. Every sound we write living under `packs\` is also what lets
+backups and the uninstallers tell our sounds from the person's own. Catalog
+packs have no `filePath` and resolve their audio by downloading at apply time
+instead.
+
+Windows says nothing when it can't play a file, so `sound_file.rs` checks the
+content, not the extension, when a file is picked and again before anything is
+written. Errors cross the boundary as `{ code, detail }`; `appError.ts` turns
+the code into a translated sentence.
 
 ## Onboarding and update check
 

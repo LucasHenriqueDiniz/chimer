@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import styles from "./Dialog.module.css";
 
 interface DialogProps {
@@ -29,6 +29,9 @@ export function Dialog({
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const lastFocused = useRef<HTMLElement | null>(null);
+  // Several dialogs stay in the page while closed. With one fixed id a screen
+  // reader announced "Apply Windows XP" as "Restore this backup?".
+  const id = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -75,16 +78,16 @@ export function Dialog({
     <dialog
       ref={ref}
       className={[styles.dialog, styles[size]].join(" ")}
-      aria-labelledby="dialog-title"
-      aria-describedby={description ? "dialog-description" : undefined}
+      aria-labelledby={`${id}-title`}
+      aria-describedby={description ? `${id}-description` : undefined}
     >
       <div className={styles.content}>
         <header className={styles.header}>
-          <h2 id="dialog-title" className={styles.title}>
+          <h2 id={`${id}-title`} className={styles.title}>
             {title}
           </h2>
           {description && (
-            <p id="dialog-description" className={styles.description}>
+            <p id={`${id}-description`} className={styles.description}>
               {description}
             </p>
           )}

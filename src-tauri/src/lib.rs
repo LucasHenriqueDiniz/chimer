@@ -1,5 +1,6 @@
 pub mod backups;
 pub mod pack_download;
+pub mod sound_file;
 pub mod windows_sound;
 
 use std::path::{Path, PathBuf};
@@ -7,6 +8,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use backups::{BackupSummary, Change};
+use sound_file::AppError;
 use windows_sound::{EventSnapshot, SoundEvent};
 
 #[tauri::command]
@@ -16,12 +18,32 @@ fn scan_events() -> Result<Vec<SoundEvent>, String> {
 
 #[tauri::command]
 async fn download_pack_asset(
-    app: tauri::AppHandle,
     url: String,
     pack_id: String,
     file_name: String,
-) -> Result<String, String> {
-    pack_download::download_asset(&app, url, pack_id, file_name).await
+) -> Result<String, AppError> {
+    let packs = data_dirs().map_err(storage)?.packs;
+    pack_download::download_asset(&packs, url, pack_id, file_name).await
+}
+
+/// Answers at the moment the person picks a file, not when they apply.
+#[tauri::command(async)]
+fn check_sound(path: String) -> Result<(), AppError> {
+    sound_file::check(Path::new(&path))
+}
+
+#[tauri::command(async)]
+fn import_sound(path: String) -> Result<String, AppError> {
+    let packs = data_dirs().map_err(storage)?.packs;
+    sound_file::import(&packs, Path::new(&path)).map(|copy| copy.to_string_lossy().into_owned())
+}
+
+fn storage(detail: String) -> AppError {
+    AppError::new("disk", detail)
+}
+
+fn registry(detail: String) -> AppError {
+    AppError::new("registry", detail)
 }
 
 #[derive(Debug, Deserialize)]
@@ -111,9 +133,9 @@ pub fn apply_pack_to_registry(
     backup_label: String,
     pack_name: Option<String>,
     created_at: String,
-) -> Result<ApplyPackResult, String> {
+) -> Result<ApplyPackResult, AppError> {
     if entries.is_empty() {
-        return Err("No events to apply.".to_string());
+        return Err(registry("No events to apply.".to_string()));
     }
     for entry in &entries {
         match entry.action.as_str() {
@@ -123,14 +145,12 @@ pub fn apply_pack_to_registry(
                     .as_deref()
                     .filter(|p| !p.is_empty())
                     .ok_or_else(|| {
-                        format!("Missing sound file for {}\\{}.", entry.app, entry.event)
+                        AppError::new("file-missing", format!("{}\\{}", entry.app, entry.event))
                     })?;
-                if !Path::new(path).is_file() {
-                    return Err(format!("Sound file not found: {path}"));
-                }
+                sound_file::check(Path::new(path))?;
             }
             "default" | "disabled" => {}
-            other => return Err(format!("Unknown action: {other}")),
+            other => return Err(registry(format!("Unknown action: {other}"))),
         }
     }
 
@@ -144,9 +164,10 @@ pub fn apply_pack_to_registry(
         created_at,
         backup_label,
         pack_name,
-        windows_sound::snapshot_all().map_err(|e| e.to_string())?,
+        windows_sound::snapshot_all().map_err(|e| registry(e.to_string()))?,
         Change::Apply(entries.iter().map(ApplyEntry::outcome).collect()),
-    )?
+    )
+    .map_err(|e| AppError::new("backup", e))?
     .id;
 
     for (index, entry) in entries.iter().enumerate() {
@@ -168,10 +189,10 @@ pub fn apply_pack_to_registry(
             } else {
                 format!("Could not put back: {}.", failures.join("; "))
             };
-            return Err(format!(
+            return Err(registry(format!(
                 "Failed on {}\\{}: {err}. {outcome}",
                 entry.app, entry.event
-            ));
+            )));
         }
     }
 
@@ -187,9 +208,9 @@ fn apply_sound_pack(
     backup_label: String,
     pack_name: Option<String>,
     created_at: String,
-) -> Result<ApplyPackResult, String> {
+) -> Result<ApplyPackResult, AppError> {
     apply_pack_to_registry(
-        &data_dirs()?.backups,
+        &data_dirs().map_err(storage)?.backups,
         entries,
         backup_label,
         pack_name,
@@ -315,6 +336,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             scan_events,
             download_pack_asset,
+            check_sound,
+            import_sound,
             apply_sound_pack,
             list_backups,
             restore_backup
@@ -632,7 +655,7 @@ mod apply_tests {
             "2026-12-25T10:00:00.000Z".into(),
         )
         .expect_err("apply must fail when the wav is missing");
-        assert!(err.contains("not found"), "unexpected error: {err}");
+        assert_eq!(err.code, "file-missing");
         assert_same_scheme(&before);
         assert!(
             sandbox.listed().is_empty(),

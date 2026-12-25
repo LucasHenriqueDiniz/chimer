@@ -161,7 +161,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   );
 
   const openApplyDialog = useCallback(() => setApplyDialogOpen(true), []);
-  const closeApplyDialog = useCallback(() => setApplyDialogOpen(false), []);
+  const closeApplyDialog = useCallback(() => {
+    setApplyDialogOpen(false);
+    // An apply that failed still saved a backup first.
+    setBackupsVersion((v) => v + 1);
+  }, []);
 
   const onApplySuccess = useCallback(() => {
     acknowledgeExternalChange();
