@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:04:08.864Z",
+  "generatedAt": "2026-12-25T16:31:43.699Z",
   "packs": [
     {
       "id": "win10",
@@ -12,7 +12,7 @@
         "gradientFrom": "#41adc8",
         "gradientTo": "#1c365f",
         "glyph": "W1",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Gráfico de marca oficial do Windows 10 (Microsoft) — uso da marca não coberto por licença livre.",
       "files": [
@@ -153,7 +153,7 @@
         "gradientFrom": "#4173c8",
         "gradientTo": "#1e1c5f",
         "glyph": "W9",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som reais extraídos de uma instalação do Windows 98, via archive.org (item \"microsoft-windows-98-second-edition-oem-x05-29232\") · Tela de logo oficial do Windows 98 (Microsoft) — uso da marca não coberto por licença livre.",
       "files": [
@@ -249,13 +249,15 @@
         "system": "Windows 98"
       },
       "silent": [
-        "MenuCommand",
-        "Open",
-        "Close",
         "Minimize",
         "Maximize",
         "RestoreUp",
-        "RestoreDown"
+        "RestoreDown",
+        "Open",
+        "Close",
+        "MenuPopup",
+        "MenuCommand",
+        "AppGPFault"
       ]
     },
     {
@@ -274,7 +276,7 @@
         "gradientFrom": "#6a2f86",
         "gradientTo": "#3a1f63",
         "glyph": "9+",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "files": [
         {
@@ -412,7 +414,7 @@
         "gradientFrom": "#2f8f8a",
         "gradientTo": "#12403e",
         "glyph": "W9",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "files": [
         {
@@ -493,13 +495,15 @@
       },
       "sourceCredit": "Arquivos de som reais extraídos de uma instalação do Windows 95, via archive.org (item \"win-95-osr-2\")",
       "silent": [
-        "MenuCommand",
-        "Open",
-        "Close",
         "Minimize",
         "Maximize",
         "RestoreUp",
-        "RestoreDown"
+        "RestoreDown",
+        "Open",
+        "Close",
+        "MenuPopup",
+        "MenuCommand",
+        "AppGPFault"
       ]
     },
     {
@@ -513,7 +517,7 @@
         "gradientFrom": "#4180c8",
         "gradientTo": "#1c205f",
         "glyph": "WX",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Papel de parede e logo oficiais do Windows XP (Microsoft) — uso da marca não coberto por licença livre.",
       "files": [
@@ -682,7 +686,7 @@
         "gradientFrom": "#41c8c3",
         "gradientTo": "#1c465f",
         "glyph": "W8",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Tela de marca oficial do Windows 8 (Microsoft) — uso da marca não coberto por licença livre.",
       "files": [
@@ -795,7 +799,7 @@
         "gradientFrom": "#4190c8",
         "gradientTo": "#1c285f",
         "glyph": "W7",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som reais extraídos de uma instalação do Windows 7 Professional x64 SP1, via archive.org (item \"windows-7-windows-media-Default-Sound\"). · Tela de marca oficial do Windows 7 (Microsoft) — uso da marca não coberto por licença livre.",
       "files": [
@@ -972,7 +976,7 @@
         "gradientFrom": "#416ec8",
         "gradientTo": "#201c5f",
         "glyph": "Vi",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som reais extraídos de uma instalação do Windows Vista (item archive.org \"WindowsVista.InboxMedium.SoundScheme\") · Tela de marca oficial do Windows Vista (Microsoft) — uso da marca não coberto por licença livre.",
       "files": [
@@ -1149,7 +1153,7 @@
         "gradientFrom": "#4190c8",
         "gradientTo": "#1c285f",
         "glyph": "A",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Rui Marinho via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -1278,7 +1282,7 @@
         "gradientFrom": "#41afc8",
         "gradientTo": "#1c385f",
         "glyph": "C",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Yifeng Lu via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -1407,7 +1411,7 @@
         "gradientFrom": "#4194c8",
         "gradientTo": "#1c2a5f",
         "glyph": "C",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Render 3D de origem não identificada, via Reddit — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -1536,7 +1540,7 @@
         "gradientFrom": "#41a4c8",
         "gradientTo": "#1c325f",
         "glyph": "C",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Julien Maculan via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -1665,7 +1669,7 @@
         "gradientFrom": "#41bdc8",
         "gradientTo": "#1c3e5f",
         "glyph": "D",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Arte oficial da embalagem do Windows 7 Delta Extras Pack (Microsoft) — uso da marca não coberto por licença livre.",
       "files": [
@@ -1793,7 +1797,7 @@
         "gradientFrom": "#41bdc8",
         "gradientTo": "#1c3e5f",
         "glyph": "F",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de origem não identificada, via TechTudo/Globo — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -1922,7 +1926,7 @@
         "gradientFrom": "#41a0c8",
         "gradientTo": "#1c305f",
         "glyph": "G",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Annie Spratt via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -2051,7 +2055,7 @@
         "gradientFrom": "#41adc8",
         "gradientTo": "#1c365f",
         "glyph": "H",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto pessoal do autor do projeto (ponte de dezessete arcos, Palácio de Verão) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -2179,7 +2183,7 @@
         "gradientFrom": "#41a4c8",
         "gradientTo": "#1c325f",
         "glyph": "L",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Mohammed Shonar via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -2308,7 +2312,7 @@
         "gradientFrom": "#416ec8",
         "gradientTo": "#201c5f",
         "glyph": "Q",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Karla Vidal via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -2437,7 +2441,7 @@
         "gradientFrom": "#41a9c8",
         "gradientTo": "#1c345f",
         "glyph": "R",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Gowtham AGM via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -2566,7 +2570,7 @@
         "gradientFrom": "#41bdc8",
         "gradientTo": "#1c3e5f",
         "glyph": "S",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Justin Lane via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -2695,7 +2699,7 @@
         "gradientFrom": "#41b4c8",
         "gradientTo": "#1c3a5f",
         "glyph": "S",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Johannes Plenio via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
       "files": [
@@ -2824,7 +2828,7 @@
         "gradientFrom": "#c87541",
         "gradientTo": "#5f501c",
         "glyph": "J",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Geio Tischler via Unsplash (Unsplash License, uso livre)",
       "files": [
@@ -2959,7 +2963,7 @@
         "gradientFrom": "#c88541",
         "gradientTo": "#5f581c",
         "glyph": "M",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Gabriel Lerner via Unsplash (Unsplash License, uso livre)",
       "files": [
@@ -3094,7 +3098,7 @@
         "gradientFrom": "#c85841",
         "gradientTo": "#5f421c",
         "glyph": "R",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Emilipothèse via Unsplash (Unsplash License, uso livre)",
       "files": [
@@ -3229,7 +3233,7 @@
         "gradientFrom": "#c87c41",
         "gradientTo": "#5f541c",
         "glyph": "U",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Jivan Garcha via Unsplash (Unsplash License, uso livre)",
       "files": [
@@ -3364,7 +3368,7 @@
         "gradientFrom": "#414ac8",
         "gradientTo": "#321c5f",
         "glyph": "G",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de A. C. via Unsplash (Unsplash License, uso livre)",
       "files": [
@@ -3513,7 +3517,7 @@
         "gradientFrom": "#4158c8",
         "gradientTo": "#2b1c5f",
         "glyph": "P",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Rick Rothenberg via Unsplash (Unsplash License, uso livre)",
       "files": [
@@ -3676,7 +3680,7 @@
         "gradientFrom": "#4155c8",
         "gradientTo": "#2c1c5f",
         "glyph": "T",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Tim Mossholder via Unsplash (Unsplash License, uso livre)",
       "files": [
@@ -3839,7 +3843,7 @@
         "gradientFrom": "#c8ab41",
         "gradientTo": "#535f1c",
         "glyph": "A",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de J Cruikshank via Unsplash (Unsplash License, uso livre)",
       "files": [
@@ -3974,7 +3978,7 @@
         "gradientFrom": "#c8bf41",
         "gradientTo": "#485f1c",
         "glyph": "D",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Reprodução do Art Institute of Chicago via Unsplash (domínio público)",
       "files": [
@@ -4107,7 +4111,7 @@
         "gradientFrom": "#c8a241",
         "gradientTo": "#575f1c",
         "glyph": "N",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Geranimo via Unsplash (Unsplash License, uso livre)",
       "files": [
@@ -4242,7 +4246,7 @@
         "gradientFrom": "#c8a041",
         "gradientTo": "#585f1c",
         "glyph": "S",
-        "imageUrl": "cover.jpg"
+        "imageUrl": "cover-800.webp"
       },
       "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Aron Visuals via Unsplash (Unsplash License, uso livre)",
       "files": [
