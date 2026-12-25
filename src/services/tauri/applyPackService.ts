@@ -3,9 +3,10 @@ import { APPLY_PHASE_ORDER } from "../../types/applyPack";
 import type { ApplyOutcome, ApplyPhase, ApplySummary } from "../../types/applyPack";
 import type { SoundPack } from "../../types/pack";
 import type { PackEventAssignment } from "../../types/soundEvent";
+import { describeAppError } from "./appError";
 import { pushBackup } from "./backupService";
 import { downloadPackAsset } from "./packDownloadService";
-import { setAppliedPackId } from "./packService";
+import { setAppliedPack } from "./packService";
 import { resolvePackFileUrl } from "./remoteCatalogService";
 import { isRunningInTauri, scanEvents } from "./windowsSoundService";
 
@@ -28,7 +29,7 @@ interface ApplyEntryDto {
 
 interface ApplyPackResultDto {
   applied: number;
-  backup_id: string | null;
+  backup_id: string;
 }
 
 export function buildApplySummary(pack: SoundPack): ApplySummary {
@@ -48,7 +49,6 @@ export function buildApplySummary(pack: SoundPack): ApplySummary {
     usingPackSound,
     usingWindowsDefault,
     disabled,
-    willCreateBackup: true,
   };
 }
 
@@ -61,15 +61,16 @@ type ProgressFn = (state: { phase: ApplyPhase; phaseProgress: number }) => void;
 class CancelledError extends Error {}
 
 /**
- * Resolves an assignment to an absolute .wav path on this machine. Files the
- * user picked themselves already carry one; catalog packs stream their audio
+ * Resolves an assignment to an absolute .wav path in the app's own folder.
+ * Files the user picked are copied there first, so moving or deleting the
+ * original later doesn't silence the event; catalog packs stream their audio
  * straight from R2 for previews and only get downloaded here, at apply time.
  */
 async function resolveWavPath(
   pack: SoundPack,
   assignment: PackEventAssignment,
 ): Promise<string> {
-  if (assignment.filePath) return assignment.filePath;
+  if (assignment.filePath) return invoke<string>("import_sound", { path: assignment.filePath });
 
   const fileName = assignment.fileName;
   if (!fileName) {
@@ -83,19 +84,12 @@ async function resolveWavPath(
   // bucket; resolving it against the pack being applied would 404.
   const ownerId = assignment.sourcePackId ?? pack.id;
   const url = resolvePackFileUrl(pack.remoteBaseUrl, ownerId, fileName);
-  const result = await downloadPackAsset(url, ownerId, fileName);
-  if (result.status !== "downloaded") {
-    throw new Error(
-      result.status === "error" ? result.message : "Download unavailable outside the desktop app.",
-    );
-  }
-  return result.path;
+  return downloadPackAsset(url, ownerId, fileName);
 }
 
 async function runRealApply(
   pack: SoundPack,
   onProgress: ProgressFn,
-  options: { skipBackup?: boolean },
   isCancelled: () => boolean,
 ): Promise<ApplyOutcome> {
   const checkCancelled = () => {
@@ -157,7 +151,6 @@ async function runRealApply(
   onProgress({ phase: "writing-registry", phaseProgress: 0.1 });
   const result = await invoke<ApplyPackResultDto>("apply_sound_pack", {
     entries,
-    createBackup: !options.skipBackup,
     backupLabel: `Before applying ${pack.name}`,
     packName: pack.name,
     createdAt: new Date().toISOString(),
@@ -177,8 +170,9 @@ async function runRealApply(
 
   if (mismatches.length > 0) {
     return {
-      status: "recoverable-error",
+      status: "unrecoverable-error",
       message: "error.applyVerifyFailed",
+      changed: true,
       detail: mismatches
         .slice(0, 5)
         .map((m) => `${m.app}\\${m.event}`)
@@ -186,7 +180,7 @@ async function runRealApply(
     };
   }
 
-  setAppliedPackId(pack.id);
+  setAppliedPack(pack);
   onProgress({ phase: "complete", phaseProgress: 1 });
   return { status: "success", appliedCount: result.applied };
 }
@@ -204,14 +198,9 @@ const PHASE_DURATION_MS: Record<ApplyPhase, number> = {
 async function runSimulatedApply(
   pack: SoundPack,
   onProgress: ProgressFn,
-  options: { skipBackup?: boolean },
   isCancelled: () => boolean,
 ): Promise<ApplyOutcome> {
-  const phases = options.skipBackup
-    ? APPLY_PHASE_ORDER.filter((phase) => phase !== "creating-backup")
-    : APPLY_PHASE_ORDER;
-
-  for (const phase of phases) {
+  for (const phase of APPLY_PHASE_ORDER) {
     const duration = PHASE_DURATION_MS[phase];
     const steps = Math.max(1, Math.round(duration / 90));
     for (let step = 1; step <= steps; step += 1) {
@@ -231,18 +220,17 @@ async function runSimulatedApply(
     }
   }
 
-  if (!options.skipBackup) {
-    pushBackup({
-      id: `bkp-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      labelKey: "backups.autoLabel",
-      labelVars: { name: pack.name },
-      eventCount: pack.assignments.length,
-      sizeLabel: "2.0 MB",
-      restorable: true,
-    });
-  }
-  setAppliedPackId(pack.id);
+  pushBackup({
+    id: `bkp-${Date.now()}`,
+    createdAt: new Date().toISOString(),
+    labelKey: "backups.autoLabel",
+    labelVars: { name: pack.name },
+    ownSounds: false,
+    eventCount: pack.assignments.length,
+    sizeLabel: "2.0 MB",
+    restorable: true,
+  });
+  setAppliedPack(pack);
 
   return { status: "success", appliedCount: pack.assignments.length };
 }
@@ -250,7 +238,6 @@ async function runSimulatedApply(
 export function runApplyPack(
   pack: SoundPack,
   onProgress: ProgressFn,
-  options: { skipBackup?: boolean } = {},
 ): { promise: Promise<ApplyOutcome>; handle: ApplyPackHandle } {
   let cancelled = false;
   const handle: ApplyPackHandle = {
@@ -261,16 +248,12 @@ export function runApplyPack(
   const isCancelled = () => cancelled;
 
   const run = isRunningInTauri() ? runRealApply : runSimulatedApply;
-  const promise = run(pack, onProgress, options, isCancelled).catch(
+  const promise = run(pack, onProgress, isCancelled).catch(
     (error: unknown): ApplyOutcome => {
       if (error instanceof CancelledError) {
         return { status: "recoverable-error", message: "error.applyCancelled" };
       }
-      return {
-        status: "unrecoverable-error",
-        message: "error.registryWrite",
-        detail: String(error),
-      };
+      return describeAppError(error);
     },
   );
 

@@ -5,19 +5,20 @@ import { listBackups, restoreBackup } from "../../services/tauri/backupService";
 
 /**
  * `version` bumps whenever something outside this hook changes the backup
- * set (currently: a successful pack apply — see AppState's
- * `backupsVersion`). Panels stay mounted across tab switches (AppShell uses
+ * set (a pack apply or a restore — see AppState's `backupsVersion`). Panels stay mounted across tab switches (AppShell uses
  * `hidden`, not unmount/remount), so a mount-only fetch would otherwise go
  * stale the moment a backup is created from another tab.
  */
-export function useBackups(version = 0) {
+export function useBackups(version = 0, onRestored?: () => void) {
   const [state, setState] = useState<AsyncState<BackupEntry[]>>({ status: "idle" });
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const [restoredId, setRestoredId] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    setState({ status: "loading" });
+    // A refresh keeps the list on screen; only the first load has nothing to
+    // show in the meantime.
+    setState((prev) => (prev.status === "success" ? prev : { status: "loading" }));
     listBackups()
       .then((data) => setState({ status: "success", data }))
       .catch((error: unknown) => setState({ status: "error", message: String(error) }));
@@ -36,6 +37,7 @@ export function useBackups(version = 0) {
     setRestoringId(null);
     if (result.ok) {
       setRestoredId(id);
+      onRestored?.();
     } else {
       setRestoreError(result.message);
     }
