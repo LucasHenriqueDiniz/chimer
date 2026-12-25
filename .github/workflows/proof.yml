@@ -50,9 +50,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "fotos-${{ matrix.os }}", path: "w/fotos" }
+  next:
+    if: ${{ contains(github.event.head_commit.message, 'perf') || contains(github.event.head_commit.message, 'next') }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: app/next }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      # The catalog that comes with it isn't published yet: this copy of the program reads it under its test name.
+      - run: sed -i 's#/catalog.json#/catalog-next.json#' src/services/tauri/remoteCatalogService.ts && git diff --stat && npm ci && npx tauri build --bundles nsis
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with: { name: next, path: src-tauri/target/release/bundle/nsis/*-setup.exe }
   perf:
     if: ${{ contains(github.event.head_commit.message, 'perf') }}
-    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-11-arm] } }
+    needs: next
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-11-arm], version: [v0.6.1, next] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env: { CHIMER_CI: "1", CHIMER_WORK: "${{ github.workspace }}\\w" }
@@ -60,16 +78,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        if: matrix.version == 'next'
+        with: { name: next, path: novo }
       - name: Installer and tools
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release download v0.6.1 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\new"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\new" | Out-Null
+          if ('${{ matrix.version }}' -eq 'next') { Copy-Item (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName "$env:RUNNER_TEMP\new\Chimer-setup.exe" } else { gh release download ${{ matrix.version }} -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\new" }
           New-Item -ItemType Directory -Force "$env:CHIMER_WORK\pw" | Out-Null
           Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
           foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
       - run: node scripts/proof/perf.mjs "$env:RUNNER_TEMP\new\Chimer-setup.exe" perf.json
         shell: pwsh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "perf-${{ matrix.os }}-${{ matrix.version }}", path: "perf.*" }
   # The next catalog on the versions people already have.
   catalog:
     if: ${{ contains(github.event.head_commit.message, 'catalog') }}
