@@ -32,8 +32,6 @@ const SOUNDS = {
   bin: ['EmptyRecycleBin'],
   error: ['SystemHand'],
   notify: ['Notification.Default', 'Notification.Mail', 'SystemAsterisk'],
-  warn: ['SystemExclamation'],
-  minimize: ['Minimize'],
   usb: ['DeviceConnect'],
   permission: ['WindowsUAC'],
 };

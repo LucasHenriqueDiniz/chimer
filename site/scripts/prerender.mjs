@@ -20,7 +20,9 @@ const SERVER_DIR = join(ROOT, 'dist-ssr');
 // site moved, instead of leaving two hosts competing as duplicates.
 const SITE_ORIGIN = 'https://chimer.lucashdo.com';
 const SITE_NAME = 'Chimer';
-const OG_IMAGE = `${SITE_ORIGIN}/og.png`;
+// The top of the home page in each language, 1200×630, without the menu and the buttons.
+// English keeps the address already out there in shared links.
+const ogImage = (lang) => `${SITE_ORIGIN}${lang === 'en' ? '/og.png' : `/img/og/${lang}.png`}`;
 
 // Open Graph wants a territorialised locale, not the bare language code the
 // rest of the site keys off. The pairing is nominal — the copy is not
@@ -61,7 +63,7 @@ for (const { lang, route, url } of pages) {
     `<meta property="og:url" content="${canonical}" />`,
     `<meta property="og:title" content="${escape(title)}" />`,
     `<meta property="og:description" content="${escape(description)}" />`,
-    `<meta property="og:image" content="${OG_IMAGE}" />`,
+    `<meta property="og:image" content="${ogImage(lang)}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:locale" content="${OG_LOCALES[lang]}" />`,
@@ -71,7 +73,7 @@ for (const { lang, route, url } of pages) {
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escape(title)}" />`,
     `<meta name="twitter:description" content="${escape(description)}" />`,
-    `<meta name="twitter:image" content="${OG_IMAGE}" />`,
+    `<meta name="twitter:image" content="${ogImage(lang)}" />`,
   ].join('\n    ');
 
   // One structured-data entity for the app, on the home page of each language.
@@ -89,7 +91,7 @@ for (const { lang, route, url } of pages) {
           description,
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'Windows 10, Windows 11',
-          image: OG_IMAGE,
+          image: ogImage(lang),
           inLanguage: lang,
           isAccessibleForFree: true,
           license: 'https://opensource.org/licenses/MIT',

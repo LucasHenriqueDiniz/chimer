@@ -418,9 +418,16 @@ routing or the entry points, verify the built HTML still contains the copy —
   live under `img/` with stable names and a one-week TTL. Putting an
   unhashed file back into `assets/` would make it uncacheable-forever by
   mistake.
-- The hero screenshot ships as AVIF/WebP/PNG through a `<picture>`; the PNG is
-  a fallback modern browsers never fetch. Keep the `width`/`height` on the
-  `<img>` — it is the LCP element and they are what reserve its box.
+- The top of the home page (`src/hero/`) is six piano keys, one per Windows, that play the real sounds.
+  Nothing plays before a press, and nothing is fetched before
+  the visitor reaches for it. The list comes from the published catalog: re-run
+  `npm run build:sounds --prefix site` after publishing catalog changes. The
+  app pictures in `img/hero/` exist in Portuguese and English; the other
+  languages show the English ones. Keep the `width`/`height` on them.
+- The picture shown when a link is shared is that same top, one per language:
+  `og.png` (English, the address already out there) and `img/og/<code>.png`.
+  They are screenshots of the home page at 1200×630 without the menu, the
+  buttons and the notes. Take them again when the headline or the top changes.
 
 `wrangler deploy` publishes straight to the live domain — there is no staging
 environment, so build and check `dist/` first.

@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react';
 import {
-  ArrowDownToLine,
-  ArrowUpRight,
   Check,
   ChevronRight,
   CirclePlay,
@@ -18,15 +16,7 @@ import { PACKS, PACK_COUNT } from '../packs.generated';
 import type { Lang, Translate, TranslationKey } from '../i18n';
 import { hrefFor } from '../i18n';
 import { useLatestVersion } from '../useLatestRelease';
-import { DeskHero } from '../hero/DeskHero';
 import { KeysHero } from '../hero/KeysHero';
-
-/**
- * The two tops being chosen between, one per preview build. Unset, which is
- * what the live site is built with, keeps the current one.
- */
-const HERO: string | undefined = import.meta.env.VITE_HERO;
-const TONE = HERO === '1' ? 'desk' : HERO === '2' ? 'keys' : undefined;
 
 /** How many cards show before the grid is expanded. */
 const FEATURED_COUNT = 6;
@@ -83,49 +73,8 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
   }));
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} homeAnchors routePath="/" tone={TONE}>
-      {TONE === 'desk' && <DeskHero lang={lang} t={t} downloadHref={downloadHref} />}
-      {TONE === 'keys' && <KeysHero lang={lang} t={t} downloadHref={downloadHref} />}
-      {!TONE && <section className="hero container" id="top">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="status-dot" /> {t('h.eyebrow')}</div>
-          <h1>{t('h.title')}<br /><em>{t('h.titleEm')}</em></h1>
-          <p className="hero-text">{t('h.text')}</p>
-          <div className="hero-actions">
-            <a className="primary-button" href={downloadHref}>
-              <ArrowDownToLine size={18} /> {t('h.cta')}
-            </a>
-            <a className="text-link" href="#packs">{t('h.explore')} <ArrowUpRight size={16} /></a>
-          </div>
-          <p className="unsigned-note">{t('dl.unsigned')}</p>
-          <div className="hero-note"><Check size={15} /> {t('h.free')} <span /> {t('h.noAdmin')}</div>
-        </div>
-        <div className="hero-art">
-          <div className="screenshot-frame">
-            {/*
-              The LCP element. As a PNG it was 786 KB, dwarfing the 4 KB of
-              compressed HTML around it; AVIF is 51 KB and WebP 86 KB for the
-              same pixels. width/height are intrinsic, so the frame reserves
-              its space before the bytes land and the hero doesn't shift.
-            */}
-            <picture>
-              <source srcSet="/img/app-screenshot.avif" type="image/avif" />
-              <source srcSet="/img/app-screenshot.webp" type="image/webp" />
-              <img
-                src="/img/app-screenshot.png"
-                alt={t('a11y.shot')}
-                width={1280}
-                height={800}
-                fetchpriority="high"
-              />
-            </picture>
-          </div>
-          <div className="floating-label">
-            <span className="label-icon"><Sparkles size={15} /></span>
-            <div><strong>{t('h.explore')}</strong><small>{t('c.eyebrow')}</small></div>
-          </div>
-        </div>
-      </section>}
+    <Layout lang={lang} t={t} downloadHref={downloadHref} homeAnchors routePath="/">
+      <KeysHero lang={lang} t={t} downloadHref={downloadHref} />
 
       <section className="ticker" aria-hidden="true">
         <div className="ticker-track">

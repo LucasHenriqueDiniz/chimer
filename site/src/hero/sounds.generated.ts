@@ -2,7 +2,7 @@
 // Do not edit by hand — re-run `npm run build:sounds` instead.
 
 export type EraId = '95' | '98' | 'xp' | 'vista' | '7' | '10';
-export type SoundId = 'start' | 'bin' | 'error' | 'notify' | 'warn' | 'minimize' | 'usb' | 'permission';
+export type SoundId = 'start' | 'bin' | 'error' | 'notify' | 'usb' | 'permission';
 
 export interface HeroSound {
   url: string;
@@ -41,14 +41,6 @@ export const ERAS: Era[] = [
    "notify": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-jungle/Jungle%20Asterisk.wav",
     "ms": 987
-   },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-jungle/Jungle%20Exclamation.wav",
-    "ms": 1652
-   },
-   "minimize": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-jungle/Jungle%20Minimize.wav",
-    "ms": 1892
    }
   }
  },
@@ -74,14 +66,6 @@ export const ERAS: Era[] = [
    "notify": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/notify.wav",
     "ms": 1353
-   },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/exclamation.wav",
-    "ms": 517
-   },
-   "minimize": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/minimize.wav",
-    "ms": 414
    }
   }
  },
@@ -107,14 +91,6 @@ export const ERAS: Era[] = [
    "notify": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Notify.wav",
     "ms": 1110
-   },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Exclamation.wav",
-    "ms": 964
-   },
-   "minimize": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Minimize.wav",
-    "ms": 511
    },
    "usb": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Hardware%20Insert.wav",
@@ -144,14 +120,6 @@ export const ERAS: Era[] = [
    "notify": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Notify.wav",
     "ms": 1289
-   },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Exclamation.wav",
-    "ms": 2020
-   },
-   "minimize": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Minimize.wav",
-    "ms": 734
    },
    "usb": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Hardware%20Insert.wav",
@@ -185,14 +153,6 @@ export const ERAS: Era[] = [
    "notify": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Notify.wav",
     "ms": 1289
-   },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Exclamation.wav",
-    "ms": 1362
-   },
-   "minimize": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Minimize.wav",
-    "ms": 734
    },
    "usb": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Hardware%20Insert.wav",

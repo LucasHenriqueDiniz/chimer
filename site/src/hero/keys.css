@@ -1,4 +1,4 @@
-/* ---- Option 2: six Windows, six keys ------------------------------------ */
+/* ---- Six Windows, six keys ------------------------------------ */
 .site-shell.tone-keys .nav-band { background: #ffc62e; }
 .site-shell.tone-keys .nav { max-width: none; height: 78px; padding-left: clamp(18px, 3vw, 48px); padding-right: clamp(18px, 3vw, 48px); }
 .site-shell.tone-keys .nav-links, .site-shell.tone-keys .github-link { color: #3a2a05; font-size: 15px; font-family: inherit; }

@@ -48,7 +48,7 @@ function Wave({ era, playing, count }: { era: Era; playing: boolean; count: numb
 }
 
 /**
- * Option 2: six Windows as six piano keys. Pressing one plays its opening
+ * Six Windows as six piano keys. Pressing one plays its opening
  * sound, along the real shape of that sound, and opens the app on that pack.
  */
 export function KeysHero({ lang, t, downloadHref }: HeroProps) {
