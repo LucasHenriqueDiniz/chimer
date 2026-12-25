@@ -1,5 +1,6 @@
 import { Button } from "../../components/Button";
 import { Cartridge } from "../../components/Cartridge";
+import { TrashIcon } from "../../components/icons/icons";
 import { STICKERS, Sticker } from "../../components/Sticker";
 import { useT } from "../../i18n";
 import { SOUND_EVENT_CATALOG } from "../../mocks/soundEventCatalog";
@@ -14,10 +15,12 @@ interface WorkbenchProps {
   onName: (name: string) => void;
   onCover: (cover: SoundPack["cover"]) => void;
   onSave: () => void;
+  /** Null while there is nothing to throw away. */
+  onDiscard: (() => void) | null;
 }
 
 /** The cartridge being made: its name, its colour and the drawing on the label. */
-export function Workbench({ draft, soundCount, onName, onCover, onSave }: WorkbenchProps) {
+export function Workbench({ draft, soundCount, onName, onCover, onSave, onDiscard }: WorkbenchProps) {
   const t = useT();
   const { cover, name } = draft;
   const total = SOUND_EVENT_CATALOG.length;
@@ -63,7 +66,12 @@ export function Workbench({ draft, soundCount, onName, onCover, onSave }: Workbe
       </div>
 
       <div className={styles.end}>
-        <p>{t("maker.count", { count: soundCount, total })}</p>
+        <div className={styles.count}>
+          <p>{t("maker.count", { count: soundCount, total })}</p>
+          {onDiscard && (
+            <Button icon={<TrashIcon />} aria-label={t("maker.discard")} title={t("maker.discard")} onClick={onDiscard} />
+          )}
+        </div>
         <div className={styles.fill}>
           <i style={{ width: `${(soundCount / total) * 100}%` }} />
         </div>

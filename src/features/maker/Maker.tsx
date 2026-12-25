@@ -28,8 +28,8 @@ const TURN_MS = 1600;
 /** Making a pack: an empty board, and the cartridge it is going into on the left. */
 export function Maker({ start }: { start: MakerStart }) {
   const t = useT();
-  const { packs, go, openPack, reloadPacks, say } = useAppState();
-  const { draft, edits, soundCount, setName, setCover, setAssignments, forget } = useMaker(start);
+  const { packs, go, openPack, openMaker, reloadPacks, say } = useAppState();
+  const { draft, edits, soundCount, started, setName, setCover, setAssignments, forget } = useMaker(start);
   const [chosen, setChosen] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<"sounds" | "packs" | null>(null);
   const [playingAll, setPlayingAll] = useState(false);
@@ -57,6 +57,21 @@ export function Maker({ start }: { start: MakerStart }) {
   function leave() {
     if (saved) openPack(start.key);
     else go("packs");
+  }
+
+  function discard() {
+    const takeBack = forget();
+    leave();
+    say({
+      title: saved ? t("maker.discardedChanges") : t("maker.discarded", { name: draft.name.trim() || t("maker.namePlaceholder") }),
+      action: {
+        label: t("common.undo"),
+        run: () => {
+          takeBack();
+          openMaker(start.key === "mix" ? { key: "mix", from: draft } : start);
+        },
+      },
+    });
   }
 
   /** Changes many squares at once, with the way back. */
@@ -109,6 +124,7 @@ export function Maker({ start }: { start: MakerStart }) {
         onName={setName}
         onCover={setCover}
         onSave={save}
+        onDiscard={started ? discard : null}
       />
       <main className={styles.maker} onKeyDown={(event) => event.key === "Escape" && leave()}>
         <header className={styles.header}>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAppState } from "../../app/AppState";
 import { Button } from "../../components/Button";
 import { Cartridge } from "../../components/Cartridge";
@@ -8,7 +8,9 @@ import { FAMILY_ORDER, familyOf, type FamilyId } from "../../lib/packFamilies";
 import { eraOf } from "../../lib/packTags";
 import { signatureSound } from "../../services/audio/packSounds";
 import { toggleSound, usePlayer } from "../../services/audio/player";
+import { SOUND_EVENT_CATALOG } from "../../mocks/soundEventCatalog";
 import type { SoundPack } from "../../types/pack";
+import { countSounds, readDraft, type Draft } from "../maker/useMaker";
 import { NoPacks } from "./NoPacks";
 import styles from "./Shelves.module.css";
 
@@ -24,7 +26,11 @@ export function Shelves({ hidden }: { hidden: boolean }) {
     if (!hidden) lastOpened.current?.focus({ preventScroll: true });
   }, [hidden]);
 
-  const families = useMemo(() => FAMILY_ORDER.filter((family) => packs.some((p) => familyOf(p) === family)), [packs]);
+  // Read again on every way back here, which is when it can have changed.
+  const unfinished = hidden ? null : readDraft("new");
+  const families = FAMILY_ORDER.filter(
+    (family) => (family === "mine" && unfinished !== null) || packs.some((p) => familyOf(p) === family),
+  );
   // The last pack of that shelf may have been deleted.
   const onlyShelf = shelf && families.includes(shelf) ? shelf : null;
   const needle = query.trim().toLowerCase();
@@ -33,6 +39,8 @@ export function Shelves({ hidden }: { hidden: boolean }) {
       (!onlyShelf || familyOf(pack) === onlyShelf) &&
       [pack.name, pack.author, eraOf(pack) ?? ""].some((text) => text.toLowerCase().includes(needle)),
   );
+  const showUnfinished =
+    unfinished !== null && (!onlyShelf || onlyShelf === "mine") && unfinished.name.toLowerCase().includes(needle);
   const clear = () => {
     setQuery("");
     setShelf(null);
@@ -53,7 +61,7 @@ export function Shelves({ hidden }: { hidden: boolean }) {
             />
           </label>
           <Button look="strong" icon={<PlusIcon />} onClick={() => openMaker()}>
-            {t("shelves.make")}
+            {t(unfinished ? "shelves.goOn" : "shelves.make")}
           </Button>
         </div>
         {packs.length > 0 && (
@@ -75,7 +83,7 @@ export function Shelves({ hidden }: { hidden: boolean }) {
 
       {packsState.status !== "success" ? (
         <NoPacks />
-      ) : found.length === 0 ? (
+      ) : found.length === 0 && !showUnfinished ? (
         <div className={styles.none}>
           <h2>{t(packs.length === 0 ? "shelves.empty" : "shelves.notFound")}</h2>
           {packs.length > 0 && (
@@ -87,11 +95,13 @@ export function Shelves({ hidden }: { hidden: boolean }) {
       ) : (
         families.map((family) => {
           const list = found.filter((pack) => familyOf(pack) === family);
+          const halfway = family === "mine" && showUnfinished;
           return (
-            list.length > 0 && (
+            (halfway || list.length > 0) && (
               <section key={family}>
                 <h2>{t(`shelf.${family}`)}</h2>
                 <ul>
+                  {halfway && <Unfinished draft={unfinished} onOpen={() => openMaker()} />}
                   {list.map((pack) => (
                     <OnShelf
                       key={pack.id}
@@ -110,6 +120,35 @@ export function Shelves({ hidden }: { hidden: boolean }) {
         })
       )}
     </main>
+  );
+}
+
+/** The pack being made, as full as it is. Nothing else says it is still there. */
+function Unfinished({ draft, onOpen }: { draft: Draft; onOpen: () => void }) {
+  const t = useT();
+  const name = draft.name.trim() || t("maker.namePlaceholder");
+  const count = countSounds(draft);
+  const total = SOUND_EVENT_CATALOG.length;
+  return (
+    <li>
+      <button
+        type="button"
+        className={`${styles.open} ${styles.unfinished}`}
+        aria-label={t("shelves.unfinished", { name, count, total })}
+        onClick={onOpen}
+      >
+        <span>
+          <Cartridge cover={draft.cover} />
+          <span style={{ clipPath: `inset(${(1 - count / total) * 100}% -4px -8px)` }}>
+            <Cartridge cover={draft.cover} />
+          </span>
+        </span>
+        <span className={styles.name}>
+          {name}
+          <small>{t("maker.count", { count, total })}</small>
+        </span>
+      </button>
+    </li>
   );
 }
 

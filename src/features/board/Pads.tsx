@@ -1,7 +1,6 @@
 import type { KeyboardEvent } from "react";
 import { Glyph } from "../../components/Glyph";
 import { MutedIcon } from "../../components/icons/icons";
-import { useT } from "../../i18n";
 import { playSound, usePlayer } from "../../services/audio/player";
 import { padSoundKey, type Square } from "./squares";
 import styles from "./Pads.module.css";
@@ -21,7 +20,6 @@ interface PadsProps {
 
 /** The 28 sounds of a pack. Pressing one plays it. */
 export function Pads({ squares, chosen, onChoose, under, showSwapped }: PadsProps) {
-  const t = useT();
   const { playing, failed } = usePlayer();
 
   function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
@@ -37,7 +35,7 @@ export function Pads({ squares, chosen, onChoose, under, showSwapped }: PadsProp
   return (
     <div className={styles.pads} onKeyDown={moveFocus}>
       {squares.map((square) => {
-        const { key, meta, assignment, name, holds, sound } = square;
+        const { key, meta, assignment, name, holds, sound, unheard } = square;
         const soundKey = padSoundKey(key);
         const classes = [
           styles.pad,
@@ -55,14 +53,14 @@ export function Pads({ squares, chosen, onChoose, under, showSwapped }: PadsProp
             data-pad={key}
             className={classes.filter(Boolean).join(" ")}
             aria-pressed={chosen === key}
-            aria-label={`${name}. ${holds}`}
+            aria-label={[name, holds, unheard].filter(Boolean).join(". ")}
             onClick={() => {
               onChoose(key);
               if (sound) void playSound({ ...sound, key: soundKey });
             }}
           >
-            {meta.unheard && (
-              <span className={styles.unheard} title={t(`square.unheard.${meta.unheard}`)}>
+            {unheard && (
+              <span className={styles.unheard} title={unheard}>
                 <MutedIcon size={16} />
               </span>
             )}

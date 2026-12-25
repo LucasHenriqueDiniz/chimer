@@ -17,7 +17,6 @@
 .tapes {
   display: grid;
   gap: 12px;
-  max-width: 940px;
 }
 
 .tapes li {
@@ -89,33 +88,9 @@
   }
 }
 
-.note {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  max-width: 620px;
-  padding: 30px;
-  border-radius: 26px;
-  background: var(--panel);
-}
-
-.note h2 {
-  font-size: 25px;
-}
-
-.note p {
-  font-size: 17px;
-}
-
-.note code {
-  font-size: 14px;
-  user-select: text;
-}
-
 .loading {
   display: grid;
   gap: 12px;
-  max-width: 940px;
 }
 
 .loading span {

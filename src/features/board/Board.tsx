@@ -7,6 +7,7 @@ import { useT } from "../../i18n";
 import { deleteCustomPack } from "../../services/tauri/customPackService";
 import type { SoundPack } from "../../types/pack";
 import { borrow } from "../maker/borrowing";
+import { readDraft } from "../maker/useMaker";
 import { AboutPack } from "./AboutPack";
 import { Pads } from "./Pads";
 import { SoundDrawer } from "./SoundDrawer";
@@ -29,6 +30,9 @@ export function Board({ pack }: { pack: SoundPack }) {
   const under = useSquareFiles(squares, editor, setChosen);
   const soundCount = pack.assignments.filter((a) => a.state === "pack").length;
   const inWindows = isInWindows(pack);
+  const changesNothing = pack.assignments.every((a) => a.state === "default");
+  // A file of the person's own can have been edited since, under the same name.
+  const canPutAgain = inWindows && pack.assignments.some((a) => a.filePath);
   const mine = pack.origin === "custom";
 
   // So that a screen reader says where it landed, and Tab goes on from here.
@@ -88,7 +92,7 @@ export function Board({ pack }: { pack: SoundPack }) {
           {mine ? (
             <>
               <Button icon={<TrashIcon />} aria-label={t("board.delete")} title={t("board.delete")} onClick={remove} />
-              <Button onClick={() => openMaker({ key: pack.id, from: pack })}>{t("board.change")}</Button>
+              <Button onClick={() => openMaker({ key: pack.id, from: pack })}>{t(readDraft(pack.id) ? "board.goOn" : "board.change")}</Button>
             </>
           ) : (
             <Button icon={<InfoIcon />} aria-label={t("board.about")} title={t("board.about")} onClick={() => setAbout(true)} />
@@ -96,7 +100,8 @@ export function Board({ pack }: { pack: SoundPack }) {
           <Button
             look="go"
             className={inWindows ? styles.inWindows : ""}
-            disabled={inWindows || applying !== null || soundCount === 0}
+            disabled={(inWindows && !canPutAgain) || applying !== null || changesNothing}
+            title={canPutAgain ? t("deck.putAgain") : undefined}
             onClick={() => void apply(pack)}
           >
             {t(applying ? "board.putting" : inWindows ? "board.inWindows" : "board.put")}

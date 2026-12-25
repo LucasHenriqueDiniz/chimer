@@ -46,7 +46,22 @@
   font-weight: 700;
 }
 
-.failed {
+.words .unheard {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.unheard svg {
+  flex: none;
+}
+
+.words .failed {
+  white-space: normal;
   color: var(--red);
   font-weight: 700;
 }
@@ -58,5 +73,15 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .failed {
     color: #ff9d8c;
+  }
+}
+
+@media (max-width: 1150px) {
+  .chip {
+    display: none;
+  }
+
+  .words .unheard {
+    font-size: 13px;
   }
 }

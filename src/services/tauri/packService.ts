@@ -1,5 +1,5 @@
 import { SOUND_PACKS } from "../../mocks/packs";
-import { isFromChimer } from "../../lib/schemeMatch";
+import { isFromChimer, originTag } from "../../lib/schemeMatch";
 import type { SoundPack } from "../../types/pack";
 import type { SoundEvent } from "../../types/windowsSound";
 import { fetchRemoteCatalog, getConfiguredCatalogBaseUrl } from "./remoteCatalogService";
@@ -81,7 +81,7 @@ export function rememberApplied(pack: SoundPack): void {
     ...a.eventId,
     current_sound:
       a.state === "pack"
-        ? `C:\\com.sounddeck.app\\packs\\${a.filePath ? "custom" : (a.sourcePackId ?? pack.id)}\\${a.fileName}`
+        ? `C:\\com.sounddeck.app\\packs\\${a.filePath ? `custom\\${originTag(a.filePath)}-0` : (a.sourcePackId ?? pack.id)}\\${a.fileName}`
         : null,
   }));
   try {

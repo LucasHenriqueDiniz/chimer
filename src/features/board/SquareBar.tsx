@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Glyph } from "../../components/Glyph";
+import { MutedIcon } from "../../components/icons/icons";
 import { useT } from "../../i18n";
 import { usePlayer } from "../../services/audio/player";
 import pads from "./Pads.module.css";
@@ -20,13 +21,19 @@ export function SquareBar({ square, idle, children }: { square: Square | null; i
       </span>
       <div className={styles.words}>
         <h2>{square.name}</h2>
-        <p>{square.when}</p>
+        {!square.unheard && <p>{square.when}</p>}
         {couldNotPlay ? (
           <p role="alert" className={styles.failed}>
             {t(square.assignment.filePath ? "square.cantPlayFile" : "square.cantPlay")}
           </p>
         ) : (
           <p className={styles.holds}>{square.holds}</p>
+        )}
+        {square.unheard && (
+          <p className={styles.unheard}>
+            <MutedIcon size={18} />
+            <span>{square.unheard}</span>
+          </p>
         )}
       </div>
       {children}

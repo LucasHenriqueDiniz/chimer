@@ -41,7 +41,24 @@
 }
 
 @media (max-width: 1150px) {
+  .header {
+    gap: 7px;
+  }
+
   .header h1 {
-    font-size: 21px;
+    overflow: hidden;
+    padding-left: 3px;
+    font-size: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The words matter more than the drawings when only one fits. */
+  .header button:not([aria-label]) {
+    padding-inline: 13px;
+  }
+
+  .header button:not([aria-label]) svg {
+    display: none;
   }
 }

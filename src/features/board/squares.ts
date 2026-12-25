@@ -14,6 +14,8 @@ export interface Square {
   name: string;
   /** When Windows plays it. */
   when: string;
+  /** Why it is never heard, for the few no Windows of today plays. */
+  unheard: string | null;
   /** What is in it, or why nothing is. */
   holds: string;
   sound: SoundSource | null;
@@ -64,7 +66,8 @@ export function useSquares(pack: Holder): Square[] {
         meta,
         assignment,
         name: t(`soundEvent.${meta.id.event}.name` as TranslationKey),
-        when: meta.unheard ? t(`square.unheard.${meta.unheard}`) : t(`soundEvent.${meta.id.event}.desc` as TranslationKey),
+        when: t(`soundEvent.${meta.id.event}.desc` as TranslationKey),
+        unheard: meta.unheard ? t(`square.unheard.${meta.unheard}`) : null,
         holds: describe(assignment, meta),
         sound: soundOf(pack, assignment),
         swapped: Boolean(assignment.sourcePackId || assignment.filePath),

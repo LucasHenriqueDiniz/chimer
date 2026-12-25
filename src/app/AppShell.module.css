@@ -39,3 +39,16 @@
   background: var(--strong);
   color: var(--on-strong);
 }
+
+/* A big screen gets bigger things, not the same ones further apart. */
+@media (min-width: 1700px) and (min-height: 940px) {
+  .shell {
+    zoom: 1.25;
+  }
+}
+
+@media (min-width: 2300px) and (min-height: 1240px) {
+  .shell {
+    zoom: 1.6;
+  }
+}

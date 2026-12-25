@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isPlaying } from "../src/lib/schemeMatch.ts";
+import { isPlaying, originTag } from "../src/lib/schemeMatch.ts";
 
 const PACKS = "C:\\Users\\a\\AppData\\Roaming\\com.sounddeck.app\\packs";
 const live = (sounds: Record<string, string>) =>
@@ -43,9 +43,12 @@ test("a borrowed sound and a file of the person's own", () => {
     { eventId: id("SystemHand"), state: "pack" as const, fileName: "Chord.wav", sourcePackId: "vista" },
     { eventId: id("Open"), state: "pack" as const, fileName: "meow.wav", filePath: "D:\\meow.wav" },
   ];
-  const there = { SystemHand: `${PACKS}\\vista\\Chord.wav`, Open: `${PACKS}\\custom\\ab12\\meow.wav` };
+  const there = { SystemHand: `${PACKS}\\vista\\Chord.wav`, Open: `${PACKS}\\custom\\${originTag("D:\\meow.wav")}-ab12\\meow.wav` };
   assert.equal(isPlaying("custom-mix", mixed, live(there)), true);
   assert.equal(isPlaying("custom-mix", mixed, live({ ...there, Open: "D:\\meow.wav" })), false);
+  assert.equal(isPlaying("custom-mix", [mixed[0], { ...mixed[1], filePath: "E:\\meow.wav" }], live(there)), false);
+  // The same names as `tag` in sound_file.rs.
+  assert.equal(originTag("A"), "af63dc4c8601ec8c");
 });
 
 test("an event this Windows doesn't have", () => {

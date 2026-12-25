@@ -134,6 +134,30 @@
   overflow-wrap: anywhere;
 }
 
+.name small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* The empty case, and over it the part that is filled. */
+.unfinished > span:first-child {
+  position: relative;
+  display: block;
+}
+
+.unfinished > span:first-child > span:first-child {
+  opacity: 0.32;
+  outline: 3px dashed var(--text);
+  outline-offset: 2px;
+}
+
+.unfinished > span:first-child > span:last-child {
+  position: absolute;
+  inset: 0;
+}
+
 .hear {
   position: absolute;
   top: -8px;

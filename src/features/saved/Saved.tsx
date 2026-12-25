@@ -1,8 +1,9 @@
 import { useAppState } from "../../app/AppState";
 import { Button } from "../../components/Button";
-import { UndoIcon } from "../../components/icons/icons";
+import { Scene } from "../../components/Scene";
 import { useI18n } from "../../i18n";
 import { resolveBackupLabel, type BackupEntry } from "../../types/backup";
+import { BigTape } from "./BigTape";
 import styles from "./Saved.module.css";
 
 /** Every change saves the sounds from before it. This is where they are. */
@@ -26,20 +27,10 @@ export function Saved() {
         </div>
       )}
       {backups.status === "error" && (
-        <div className={styles.note} role="alert">
-          <h2>{t("saved.error")}</h2>
-          <code>{backups.message}</code>
-          <Button look="strong" icon={<UndoIcon />} onClick={reloadBackups}>
-            {t("common.tryAgain")}
-          </Button>
-        </div>
+        <Scene art={<BigTape chewed />} title={t("saved.error")} detail={backups.message} onRetry={reloadBackups} />
       )}
       {backups.status === "success" && list.length === 0 && (
-        <div className={styles.note}>
-          <Tape />
-          <h2>{t("saved.empty")}</h2>
-          <p>{t("saved.empty.text")}</p>
-        </div>
+        <Scene art={<BigTape />} title={t("saved.empty")} text={t("saved.empty.text")} />
       )}
 
       {list.length > 0 && (

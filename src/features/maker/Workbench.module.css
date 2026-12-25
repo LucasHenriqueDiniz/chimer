@@ -116,6 +116,13 @@
   transition: width 0.35s var(--bounce);
 }
 
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+}
+
 .end .hint {
   min-height: 36px;
   padding-top: 4px;

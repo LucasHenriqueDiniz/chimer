@@ -29,6 +29,11 @@ function readDrafts(): Record<string, Draft> {
   }
 }
 
+/** The pack left halfway under that key, if there is one. */
+export const readDraft = (key: string): Draft | null => readDrafts()[key] ?? null;
+
+export const countSounds = (draft: Draft) => draft.assignments.filter((a) => a.state === "pack").length;
+
 function writeDraft(key: string, draft: Draft | null): void {
   const drafts = readDrafts();
   if (draft) drafts[key] = draft;
@@ -56,7 +61,8 @@ function blankDraft(): Draft {
  */
 export function useMaker({ key, from }: MakerStart) {
   const isKept = key !== "mix";
-  const [draft, setDraft] = useState<Draft>(() => (isKept && readDrafts()[key]) || from || blankDraft());
+  const [unfinished] = useState(() => (isKept ? readDraft(key) : null));
+  const [draft, setDraft] = useState<Draft>(() => unfinished ?? from ?? blankDraft());
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
@@ -86,14 +92,17 @@ export function useMaker({ key, from }: MakerStart) {
   return {
     draft,
     edits,
-    soundCount: draft.assignments.filter((a) => a.state === "pack").length,
+    soundCount: countSounds(draft),
+    /** There is something here that would be lost. */
+    started: touched || unfinished !== null,
     setName: (name: string) => change((d) => ({ ...d, name })),
     setCover: (cover: SoundPack["cover"]) => change((d) => ({ ...d, cover })),
     setAssignments,
-    /** The pack was saved, or given up on: next time starts from nothing. */
+    /** The pack was saved, or given up on: next time starts from nothing. Returns the way to take that back. */
     forget: () => {
       setTouched(false);
       writeDraft(key, null);
+      return () => writeDraft(key, draft);
     },
   };
 }
