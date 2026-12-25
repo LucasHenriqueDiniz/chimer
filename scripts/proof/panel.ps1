@@ -6,6 +6,7 @@ param([switch]$Fix, [string]$Shots = "$env:TEMP\chimer-teste\fotos")
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
 Add-Type -Namespace P -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f); [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, string l); [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h); [DllImport("user32.dll")] public static extern int GetDlgCtrlID(IntPtr h);'
+Add-Type 'using System; using System.Collections.Generic; using System.Runtime.InteropServices; public static class Same { delegate bool F(IntPtr h, IntPtr l); [DllImport("user32.dll")] static extern bool EnumWindows(F f, IntPtr l); [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); public static int[] Others(int h) { uint me; GetWindowThreadProcessId((IntPtr)h, out me); var l = new List<int>(); EnumWindows((w, x) => { uint p; GetWindowThreadProcessId(w, out p); if (p == me && (int)w != h && IsWindowVisible(w)) l.Add((int)w); return true; }, IntPtr.Zero); return l.ToArray(); } }'
 New-Item -ItemType Directory -Force $Shots | Out-Null
 $all = [Windows.Automation.Condition]::TrueCondition
 function Tops { [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $all) | ForEach-Object { [int]$_.Current.NativeWindowHandle } }
@@ -31,7 +32,7 @@ if (!$h) { 'the Sound window did not open' } else {
       $x.Collapse(); $n = [int][P.W]::SendMessage($ch, 0x158, [IntPtr](-1), 'Windows Default'); "Windows Default is number $n"; [P.W]::SendMessage($ch, 0x14E, [IntPtr]$n, [IntPtr]0) | Out-Null
       $parent = [P.W]::GetParent($ch); $id = [P.W]::GetDlgCtrlID($ch); $tops = Tops
       [P.W]::PostMessage($parent, 0x111, [IntPtr]((1 -shl 16) -bor $id), $ch) | Out-Null; Start-Sleep 2
-      $asks = @(Tops | Where-Object { $_ -and $_ -notin $tops }) + @($w.FindAll('Children', $all) | Where-Object { $_.Current.ControlType.ProgrammaticName -match 'Window' } | ForEach-Object { [int]$_.Current.NativeWindowHandle })
+      $asks = [Same]::Others($h); "windows it opened: $($asks.Count)"
       foreach ($a in $asks | Select-Object -Unique) { $q = [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$a); "question: '$($q.Current.Name)'"; Shot $a 'painel-som-pergunta'; $q.FindAll('Descendants', $all) | Where-Object { $_.Current.Name } | ForEach-Object { "  $($_.Current.ControlType.ProgrammaticName -replace 'ControlType\.','') '$($_.Current.Name)'" }
         $no = $q.FindAll('Descendants', $all) | Where-Object { $_.Current.Name -match '^&?No$' } | Select-Object -First 1; if ($no) { [P.W]::PostMessage([IntPtr]$no.Current.NativeWindowHandle, 0xF5, [IntPtr]0, [IntPtr]0) | Out-Null; Start-Sleep 2 } }
       Shot $h 'painel-som-escolhido'
