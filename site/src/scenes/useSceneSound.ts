@@ -73,7 +73,11 @@ export function useSceneSound() {
     // Without the network the scene still plays its part, on the clock.
     element.play().then(
       () => { if (now.current?.playing === next) now.current.from = performance.now(); },
-      () => { if (now.current?.playing === next) timer.current = window.setTimeout(end, file.ms); },
+      () => {
+        // An element that failed once stays failed: the next press asks for the file again.
+        files.current.delete(file.url);
+        if (now.current?.playing === next) timer.current = window.setTimeout(end, file.ms);
+      },
     );
   }, [stop, warm]);
 

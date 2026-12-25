@@ -1,6 +1,6 @@
 /**
- * One sound at a time on the whole page. The orchestra, the building and the
- * packs each play on their own, and whoever starts makes the others stop.
+ * One sound at a time on the whole page. The building and the packs
+ * each play on their own, and whoever starts makes the others stop.
  */
 let current: (() => void) | null = null;
 

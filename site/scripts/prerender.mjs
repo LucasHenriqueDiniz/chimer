@@ -117,7 +117,9 @@ for (const { lang, route, url } of pages) {
         `<link rel="canonical" href="${canonical}" />\n    ${alternates}` +
         `\n    ${social}${jsonLd}`,
     )
-    .replace('<div id="root"></div>', `<div id="root">${html}</div>`);
+    .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
+    // Only the building is written in it.
+    .replace(/\s*<link rel="preload" href="\/fonts\/jersey[^>]*>/, (link) => (route.id === 'home' ? link : ''));
 
   const outDir = join(DIST, url === '/' ? '.' : url.replace(/^\//, ''));
   mkdirSync(outDir, { recursive: true });

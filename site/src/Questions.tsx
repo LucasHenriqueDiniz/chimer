@@ -15,12 +15,12 @@ const ASKED: Array<{ n: 1 | 2 | 3 | 4 | 5 | 6; who: PlayerId; hat: EraId }> = [
 ];
 
 /**
- * Each question has somebody of the band to answer it. Every answer is in the
+ * Each question has somebody of the band to answer it, who comes in as it opens. Every answer is in the
  * page from the start, open or not, for search engines and for who has no script.
  */
 export function Questions({ t }: { t: Translate }) {
-  const [open, setOpen] = useState(0);
-  const { who, hat } = ASKED[Math.max(0, open)];
+  const [last, setLast] = useState(0);
+  const { who, hat } = ASKED[last];
 
   return (
     <section className="faq container" id="faq">
@@ -28,8 +28,9 @@ export function Questions({ t }: { t: Translate }) {
       <div>
         <h2>{t('faq.title')} <em>{t('faq.titleEm')}</em></h2>
         {ASKED.map(({ n }, i) => (
-          <details key={n} open={open === i}>
-            <summary onClick={(event) => { event.preventDefault(); setOpen(open === i ? -1 : i); }}>
+          // The shared name closes the others, in the browser itself.
+          <details key={n} name="faq" open={i === 0} onToggle={(event) => event.currentTarget.open && setLast(i)}>
+            <summary>
               <h3>{t(`faq.q${n}` as TranslationKey)}</h3><Plus size={26} strokeWidth={3.5} aria-hidden="true" />
             </summary>
             <p>{t(`faq.a${n}` as TranslationKey)}</p>
