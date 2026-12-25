@@ -171,6 +171,10 @@
   .thing-minimize .thing-art { width: 88%; }
   .thing-name { padding: 4px 0 5px; width: 100%; font-size: 12px; text-align: center; letter-spacing: -.02em; }
 }
+/* On the narrowest phones the word touched the edge of its disc. */
+@media (max-width: 359px) {
+  .disc-vista .disc-name { font-size: 13px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .desk-hero *, .desk-hero *::before { animation: none !important; transition: none !important; }
 }
