@@ -73,7 +73,7 @@ jobs:
   perf:
     if: ${{ contains(github.event.head_commit.message, 'perf') }}
     needs: next
-    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-11-arm], version: [next] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-11-arm], version: [old-first, new-first] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env: { CHIMER_CI: "1", CHIMER_WORK: "${{ github.workspace }}\\w" }
@@ -82,19 +82,25 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        if: matrix.version == 'next'
         with: { name: next, path: novo }
       - name: Installer and tools
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\new" | Out-Null
-          if ('${{ matrix.version }}' -eq 'next') { Copy-Item (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName "$env:RUNNER_TEMP\new\Chimer-setup.exe" } else { gh release download ${{ matrix.version }} -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\new" }
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\new", "$env:RUNNER_TEMP\old" | Out-Null
+          Copy-Item (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName "$env:RUNNER_TEMP\new\Chimer-setup.exe"; gh release download v0.6.1 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
           New-Item -ItemType Directory -Force "$env:CHIMER_WORK\pw" | Out-Null
           Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
           foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
-      - run: node scripts/proof/perf.mjs "$env:RUNNER_TEMP\new\Chimer-setup.exe" perf.json
-        shell: pwsh
+      # Both versions on one machine: two runners differ by more than the two versions do.
+      - shell: pwsh
+        run: |
+          $order = if ('${{ matrix.version }}' -eq 'old-first') { 'old', 'new' } else { 'new', 'old' }
+          foreach ($v in $order) {
+            node scripts/proof/perf.mjs "$env:RUNNER_TEMP\$v\Chimer-setup.exe" "perf.$v.json"; if ($LASTEXITCODE) { exit 1 }
+            Start-Process "$env:LOCALAPPDATA\Chimer\uninstall.exe" /S -Wait; Start-Sleep 8
+            Remove-Item -Recurse -Force "$env:APPDATA\com.sounddeck.app", "$env:LOCALAPPDATA\com.sounddeck.app", "$env:LOCALAPPDATA\Chimer" -EA SilentlyContinue
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "perf-${{ matrix.os }}-${{ matrix.version }}", path: "perf.*" }
