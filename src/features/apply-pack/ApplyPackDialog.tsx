@@ -3,7 +3,9 @@ import { Dialog } from "../../components/Dialog";
 import { Button } from "../../components/Button";
 import { StatusBanner } from "../../components/StatusBanner";
 import { CheckIcon } from "../../components/icons/icons";
+import { SOUND_EVENT_CATALOG } from "../../mocks/soundEventCatalog";
 import type { SoundPack } from "../../types/pack";
+import { eventKey } from "../../types/soundEvent";
 import { buildApplySummary } from "../../services/tauri/applyPackService";
 import { PackCoverArt } from "../packs/PackCoverArt";
 import { useApplyPackFlow } from "./useApplyPackFlow";
@@ -30,6 +32,11 @@ export function ApplyPackDialog({ pack, open, onClose, onApplied }: ApplyPackDia
   if (!pack) return null;
   const summary = buildApplySummary(pack);
   const running = state.phase === "running";
+  const unheard = SOUND_EVENT_CATALOG.filter(
+    (meta) =>
+      meta.unheard &&
+      pack.assignments.some((a) => a.state === "pack" && eventKey(a.eventId) === eventKey(meta.id)),
+  ).map((meta) => t(`soundEvent.${meta.id.event}.name` as TranslationKey));
 
   function handleClose() {
     if (running) return;
@@ -112,6 +119,9 @@ export function ApplyPackDialog({ pack, open, onClose, onApplied }: ApplyPackDia
               <span className={styles.statLabel}>{t("apply.willDisable")}</span>
             </li>
           </ul>
+          {unheard.length > 0 && (
+            <p className={styles.unheard}>{t("apply.unheard", { events: unheard.join(", ") })}</p>
+          )}
           <StatusBanner
             severity="info"
             title={t("apply.backupNotice.title")}

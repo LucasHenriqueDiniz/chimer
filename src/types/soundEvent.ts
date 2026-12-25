@@ -41,6 +41,12 @@ export interface EventFriendlyMeta {
   friendlyName: string;
   description?: string;
   category: EventCategory;
+  /**
+   * Set when nothing on Windows 10 or 11 plays this event any more. It still
+   * exists in the registry and packs still carry a sound for it, so it is shown
+   * with a note instead of being hidden or, worse, promised.
+   */
+  unheard?: "windows" | "internetExplorer";
 }
 
 /** How a given pack resolves a given Windows event. */

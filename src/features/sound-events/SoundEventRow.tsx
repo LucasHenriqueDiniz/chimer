@@ -93,6 +93,7 @@ export function SoundEventRow({
       <div className={styles.info}>
         <p className={styles.name}>{name}</p>
         {descKey && <p className={styles.description}>{t(descKey)}</p>}
+        {meta.unheard && <p className={styles.unheard}>{t(`event.unheard.${meta.unheard}`)}</p>}
       </div>
 
       <div className={styles.state}>

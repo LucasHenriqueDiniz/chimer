@@ -124,6 +124,7 @@ export const SOUND_EVENT_CATALOG: EventFriendlyMeta[] = [
     id: { app: "Explorer", event: "BlockedPopup" },
     friendlyName: "Pop-up blocked",
     category: "explorer",
+    unheard: "internetExplorer",
   },
   {
     id: { app: ".Default", event: "Open" },
@@ -156,16 +157,21 @@ export const SOUND_EVENT_CATALOG: EventFriendlyMeta[] = [
     category: "explorer",
   },
 
-  // Sessão
+  // Sessão. Windows 8 stopped playing the first two and later versions kept it
+  // that way: a clean Windows 11 marks both `ExcludeFromCPL`, which hides them
+  // from its own Sounds window. The chime some PCs make when turned on is a
+  // different thing, stored inside a system file this app never touches.
   {
     id: { app: ".Default", event: "WindowsLogon" },
     friendlyName: "Windows logon",
     category: "session",
+    unheard: "windows",
   },
   {
     id: { app: ".Default", event: "WindowsLogoff" },
     friendlyName: "Windows logoff",
     category: "session",
+    unheard: "windows",
   },
   {
     id: { app: ".Default", event: "WindowsUAC" },
