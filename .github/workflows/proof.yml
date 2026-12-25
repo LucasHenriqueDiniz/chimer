@@ -23,7 +23,7 @@ jobs:
         shell: pwsh
         run: |
           $files = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe, src-tauri/target/release/bundle/msi/*.msi, src-tauri/target/release/chimer.exe
-          ./.github/scripts/defender.ps1 @($files.FullName)
+          ./.github/scripts/defender.ps1 $files.FullName
       - uses: actions/upload-artifact@v4
         with:
           name: installers
