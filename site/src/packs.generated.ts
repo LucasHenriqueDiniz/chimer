@@ -20,7 +20,7 @@ export const PACKS: CatalogPack[] = [
     "name": "Windows XP",
     "author": "Microsoft",
     "releaseYear": 2001,
-    "soundCount": 17,
+    "soundCount": 20,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Logon%20Sound.wav",
     "family": "system",
     "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/cover.jpg",
@@ -28,11 +28,35 @@ export const PACKS: CatalogPack[] = [
     "gradientTo": "#1c205f"
   },
   {
+    "id": "win98",
+    "name": "Windows 98",
+    "author": "Microsoft",
+    "releaseYear": 1998,
+    "soundCount": 11,
+    "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/start.wav",
+    "family": "system",
+    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/cover.jpg",
+    "gradientFrom": "#4173c8",
+    "gradientTo": "#1e1c5f"
+  },
+  {
+    "id": "win95",
+    "name": "Windows 95",
+    "author": "Microsoft",
+    "releaseYear": 1995,
+    "soundCount": 10,
+    "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win95/The%20Microsoft%20Sound.wav",
+    "family": "system",
+    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win95/cover.jpg",
+    "gradientFrom": "#2f8f8a",
+    "gradientTo": "#12403e"
+  },
+  {
     "id": "vista",
     "name": "Windows Vista",
     "author": "Microsoft",
     "releaseYear": 2006,
-    "soundCount": 20,
+    "soundCount": 21,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Logon%20Sound.wav",
     "family": "system",
     "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/cover.jpg",
@@ -44,7 +68,7 @@ export const PACKS: CatalogPack[] = [
     "name": "Windows 7",
     "author": "Microsoft",
     "releaseYear": 2009,
-    "soundCount": 20,
+    "soundCount": 21,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Logon%20Sound.wav",
     "family": "system",
     "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/cover.jpg",
@@ -52,23 +76,11 @@ export const PACKS: CatalogPack[] = [
     "gradientTo": "#1c285f"
   },
   {
-    "id": "win98",
-    "name": "Windows 98",
-    "author": "Microsoft",
-    "releaseYear": 1998,
-    "soundCount": 16,
-    "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/start.wav",
-    "family": "system",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/cover.jpg",
-    "gradientFrom": "#4173c8",
-    "gradientTo": "#1e1c5f"
-  },
-  {
     "id": "win10",
     "name": "Windows 10",
     "author": "Microsoft",
     "releaseYear": 2015,
-    "soundCount": 11,
+    "soundCount": 16,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win10/Windows%20Logon.wav",
     "family": "system",
     "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win10/cover.jpg",
@@ -80,7 +92,7 @@ export const PACKS: CatalogPack[] = [
     "name": "Windows 8",
     "author": "Microsoft",
     "releaseYear": 2012,
-    "soundCount": 7,
+    "soundCount": 12,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win8/Windows%20Background.wav",
     "family": "system",
     "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win8/cover.jpg",
@@ -374,7 +386,19 @@ export const PACKS: CatalogPack[] = [
     "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-utopia/cover.jpg",
     "gradientFrom": "#c87c41",
     "gradientTo": "#5f541c"
+  },
+  {
+    "id": "win98-plus",
+    "name": "Windows 98 Plus!",
+    "author": "Microsoft",
+    "releaseYear": 1998,
+    "soundCount": 16,
+    "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98-plus/start.wav",
+    "family": "plus",
+    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98-plus/cover.jpg",
+    "gradientFrom": "#6a2f86",
+    "gradientTo": "#3a1f63"
   }
 ];
 
-export const PACK_COUNT = 30;
+export const PACK_COUNT = 32;

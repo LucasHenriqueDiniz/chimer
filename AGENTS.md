@@ -283,10 +283,21 @@ fresh data; an already-open browser tab can keep showing the old version
 until the cache expires or a forced reload (`cache: 'no-store'`) happens.
 Not a bug — that's just how the bucket was already configured.
 
+**The packs named after a Windows play what that Windows played**, event by
+event. `scripts/default-schemes.mjs` holds those tables, read from Microsoft's
+own setup files, and rewrites the published catalog from them; run it instead of
+trusting `build-catalog.mjs` for those packs, which only guesses from file names.
+Between August and December 2026 "Windows 98" carried the sounds of the desktop
+*theme* of that name (now `win98-plus`), because the two were taken for the same
+thing. `silent` lists the moments a Windows went through without a sound. A
+published file is never replaced by another under the same name: the app keeps
+what it downloaded.
+
 On audio licensing: the classic schemes come from public fan archives
 (`lelegofrog.github.io`). The site is explicit that audio files are not
 redistributed by Microsoft (`packs.note` on the site) — that remains true,
-keep that line. Two packs deviate from that source: `win7` and `vista`
+keep that line. `win95`, `win98` and `win98-plus` come from
+Windows 95 and 98 discs on archive.org. Two more deviate: `win7` and `vista`
 (plain, theme-less schemes — something `lelegofrog` didn't have) come from
 archive.org items that preserve the `Media` folder of real Windows 7 and
 Vista installs. Published as a one-off exception straight to R2, outside
