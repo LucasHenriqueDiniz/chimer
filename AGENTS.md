@@ -35,25 +35,27 @@ cd src-tauri && cargo test -- --ignored --test-threads=1
 ```
 
 They cover apply/disable/Windows-default per event, the full
-apply → backup → restore cycle, byte-and-type exactness on restore, and that
-a missing `.wav` aborts before anything is written. Everything else is
-verified manually by running the app.
+apply → backup → restore cycle, byte-and-type exactness on restore, what the
+uninstaller puts back, and that a missing `.wav` aborts before anything is
+written. CI runs all of them on every pull request, on a Windows runner that is
+thrown away. Everything else is verified manually by running the app.
 
 ## Architecture
 
 ### The Rust ↔ TypeScript boundary
 
-All communication goes through **6 Tauri commands**, declared in
+All communication goes through **7 Tauri commands**, declared in
 [src-tauri/src/lib.rs](src-tauri/src/lib.rs):
 
 | Command | Does |
 |---|---|
 | `scan_events` | reads every sound event from the registry |
 | `download_pack_asset` | downloads a `.wav` from the remote catalog (skips if already cached) |
-| `apply_sound_pack` | snapshots, backs up, then writes a whole pack in one pass |
+| `check_sound` | says whether a file the user picked is a `.wav` Windows can play |
+| `import_sound` | copies that file into the app's folder, at apply time |
+| `apply_sound_pack` | backs up the whole scheme, then writes a pack in one pass |
 | `list_backups` | lists saved backups |
-| `restore_backup` | writes a backup's snapshots back |
-| `delete_backup` | removes a backup file |
+| `restore_backup` | backs up the current scheme, then writes a backup's snapshots back |
 
 `apply_sound_pack` is the only write path. It snapshots every affected event
 *before* the first write and rolls back everything it already wrote if any
@@ -68,6 +70,32 @@ On the TS side, each command has a wrapper under `src/services/tauri/`.
 outside of it the app falls back to `src/mocks/`, which is what makes
 `npm run dev` work in the browser.
 
+### The way back
+
+The one promise that matters most: **the person can always return to the
+sounds they had.** What keeps it true:
+
+- **A backup is the whole scheme**, not the events a pack happens to touch.
+  Versions up to 0.5.0 saved only those, and each version touched a few more,
+  so restoring a 0.4.0 backup left three events on the last pack.
+  `complete_snapshots` in `backups.rs` still repairs those old files.
+- **There is no way to write without one.** The dialog used to have a switch
+  to turn the backup off; one use of it lost the original sounds for good.
+  Restoring saves the current scheme first, too.
+- **`own_sounds`** marks the newest backup in which nothing had been put there
+  by Chimer. The Backups screen pins it on top, and the uninstallers restore
+  it. "None of our files in it" is not the test: a pack also silences events
+  and sets some to the Windows sound, and custom packs up to 0.5.0 pointed at
+  files anywhere. Each backup records what was written right after it
+  (`wrote`, `restores`), and `put_by_chimer` follows an event through them.
+- **Uninstalling gives the sounds back.** The registry points at files in our
+  data folder, so the uninstallers run `chimer.exe --put-back-sounds` first
+  (`src-tauri/installer/`: an NSIS hook and a WiX fragment). An upgrade must
+  not do that — the NSIS hook asks, because "uninstall before installing" is
+  how a manual update works, and the MSI checks `UPGRADINGPRODUCTCODE`. A
+  sound the person chose after the pack stays. If anything can't be put back,
+  the NSIS uninstaller keeps the data folder even if asked to delete it.
+
 ### Where user data lives
 
 Everything the user creates is keyed to the bundle identifier, never to the
@@ -75,8 +103,9 @@ install path, so an upgrade or reinstall keeps it:
 
 - **Backups** — one JSON file per backup under the app data dir
   (`%APPDATA%\com.sounddeck.app\backups\`), holding the raw registry bytes
-  and type of every event an apply touched.
-- **Downloaded pack audio** — `%APPDATA%\com.sounddeck.app\packs\<id>\`.
+  and type of every sound event on the PC.
+- **Pack audio** — `%APPDATA%\com.sounddeck.app\packs\<id>\`, and
+  `packs\custom\` for files the user picked.
 - **Custom packs, theme, language, applied-pack id** — `localStorage`, which
   WebView2 stores under `%LOCALAPPDATA%\com.sounddeck.app`.
 
@@ -145,6 +174,12 @@ src/
   i18n/         useT() + locales/*.json — 5 languages (en/pt/es/de/fr), see below
   hooks/ lib/ types/ mocks/ styles/
 ```
+
+A new host the app talks to has to be added to the CSP in `tauri.conf.json`,
+and a new link to the web to the `opener:allow-open-url` list in
+`src-tauri/capabilities/default.json`; anything else is blocked. Links must be
+real anchors (`IconButton href`, `ButtonLink`) — `window.open` does nothing in
+the app.
 
 CSS Modules per component (`Foo.module.css`). [DESIGN.md](DESIGN.md) is the
 design contract — typography, semantic colors, geometry, motion. Read it
@@ -268,10 +303,17 @@ play an arbitrary local `.wav` — see `tonePreview.ts`).
 
 An assignment keeps **both** `fileName` (for display) and `filePath` (the
 absolute path the native dialog returned). `filePath` is what makes a custom
-pack appliable at all — the file is never copied into the app, so losing the
-path would leave a pack that looks fine in the library and cannot be
-applied. Catalog packs have no `filePath` and resolve their audio by
-downloading at apply time instead.
+pack appliable at all: applying copies that file to `packs\custom\` and points
+Windows at the copy, so tidying up the Downloads folder doesn't silence an event
+weeks later. Every sound we write living under `packs\` is also what lets
+backups and the uninstallers tell our sounds from the person's own. Catalog
+packs have no `filePath` and resolve their audio by downloading at apply time
+instead.
+
+Windows says nothing when it can't play a file, so `sound_file.rs` checks the
+content, not the extension, when a file is picked and again before anything is
+written. Errors cross the boundary as `{ code, detail }`; `appError.ts` turns
+the code into a translated sentence.
 
 ## Onboarding and update check
 
@@ -329,9 +371,13 @@ routing or the entry points, verify the built HTML still contains the copy —
   the published catalog, never fetched at runtime: the pack list belongs in the
   served HTML, and the bucket sends no `Cache-Control`. Re-run `build:packs`
   after publishing catalog changes.
-- **Release data** (download links, changelog) is fetched client-side, because
-  it changes without a rebuild. Nothing about a version or filename is
-  hardcoded — a stale link 404s silently.
+- **The download button** is a plain link to a file name that never changes
+  (see "Release"), so it works without JavaScript and without the GitHub API.
+- **Release data** (version, date, notes, the `.msi`) is fetched client-side,
+  because it changes without a rebuild, and is left out when GitHub doesn't
+  answer. No version number is hardcoded.
+- **The installer isn't signed**, and every download button says so, along with
+  what to do about the warning Windows shows. Remove `dl.unsigned` only when it is.
 - `prerender.mjs` also emits `sitemap.xml`, `robots.txt` and a root `404.html`,
   plus the per-page `<title>`, description, canonical, hreflang, Open Graph and
   Twitter tags, and a `SoftwareApplication` JSON-LD block on each language's
@@ -355,7 +401,15 @@ environment, so build and check `dist/` first.
 
 Pushing a `v*.*.*` tag triggers [.github/workflows/release.yml](.github/workflows/release.yml):
 GitHub Actions builds on `windows-latest` via `tauri-action` and creates a
-**draft** release — you need to publish it by hand on GitHub.
+**draft** release — you need to publish it by hand on GitHub. It stops right
+away if the tag and the version numbers below disagree.
+
+Every release also carries **`Chimer-setup.exe`**, the same bytes as the
+numbered installer. The site's download button is a plain link to
+`releases/latest/download/Chimer-setup.exe`, so a release without that file
+breaks the button the moment it is published. The workflow uploads it, compares
+both by size and SHA-256, and fails if either is missing. Never publish a
+release made by hand without it.
 
 The version lives in **three places** and they must match:
 `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`.

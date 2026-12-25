@@ -7,7 +7,7 @@ import { Skeleton } from "../../components/Skeleton";
 import { StatusBanner } from "../../components/StatusBanner";
 import { BackupsIcon } from "../../components/icons/icons";
 import { useAppState } from "../../app/AppState";
-import { resolveBackupLabel } from "../../types/backup";
+import { resolveBackupLabel, type BackupEntry } from "../../types/backup";
 import { useBackups } from "./useBackups";
 import { BackupRow } from "./BackupRow";
 import styles from "./BackupList.module.css";
@@ -15,13 +15,26 @@ import { useT, type TranslationKey } from "../../i18n";
 
 export function BackupList() {
   const t = useT();
-  const { backupsVersion } = useAppState();
+  const { backupsVersion, onRestoreSuccess } = useAppState();
   const { state, reload, restore, restoringId, restoreError, restoredId, clearRestoredId } =
-    useBackups(backupsVersion);
+    useBackups(backupsVersion, onRestoreSuccess);
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   const backups = state.status === "success" ? state.data : [];
   const pending = backups.find((b) => b.id === pendingId) ?? null;
+  // The way out comes first and never moves, however many packs were tried.
+  const own = backups.find((b) => b.ownSounds);
+  const others = backups.filter((b) => b !== own);
+
+  const row = (backup: BackupEntry) => (
+    <BackupRow
+      key={backup.id}
+      backup={backup}
+      busy={restoringId === backup.id}
+      restored={restoredId === backup.id}
+      onRestore={() => setPendingId(backup.id)}
+    />
+  );
 
   async function confirmRestore() {
     if (!pendingId) return;
@@ -80,19 +93,8 @@ export function BackupList() {
           />
         )}
 
-        {state.status === "success" && backups.length > 0 && (
-          <div className={styles.list}>
-            {backups.map((backup) => (
-              <BackupRow
-                key={backup.id}
-                backup={backup}
-                busy={restoringId === backup.id}
-                restored={restoredId === backup.id}
-                onRestore={() => setPendingId(backup.id)}
-              />
-            ))}
-          </div>
-        )}
+        {own && <div className={`${styles.list} ${styles.own}`}>{row(own)}</div>}
+        {others.length > 0 && <div className={styles.list}>{others.map(row)}</div>}
       </div>
 
       <Dialog

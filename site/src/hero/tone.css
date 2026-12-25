@@ -3,6 +3,7 @@
 .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 20px; }
 .top-download { display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 24px; border-radius: 18px; font-size: 17px; font-weight: 700; transition: transform .16s ease, box-shadow .16s ease; }
 .top-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 16px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.top-unsigned { max-width: 470px; margin: 12px 0 0; font-size: 14px; line-height: 1.45; text-wrap: pretty; }
 .top-notes { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; font-weight: 500; }
 .top-notes li { display: inline-flex; align-items: center; gap: 6px; }
 .only-heard { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -21,7 +21,7 @@ const THINGS: Array<{ sound: SoundId; Art: ComponentType }> = [
  * Option 1: a desk. The things on it are the moments Windows makes a sound,
  * and a disc changes all of them at once, which is what the app does.
  */
-export function DeskHero({ lang, t, downloadHref, onDownload }: HeroProps) {
+export function DeskHero({ lang, t, downloadHref }: HeroProps) {
   const [eraId, setEraId] = useState<EraId>('xp');
   const [previous, setPrevious] = useState<EraId | null>(null);
   const { playing, count, play, prepare } = useHeroSound();
@@ -46,7 +46,7 @@ export function DeskHero({ lang, t, downloadHref, onDownload }: HeroProps) {
 
       <div className="desk-copy">
         <HeroTitle t={t} />
-        <HeroActions t={t} downloadHref={downloadHref} onDownload={onDownload} />
+        <HeroActions t={t} downloadHref={downloadHref} />
       </div>
 
       <div className="desk-top" aria-hidden="true" />

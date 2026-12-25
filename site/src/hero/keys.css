@@ -62,9 +62,10 @@
   /* The keys come right after the button, so they are on the first screen. */
   .keys-hero { display: flex; flex-direction: column; padding-bottom: 26px; }
   .keys-top, .keys-side { display: contents; }
-  .keys-hero h1, .keys-hero .top-actions, .keys-hero .top-text, .keys-hero .top-notes { margin-left: 18px; margin-right: 18px; }
+  .keys-hero h1, .keys-hero .top-actions, .keys-hero .top-text, .keys-hero .top-unsigned, .keys-hero .top-notes { margin-left: 18px; margin-right: 18px; }
   .keys-hero h1 { order: 1; padding-top: 2px; font-size: clamp(38px, 10.9vw, 72px); }
-  .keys-hero .top-actions { order: 2; gap: 8px 16px; margin-top: 16px; margin-bottom: 24px; }
+  .keys-hero .top-actions { order: 2; gap: 8px 16px; margin-top: 16px; }
+  .keys-hero .top-unsigned { order: 2; margin-top: 10px; margin-bottom: 20px; }
   .keys-hero .top-download { padding: 0 18px; font-size: 16px; min-height: 50px; }
   .keys-hero .top-link { font-size: 15px; }
   .keys-board { order: 3; border-radius: 26px; padding-bottom: 12px; }

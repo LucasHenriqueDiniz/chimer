@@ -22,7 +22,16 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": {
+        "default-src": "'self'",
+        "connect-src": "ipc: http://ipc.localhost https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev https://api.github.com",
+        "img-src": "'self' data: https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev",
+        "media-src": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "frame-src": "'none'"
+      },
+      "devCsp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: ipc: http: https: ws:"
     }
   },
   "bundle": {
@@ -44,7 +53,16 @@
     ],
     "windows": {
       "wix": {
-        "upgradeCode": "5D9E4064-1D5C-54EF-99FE-5BE007530355"
+        "upgradeCode": "5D9E4064-1D5C-54EF-99FE-5BE007530355",
+        "fragmentPaths": [
+          "installer/put-back-sounds.wxs"
+        ],
+        "componentRefs": [
+          "PutBackSoundsStep"
+        ]
+      },
+      "nsis": {
+        "installerHooks": "installer/hooks.nsh"
       }
     }
   }

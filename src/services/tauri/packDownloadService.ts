@@ -1,5 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import { isRunningInTauri } from "./windowsSoundService";
 
 /**
  * Wrapper around the `download_pack_asset` Tauri command
@@ -8,22 +7,14 @@ import { isRunningInTauri } from "./windowsSoundService";
  * straight from the remote URL instead, so this is the only path that puts
  * catalog audio on disk.
  *
- * The Rust side enforces the real safety boundary (https-only, allow-listed
- * host, no path traversal, .wav-only) — this wrapper doesn't duplicate that
- * logic, just exposes it with a typed, honest failure mode outside Tauri.
+ * The Rust side enforces the real safety boundary (https-only, the catalog's
+ * host, no path traversal, content that really is a .wav) — this wrapper
+ * doesn't duplicate that logic. It rejects with an AppError (see appError.ts).
  */
 export async function downloadPackAsset(
   url: string,
   packId: string,
   fileName: string,
-): Promise<{ status: "downloaded"; path: string } | { status: "unavailable" } | { status: "error"; message: string }> {
-  if (!isRunningInTauri()) {
-    return { status: "unavailable" };
-  }
-  try {
-    const path = await invoke<string>("download_pack_asset", { url, packId, fileName });
-    return { status: "downloaded", path };
-  } catch (error) {
-    return { status: "error", message: String(error) };
-  }
+): Promise<string> {
+  return invoke<string>("download_pack_asset", { url, packId, fileName });
 }

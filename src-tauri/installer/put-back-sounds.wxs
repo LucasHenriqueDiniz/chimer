@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The MSI counterpart of hooks.nsh: gives Windows back the sounds from before
+  Chimer on a real uninstall. An upgrade also removes the old version, and
+  there the applied pack has to stay, hence UPGRADINGPRODUCTCODE.
+
+  Impersonate="yes" matters: this MSI is per machine and the sounds are per
+  user, so the step has to run as the person uninstalling, not as SYSTEM.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <CustomAction
+      Id="PutBackSounds"
+      FileKey="Path"
+      ExeCommand="--put-back-sounds"
+      Execute="deferred"
+      Impersonate="yes"
+      Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="PutBackSounds" Before="RemoveFiles">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
+    </InstallExecuteSequence>
+
+    <!-- WiX only links a fragment that something refers to. -->
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="PutBackSoundsStep" Guid="*">
+        <RegistryValue
+          Root="HKCU"
+          Key="Software\[Manufacturer]\[ProductName]"
+          Name="Puts sounds back"
+          Type="integer"
+          Value="1"
+          KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

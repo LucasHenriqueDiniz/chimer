@@ -76,6 +76,7 @@ interface AppStateValue {
   openApplyDialog: () => void;
   closeApplyDialog: () => void;
   onApplySuccess: () => void;
+  onRestoreSuccess: () => void;
 
   /** Bumped whenever the backup set changes elsewhere (e.g. a pack apply creates one). */
   backupsVersion: number;
@@ -160,12 +161,29 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   );
 
   const openApplyDialog = useCallback(() => setApplyDialogOpen(true), []);
-  const closeApplyDialog = useCallback(() => setApplyDialogOpen(false), []);
+  const closeApplyDialog = useCallback(() => {
+    setApplyDialogOpen(false);
+    // An apply that failed still saved a backup first.
+    setBackupsVersion((v) => v + 1);
+  }, []);
 
   const onApplySuccess = useCallback(() => {
     acknowledgeExternalChange();
     setBackupsVersion((v) => v + 1);
   }, [acknowledgeExternalChange]);
+
+  /** A restore ends whatever pack was applied, and saves a backup of it. */
+  const onRestoreSuccess = useCallback(() => {
+    refreshAppliedState();
+    setBackupsVersion((v) => v + 1);
+  }, [refreshAppliedState]);
+
+  // The scheme can also be changed in the Windows Sound panel. Coming back to
+  // this window is the moment to notice.
+  useEffect(() => {
+    window.addEventListener("focus", refreshAppliedState);
+    return () => window.removeEventListener("focus", refreshAppliedState);
+  }, [refreshAppliedState]);
 
   const rawSelectedPack =
     (packsState.status === "success" && packsState.data.find((p) => p.id === selectedPackId)) || null;
@@ -207,6 +225,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       openApplyDialog,
       closeApplyDialog,
       onApplySuccess,
+      onRestoreSuccess,
       backupsVersion,
     }),
     [
@@ -236,6 +255,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       openApplyDialog,
       closeApplyDialog,
       onApplySuccess,
+      onRestoreSuccess,
       backupsVersion,
     ],
   );

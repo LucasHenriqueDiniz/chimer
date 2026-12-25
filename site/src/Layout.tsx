@@ -9,7 +9,6 @@ interface LayoutProps {
   lang: Lang;
   t: Translate;
   downloadHref: string;
-  onDownload?: () => void;
   /** Home shows in-page anchors; the other pages link back to sections. */
   homeAnchors?: boolean;
   /**
@@ -23,7 +22,7 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-export function Layout({ lang, t, downloadHref, onDownload, homeAnchors, routePath, tone, children }: LayoutProps) {
+export function Layout({ lang, t, downloadHref, homeAnchors, routePath, tone, children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const home = hrefFor(lang, '/');
   const anchor = (hash: string) => (homeAnchors ? hash : `${home}${hash}`);
@@ -48,7 +47,7 @@ export function Layout({ lang, t, downloadHref, onDownload, homeAnchors, routePa
           <a className="github-link" href={REPO_URL} target="_blank" rel="noreferrer">
             <Github size={16} /> {t('nav.openSource')}
           </a>
-          <a className="nav-download" href={downloadHref} onClick={onDownload}>
+          <a className="nav-download" href={downloadHref}>
             <Download size={16} /> {t('nav.get')}
           </a>
           <button className="menu-button" onClick={() => setMenuOpen((open) => !open)} aria-label={t('a11y.menu')}>

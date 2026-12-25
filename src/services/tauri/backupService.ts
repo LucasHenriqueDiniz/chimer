@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { BACKUPS } from "../../mocks/backups";
 import type { BackupEntry } from "../../types/backup";
+import { clearAppliedPackId } from "./packService";
 import { isRunningInTauri } from "./windowsSoundService";
 
 /**
@@ -16,6 +17,8 @@ interface BackupSummaryDto {
   created_at: string;
   label: string;
   pack_name: string | null;
+  kind: "before-apply" | "before-restore";
+  own_sounds: boolean;
   event_count: number;
   size_bytes: number;
 }
@@ -32,6 +35,13 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/** Built from what the backup is, so it follows the interface language. */
+function labelFor(row: BackupSummaryDto): Pick<BackupEntry, "labelKey" | "labelVars"> {
+  if (row.kind === "before-restore") return { labelKey: "backups.beforeRestore" };
+  if (row.pack_name) return { labelKey: "backups.autoLabel", labelVars: { name: row.pack_name } };
+  return {};
+}
+
 let mockBackups: BackupEntry[] = [...BACKUPS];
 
 export async function listBackups(): Promise<BackupEntry[]> {
@@ -42,6 +52,8 @@ export async function listBackups(): Promise<BackupEntry[]> {
     id: row.id,
     createdAt: row.created_at,
     label: row.label,
+    ...labelFor(row),
+    ownSounds: row.own_sounds,
     eventCount: row.event_count,
     sizeLabel: formatSize(row.size_bytes),
     restorable: row.event_count > 0,
@@ -56,23 +68,21 @@ export async function restoreBackup(
     const entry = mockBackups.find((b) => b.id === id);
     if (!entry) return { ok: false, message: "error.backupNotFound" };
     if (!entry.restorable) return { ok: false, message: "error.backupNotRestorable" };
+    clearAppliedPackId();
     return { ok: true };
   }
 
   try {
-    await invoke<number>("restore_backup", { id });
+    await invoke<number>("restore_backup", {
+      id,
+      label: "Before restoring",
+      createdAt: new Date().toISOString(),
+    });
+    clearAppliedPackId();
     return { ok: true };
   } catch (error) {
     return { ok: false, message: String(error) };
   }
-}
-
-export async function deleteBackup(id: string): Promise<void> {
-  if (!isRunningInTauri()) {
-    mockBackups = mockBackups.filter((b) => b.id !== id);
-    return;
-  }
-  await invoke("delete_backup", { id });
 }
 
 /** Demo-only: real backups are written by the Rust side during apply. */

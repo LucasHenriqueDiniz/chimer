@@ -1,4 +1,4 @@
-import { Button } from "../../components/Button";
+import { Button, ButtonLink } from "../../components/Button";
 import { StatusBanner } from "../../components/StatusBanner";
 import { Tabs, type TabItem } from "../../components/Tabs";
 import { HeartIcon, MoonIcon, RefreshIcon, SettingsIcon, SunIcon } from "../../components/icons/icons";
@@ -137,14 +137,9 @@ export function SettingsView() {
               <span className={styles.rowTitle}>{t("settings.support.title")}</span>
               <span className={styles.rowDescription}>{t("settings.support.desc")}</span>
             </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={<HeartIcon size={14} />}
-              onClick={() => window.open(SUPPORT_URL, "_blank", "noreferrer")}
-            >
+            <ButtonLink href={SUPPORT_URL} size="sm" icon={<HeartIcon size={14} />}>
               {t("settings.support.button")}
-            </Button>
+            </ButtonLink>
           </div>
         </section>
 

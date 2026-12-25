@@ -124,6 +124,7 @@
   .desk-hero .top-actions { order: 2; gap: 8px 16px; margin-top: 16px; }
   .desk-hero .top-download { padding: 0 18px; font-size: 16px; min-height: 50px; }
   .desk-hero .top-link { font-size: 15px; }
+  .desk-hero .top-unsigned { order: 2; margin-top: 10px; }
   .desk-pc { order: 3; margin-top: 18px; gap: 7px; }
   .discs { order: 4; margin-top: 12px; }
   .desk-hint { order: 5; position: relative; inset: auto; width: auto; margin: 16px 0 0; padding: 0; background: none !important; box-shadow: none; rotate: none; font-size: 16px; }
@@ -131,8 +132,8 @@
   .desk-things { order: 6; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: 4px; margin-top: 8px; }
   .desk-hero .top-text { order: 7; max-width: 620px; margin-top: 24px; color: #2a1b17; font-weight: 500; }
   .desk-hero .top-notes { order: 8; color: #2a1b17; }
-  .desk-top { top: 372px; bottom: 0; height: auto; }
-  .desk-waves { left: 50cqw; top: 330px; bottom: auto; }
+  .desk-top { top: 424px; bottom: 0; height: auto; }
+  .desk-waves { left: 50cqw; top: 382px; bottom: auto; }
   .desk-waves i:nth-child(4), .desk-waves b { width: 90cqw; height: 90cqw; }
   .desk-waves i:nth-child(3) { width: 140cqw; height: 140cqw; }
   .desk-waves i:nth-child(2) { width: 200cqw; height: 200cqw; }

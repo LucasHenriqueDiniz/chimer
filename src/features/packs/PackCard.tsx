@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import { AudioPreviewButton } from "../../components/AudioPreviewButton";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
@@ -31,28 +31,23 @@ export function PackCard({ pack, soundCount, isApplied, isSelected, onSelect, on
   const eraTags = derivePackTags(pack).filter((tag) => !tag.startsWith("pack.origin."));
   const originTag = derivePackTags(pack).find((tag) => tag.startsWith("pack.origin."));
 
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      onSelect();
-    }
-  }
-
   function handleActionClick(event: MouseEvent) {
     event.stopPropagation();
     if (isSelected) onApply();
     else onSelect();
   }
 
+  const action = isSelected ? t("pack.apply") : t("pack.select");
+
+  // Clicking anywhere on the card is a shortcut for the mouse. The card itself
+  // is a group, not a button: with buttons inside a button, Enter on "Apply"
+  // was taken by the card and nothing was ever applied from the keyboard.
   return (
     <div
       className={[styles.card, isSelected ? styles.selected : ""].join(" ")}
-      role="button"
-      tabIndex={0}
-      aria-pressed={isSelected}
+      role="group"
       aria-label={t(isApplied ? "pack.cardLabelApplied" : "pack.cardLabel", { name: pack.name, count: soundCount })}
       onClick={onSelect}
-      onKeyDown={handleKeyDown}
     >
       <div className={styles.coverWrap}>
         <PackCoverArt cover={pack.cover} />
@@ -88,8 +83,13 @@ export function PackCard({ pack, soundCount, isApplied, isSelected, onSelect, on
           size="sm"
           audioUrl={representativePreviewUrl(pack)}
         />
-        <Button size="sm" variant={isSelected ? "primary" : "secondary"} onClick={handleActionClick}>
-          {isSelected ? t("pack.apply") : t("pack.select")}
+        <Button
+          size="sm"
+          variant={isSelected ? "primary" : "secondary"}
+          aria-label={`${action}: ${pack.name}`}
+          onClick={handleActionClick}
+        >
+          {action}
         </Button>
       </div>
     </div>
