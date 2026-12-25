@@ -7,7 +7,6 @@ interface PageProps {
   lang: Lang;
   t: Translate;
   downloadHref: string;
-  onDownload: () => void;
 }
 
 /** Formats an ISO date in the page's own language. */
@@ -19,49 +18,43 @@ function formatDate(iso: string, lang: Lang): string {
   }
 }
 
-export function DownloadPage({ lang, t, downloadHref, onDownload }: PageProps) {
+export function DownloadPage({ lang, t, downloadHref }: PageProps) {
   const { releases, loading } = useReleases();
   const latest: Release | undefined = releases[0];
-  const asset = (ext: string) => latest?.assets.find((a) => a.name.endsWith(ext));
+  const msi = latest?.assets.find((a) => a.name.endsWith('.msi'));
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} onDownload={onDownload} routePath="/download">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/download">
       <section className="page container">
         <h1>{t('dl.title')}</h1>
         <p className="page-sub">{t('dl.sub')}</p>
 
-        {loading && <p className="page-note">{t('dl.loading')}</p>}
-
-        {!loading && !latest && (
-          <div className="page-card">
-            <h2>{t('dl.none.h')}</h2>
-            <p>{t('dl.none.p')}</p>
-            <a className="primary-button" href={REPO_URL} target="_blank" rel="noreferrer">{t('dl.none.cta')}</a>
-          </div>
-        )}
-
-        {latest && (
-          <div className="page-card">
+        <div className="page-card">
+          {/* The installer never waits for GitHub: only what is said about it does. */}
+          {(loading || latest) && (
             <p className="page-note">
-              v{latest.tag_name.replace(/^v/, '')} · {t('dl.published')} {formatDate(latest.published_at, lang)}
+              {latest
+                ? `v${latest.tag_name.replace(/^v/, '')} · ${t('dl.published')} ${formatDate(latest.published_at, lang)}`
+                : t('dl.loading')}
             </p>
-            <div className="asset-list">
-              {asset('.exe') && (
-                <a className="asset" href={asset('.exe')!.browser_download_url}>
-                  <Download size={18} /> {t('dl.exe')}
-                </a>
-              )}
-              {asset('.msi') && (
-                <a className="asset" href={asset('.msi')!.browser_download_url}>
-                  <Package size={18} /> {t('dl.msi')}
-                </a>
-              )}
-            </div>
+          )}
+          <div className="asset-list">
+            <a className="asset" href={downloadHref}>
+              <Download size={18} /> {t('dl.exe')}
+            </a>
+            {msi && (
+              <a className="asset" href={msi.browser_download_url}>
+                <Package size={18} /> {t('dl.msi')}
+              </a>
+            )}
+          </div>
+          <p>{t('dl.unsigned')}</p>
+          {latest && (
             <a className="text-link" href={latest.html_url} target="_blank" rel="noreferrer">
               {t('dl.viewrelease')} <ArrowUpRight size={15} />
             </a>
-          </div>
-        )}
+          )}
+        </div>
 
         <h2 className="page-h2">{t('dl.steps.h')}</h2>
         <ol className="page-steps">
@@ -84,11 +77,11 @@ export function DownloadPage({ lang, t, downloadHref, onDownload }: PageProps) {
   );
 }
 
-export function ChangelogPage({ lang, t, downloadHref, onDownload }: PageProps) {
+export function ChangelogPage({ lang, t, downloadHref }: PageProps) {
   const { releases, loading } = useReleases();
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} onDownload={onDownload} routePath="/changelog">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/changelog">
       <section className="page container">
         <h1>{t('cl.title')}</h1>
         <p className="page-sub">{t('cl.sub')}</p>
@@ -132,7 +125,7 @@ export function ChangelogPage({ lang, t, downloadHref, onDownload }: PageProps) 
   );
 }
 
-export function PrivacyPage({ lang, t, downloadHref, onDownload }: PageProps) {
+export function PrivacyPage({ lang, t, downloadHref }: PageProps) {
   const sections = [
     { h: t('pv.h1'), p: t('pv.p1') },
     { h: t('pv.h2'), p: t('pv.p2') },
@@ -142,7 +135,7 @@ export function PrivacyPage({ lang, t, downloadHref, onDownload }: PageProps) {
   ];
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} onDownload={onDownload} routePath="/privacy">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/privacy">
       <section className="page container">
         <h1>{t('pv.title')}</h1>
         <p className="page-sub">{t('pv.sub')}</p>
@@ -158,9 +151,9 @@ export function PrivacyPage({ lang, t, downloadHref, onDownload }: PageProps) {
   );
 }
 
-export function NotFoundPage({ lang, t, downloadHref, onDownload }: PageProps) {
+export function NotFoundPage({ lang, t, downloadHref }: PageProps) {
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} onDownload={onDownload} routePath="/404">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/404">
       <section className="page container page-404">
         <p className="eyebrow">{t('nf.code')}</p>
         <h1>{t('nf.h')}</h1>

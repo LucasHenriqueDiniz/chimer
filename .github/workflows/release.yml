@@ -29,10 +29,25 @@ jobs:
         with:
           workspaces: src-tauri
 
+      # A tag that doesn't match would publish installers with the old number, and
+      # every copy of the app would offer them as an update to themselves.
+      - name: The tag and the four version numbers agree
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          for found in \
+            "$(node -p "require('./package.json').version")" \
+            "$(node -p "require('./src-tauri/tauri.conf.json').version")" \
+            "$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1 | tr -d '\r')" \
+            "$(grep -A1 'name = "chimer"' src-tauri/Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p' | tr -d '\r')"; do
+            [ "$found" = "$tag" ] || { echo "::error::tag $tag, but a file says $found"; exit 1; }
+          done
+
       - name: Install frontend dependencies
         run: npm ci
 
       - name: Build and release
+        id: tauri
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -47,3 +62,30 @@ jobs:
             Replace this with the release notes before publishing.
           releaseDraft: true
           prerelease: false
+
+      # The site's download button points at releases/latest/download/Chimer-setup.exe,
+      # so a release without this file would break it the moment it is published.
+      # That is why this fails instead of warning.
+      - name: Add the installer under the name that never changes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ steps.tauri.outputs.releaseId }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $numbered = "Chimer_$($env:GITHUB_REF_NAME.TrimStart('v'))_x64-setup.exe"
+          Copy-Item "src-tauri/target/release/bundle/nsis/$numbered" Chimer-setup.exe
+          gh release upload $env:GITHUB_REF_NAME Chimer-setup.exe --clobber
+
+          $hash = 'sha256:' + (Get-FileHash Chimer-setup.exe -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item Chimer-setup.exe).Length
+          $assets = gh api "repos/$env:GITHUB_REPOSITORY/releases/$env:RELEASE_ID/assets" | ConvertFrom-Json
+          foreach ($name in $numbered, 'Chimer-setup.exe') {
+            $asset = $assets | Where-Object name -eq $name
+            if (!$asset) { throw "$name is not in the release" }
+            if ($asset.state -ne 'uploaded' -or $asset.size -ne $size -or $asset.digest -ne $hash) {
+              throw "$name in the release is not the installer that was built: $($asset.state), $($asset.size) bytes, $($asset.digest)"
+            }
+          }
+          "Both names carry $size bytes, $hash"
