@@ -108,7 +108,7 @@ jobs:
   box:
     if: ${{ contains(github.event.head_commit.message, 'box') }}
     needs: next
-    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-11-arm] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025, windows-11-arm] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env: { CHIMER_WORK: "${{ github.workspace }}\\w" }
@@ -127,6 +127,13 @@ jobs:
           gh release download v0.6.1 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
           Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
           foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
+      # Windows 11 opens this throwaway machine on its first-run questions, over everything else.
+      - name: Clear the desktop
+        shell: pwsh
+        run: |
+          reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
+          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
+          exit 0
       - run: node scripts/proof/box.mjs "$env:RUNNER_TEMP\old\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer-setup.exe" "$env:RUNNER_TEMP\en.json"
         shell: pwsh
       - uses: actions/upload-artifact@v4

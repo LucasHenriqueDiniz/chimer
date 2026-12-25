@@ -32,7 +32,7 @@ async function launch(ready) {
   p.on('pageerror', (e) => failed.push(e.message)); p.on('console', (m) => m.type() === 'error' && failed.push(m.text().slice(0, 160)));
   await p.waitForURL(/tauri\.localhost/, { timeout: 60000 }); await p.waitForSelector(ready ?? '[aria-label^="Windows 98,"]', { timeout: 60000 }); const ms = Math.round(performance.now() - t0); await sleep(1200); return ms;
 }
-async function quit() { try { await p.getByRole('button', { name: 'Close', exact: true }).last().click({ timeout: 3000 }); } catch { /* closing */ } for (let i = 0; i < 30 && app.exitCode === null; i++) await sleep(300); const alone = app.exitCode !== null; if (!alone) try { execFileSync('taskkill', ['/F', '/T', '/PID', String(app.pid)], quiet); } catch { /* gone */ } await sleep(1500); return alone; }
+async function quit() { try { await p.locator('button[aria-label="Minimise"] ~ button[aria-label="Close"], button[aria-label="Minimize"] ~ button[aria-label="Close"]').first().click({ timeout: 3000 }); } catch { /* closing */ } for (let i = 0; i < 30 && app.exitCode === null; i++) await sleep(300); const alone = app.exitCode !== null; if (!alone) try { execFileSync('taskkill', ['/F', '/T', '/PID', String(app.pid)], quiet); } catch { /* gone */ } await sleep(1500); return alone; }
 const install = async (setup) => { execFileSync(setup, ['/S'], { timeout: 180000 }); await sleep(2000); return ps(`(Get-Item '${APP}').VersionInfo.ProductVersion`); };
 const bt = (name, where = p) => where.getByRole('button', { name, exact: true }).first();
 const pad = (key) => p.locator(`[data-pad="${key.replace('\\', '\\\\')}"]`);
