@@ -54,7 +54,12 @@ export function PackSoundList({ packId, assignments, remoteBaseUrl }: PackSoundL
               const name = t(`soundEvent.${meta.id.event}.name` as TranslationKey);
               return (
                 <div key={eventKey(meta.id)} className={styles.row}>
-                  <span className={styles.name}>{name}</span>
+                  <span className={styles.text}>
+                    <span className={styles.name}>{name}</span>
+                    {meta.unheard && (
+                      <span className={styles.unheard}>{t(`event.unheard.${meta.unheard}`)}</span>
+                    )}
+                  </span>
                   <AudioPreviewButton
                     seed={`${meta.id.app}\\${meta.id.event}:${assignment?.fileName ?? ""}`}
                     label={name}
