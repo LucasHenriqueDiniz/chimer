@@ -35,25 +35,25 @@ cd src-tauri && cargo test -- --ignored --test-threads=1
 ```
 
 They cover apply/disable/Windows-default per event, the full
-apply → backup → restore cycle, byte-and-type exactness on restore, and that
-a missing `.wav` aborts before anything is written. Everything else is
-verified manually by running the app.
+apply → backup → restore cycle, byte-and-type exactness on restore, what the
+uninstaller puts back, and that a missing `.wav` aborts before anything is
+written. CI runs all of them on every pull request, on a Windows runner that is
+thrown away. Everything else is verified manually by running the app.
 
 ## Architecture
 
 ### The Rust ↔ TypeScript boundary
 
-All communication goes through **6 Tauri commands**, declared in
+All communication goes through **5 Tauri commands**, declared in
 [src-tauri/src/lib.rs](src-tauri/src/lib.rs):
 
 | Command | Does |
 |---|---|
 | `scan_events` | reads every sound event from the registry |
 | `download_pack_asset` | downloads a `.wav` from the remote catalog (skips if already cached) |
-| `apply_sound_pack` | snapshots, backs up, then writes a whole pack in one pass |
+| `apply_sound_pack` | backs up the whole scheme, then writes a pack in one pass |
 | `list_backups` | lists saved backups |
-| `restore_backup` | writes a backup's snapshots back |
-| `delete_backup` | removes a backup file |
+| `restore_backup` | backs up the current scheme, then writes a backup's snapshots back |
 
 `apply_sound_pack` is the only write path. It snapshots every affected event
 *before* the first write and rolls back everything it already wrote if any
@@ -68,6 +68,26 @@ On the TS side, each command has a wrapper under `src/services/tauri/`.
 outside of it the app falls back to `src/mocks/`, which is what makes
 `npm run dev` work in the browser.
 
+### The way back
+
+The one promise that matters most: **the person can always return to the
+sounds they had.** What keeps it true:
+
+- **A backup is the whole scheme**, not the events a pack happens to touch.
+  Versions up to 0.5.0 saved only those, and each version touched a few more,
+  so restoring a 0.4.0 backup left three events on the last pack.
+  `complete_snapshots` in `backups.rs` still repairs those old files.
+- **There is no way to write without one.** The dialog used to have a switch
+  to turn the backup off; one use of it lost the original sounds for good.
+  Restoring saves the current scheme first, too.
+- **`own_sounds`** marks the newest backup that holds none of our files. The
+  Backups screen pins it on top, and the uninstallers restore it.
+- **Uninstalling gives the sounds back.** The registry points at files in our
+  data folder, so the uninstallers run `chimer.exe --put-back-sounds` first
+  (`src-tauri/installer/`: an NSIS hook and a WiX fragment). An upgrade must
+  not do that — the NSIS hook asks, because "uninstall before installing" is
+  how a manual update works, and the MSI checks `UPGRADINGPRODUCTCODE`.
+
 ### Where user data lives
 
 Everything the user creates is keyed to the bundle identifier, never to the
@@ -75,7 +95,7 @@ install path, so an upgrade or reinstall keeps it:
 
 - **Backups** — one JSON file per backup under the app data dir
   (`%APPDATA%\com.sounddeck.app\backups\`), holding the raw registry bytes
-  and type of every event an apply touched.
+  and type of every sound event on the PC.
 - **Downloaded pack audio** — `%APPDATA%\com.sounddeck.app\packs\<id>\`.
 - **Custom packs, theme, language, applied-pack id** — `localStorage`, which
   WebView2 stores under `%LOCALAPPDATA%\com.sounddeck.app`.

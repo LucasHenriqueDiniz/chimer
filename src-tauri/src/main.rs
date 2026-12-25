@@ -2,5 +2,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
+    if let Some(code) = chimer_lib::run_uninstall_step() {
+        std::process::exit(code);
+    }
     chimer_lib::run()
 }

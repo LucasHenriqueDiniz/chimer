@@ -34,7 +34,6 @@ export interface ApplySummary {
   usingPackSound: number;
   usingWindowsDefault: number;
   disabled: number;
-  willCreateBackup: true;
 }
 
 export interface ApplyProgressState {
