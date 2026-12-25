@@ -32,6 +32,7 @@
 .key-press:focus-visible, .chip:focus-visible { outline: 4px solid #fff; outline-offset: -7px; border-radius: inherit; }
 .key-name { font-size: clamp(30px, 3.3vw, 50px); font-weight: 700; line-height: 1; letter-spacing: -.05em; }
 .key-vista .key-name { font-size: clamp(25px, 2.7vw, 41px); }
+.key-95 .key-name { font-size: clamp(20px, 2.05vw, 31px); line-height: clamp(30px, 3.3vw, 50px); white-space: nowrap; }
 .key-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--on-key); color: var(--key); }
 
 .wave { position: relative; flex: 1; width: 100%; min-height: 0; }
@@ -78,6 +79,7 @@
   .key-press { flex: none; flex-direction: row; width: 100%; height: var(--closed); padding: 0 12px 7px 18px; }
   .key-name, .key-vista .key-name { width: 74px; font-size: 32px; text-align: left; }
   .key-vista .key-name { font-size: 27px; }
+  .key-95 .key-name { font-size: 24px; line-height: .92; white-space: normal; }
   .key-icon { width: 44px; height: 44px; }
   .wave { width: auto; height: 40px; flex: 1; }
   .wave .wave-across { visibility: visible; }
