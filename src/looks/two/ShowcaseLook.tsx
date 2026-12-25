@@ -130,7 +130,12 @@ function Ribbon({ look, pack, show, step }: { look: Look; pack: SoundPack; show:
   const row = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState("");
   const found = packs.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()));
-  useEffect(() => { row.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }, [pack.id]);
+  useEffect(() => { 
+    // Not scrollIntoView: that also moves the window behind the row.
+    const list = row.current;
+    const item = list?.querySelector('[aria-current="true"]')?.parentElement;
+    if (list && item) list.scrollTo({ left: item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2, behavior: "smooth" });
+  }, [pack.id]);
   return (
     <section className="k2-ribbon">
       <div className="k2-tools"><button type="button" aria-label={w.previous} onClick={() => step(-1)}>‹</button><button type="button" aria-label={w.next} onClick={() => step(1)}>›</button><input type="search" value={query} placeholder={w.search} aria-label={w.search} onChange={(e) => setQuery(e.target.value)} /><button type="button" onClick={look.app.goToCreateCustomPack}>+ {w.make}</button></div>
