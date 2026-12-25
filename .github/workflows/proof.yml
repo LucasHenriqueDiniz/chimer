@@ -1,0 +1,19 @@
+name: Proof
+on:
+  push:
+    branches: ["proof/events"]
+permissions:
+  contents: read
+jobs:
+  events:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which events are played
+        shell: powershell
+        run: ./scripts/proof/events.ps1
