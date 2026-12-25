@@ -158,6 +158,13 @@ Two things here are non-obvious and already solved — don't regress on them:
    "Windows default". `src/services/eventIdCompat.ts` repairs ids already
    saved under the old spelling; leave it in place while old profiles exist.
 
+5. **Three catalogued events make no sound on Windows 10 or 11.** Windows 8
+   stopped playing `WindowsLogon` and `WindowsLogoff`, and a clean Windows 11
+   marks both `ExcludeFromCPL` to hide them from its own Sounds window;
+   `BlockedPopup` belonged to Internet Explorer. Packs carry sounds for them, so
+   they stay in the catalog with `unheard` set, and the interface says so in the
+   sound list, the editor and the apply dialog. Don't promise them anywhere.
+
 Security boundaries the app promises on the landing page and in the
 README — **don't break any of them**: nothing outside `HKCU`, no system
 file touched, no privilege elevation, and a backup before every write.
