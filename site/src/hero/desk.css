@@ -173,7 +173,7 @@
 }
 /* On the narrowest phones the word touched the edge of its disc. */
 @media (max-width: 359px) {
-  .disc-vista .disc-name { font-size: 13px; }
+  .disc-vista .disc-name { font-size: 13px; inset-block-start: 14%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .desk-hero *, .desk-hero *::before { animation: none !important; transition: none !important; }
