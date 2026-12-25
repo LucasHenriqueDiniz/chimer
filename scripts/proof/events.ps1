@@ -13,6 +13,8 @@ public static class W {
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  // Works the open menu from another thread, since the menu's own loop holds this one.
+  public static void Keys(IntPtr h) { new System.Threading.Thread(() => { System.Threading.Thread.Sleep(1500); foreach (int k in new[] { 0x28, 0x0D }) { PostMessage(h, 0x100, (IntPtr)k, IntPtr.Zero); System.Threading.Thread.Sleep(500); } PostMessage(h, 0x1F, IntPtr.Zero, IntPtr.Zero); }) { IsBackground = true }.Start(); }
   [DllImport("shell32.dll", CharSet=CharSet.Unicode)] public static extern int SHEmptyRecycleBin(IntPtr h, string r, uint f);
 }
 '@
@@ -53,8 +55,7 @@ Traced 'window minimised' { [W]::PostMessage($form.Handle, 0x112, [IntPtr]0xF020
 Traced 'window back from minimised' { [W]::PostMessage($form.Handle, 0x112, [IntPtr]0xF120, [IntPtr]0); Pump 800 }
 Traced 'window maximised' { [W]::PostMessage($form.Handle, 0x112, [IntPtr]0xF030, [IntPtr]0); Pump 800 }
 Traced 'window back from maximised' { [W]::PostMessage($form.Handle, 0x112, [IntPtr]0xF120, [IntPtr]0); Pump 800 }
-Traced 'menu opened and item chosen' { [W]::SetForegroundWindow($form.Handle); $form.Activate(); Pump 300
-  $j = Start-Job { Add-Type -AssemblyName System.Windows.Forms; Start-Sleep 2; [System.Windows.Forms.SendKeys]::SendWait('d') }; [W]::PostMessage($form.Handle, 0x112, [IntPtr]0xF100, [IntPtr][int][char]'f'); Pump 5000; $j | Remove-Job -Force }
+Traced 'menu opened and item chosen' { [W]::Keys($form.Handle); [W]::PostMessage($form.Handle, 0x112, [IntPtr]0xF100, [IntPtr][int][char]'f'); Pump 4000 }
 Traced 'window closed' { $form.Close(); Pump 800 }
 Traced 'program opened (notepad)' { $script:np = Start-Process notepad -PassThru; Start-Sleep 3 }
 Traced 'program closed (notepad)' { $script:np.CloseMainWindow(); Start-Sleep 2 }
