@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
-import type { EraId, SoundId } from '../sounds.generated.ts';
+import type { EraId } from '../scenes/sounds.generated.ts';
+import './band.css';
 
 /*
- * The players. Each one is drawn on a 200 × 240 sheet with its feet at 232.
- * Nothing here knows about sound: whoever is playing gets --loud (0 to 1) and
- * --shake (-1 to 1) from the stage on every frame, and orchestra.css turns the
- * two into lids that jump and cymbals that meet.
+ * The band. Each one is an alert of Windows, drawn on a 200 × 240 sheet with its
+ * feet at 232, wearing what everybody wore the year of its hat.
  */
-export type PlayerId = Exclude<SoundId, 'battery' | 'start'>;
+export type PlayerId = 'bin' | 'error' | 'warn' | 'notify' | 'usb' | 'permission' | 'minimize';
 
 const INK = '#221436';
 const CREAM = '#fff3dc';
@@ -230,7 +229,7 @@ function Pane({ era }: { era: EraId }) {
   );
 }
 
-/** The one with the baton. Its sound is the opening, and everybody plays it. */
+/** The one with the baton. */
 export function Conductor({ era }: { era: EraId }) {
   return (
     <svg viewBox="0 0 200 240" aria-hidden="true">

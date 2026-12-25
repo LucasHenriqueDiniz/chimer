@@ -1,0 +1,84 @@
+@font-face {
+  font-family: 'Jersey 10';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jersey-10-latin.woff2') format('woff2');
+}
+
+.tower { --loud: 0; position: relative; height: clamp(600px, calc(100svh - 64px), 980px); overflow: hidden; background: linear-gradient(#1f6fd8, #4a9cf0 34%, #8fcbff 68%, #d8f0ff); color: #221436; }
+.tower button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.tower :focus-visible { outline: 4px solid #fff; outline-offset: 2px; border-radius: 4px; box-shadow: 0 0 0 2px #17131f; }
+
+/* ---- the sign, hanging from the same crane as the lift ---- */
+.tower-sign { position: absolute; z-index: 2; top: 50%; left: clamp(22px, 4vw, 90px); translate: 0 -50%; width: min(600px, 46vw); padding: 28px 30px 24px; background: #fff1d6; box-shadow: 0 0 0 5px #c9301c, 0 0 0 10px #17131f, 0 16px 0 10px rgb(15 9 38 / .35); }
+.tower-sign::before, .tower-sign::after { content: ''; position: absolute; bottom: calc(100% + 10px); width: 6px; height: 100vh; background: repeating-linear-gradient(#17131f 0 12px, #4a3b52 12px 18px); }
+.tower-sign::before { left: 60px; } .tower-sign::after { right: 60px; }
+.tower-head { position: relative; }
+.tower h1 { font: 400 clamp(42px, 4.3vw, 64px)/.9 'Jersey 10', 'Rubik', sans-serif; letter-spacing: 0; text-wrap: balance; }
+/* The little window over a lift door, saying where it is. */
+.tower-name { display: block; height: 104px; margin-top: 16px; padding: 0 22px; overflow: hidden; background: #17131f; color: #ffc94d; font-size: 112px; line-height: 100px; box-shadow: inset 0 0 0 4px #4a3b52; text-shadow: 0 0 22px rgb(255 201 77 / .5); }
+.tower-name > span { display: block; animation: tower-roll .16s ease-out; }
+@keyframes tower-roll { from { transform: translateY(70%); } }
+.tower-listen { position: absolute; right: 18px; bottom: 20px; width: 64px; height: 64px; display: grid; place-items: center; border: 0; background: #c9301c; color: #fff; box-shadow: inset 0 -6px 0 #7c180b; }
+.tower-listen:hover { background: #e0452e; } .tower-listen:active { transform: translateY(3px); }
+.tower-bars { position: absolute; right: 100px; bottom: 22px; display: flex; align-items: flex-end; gap: 5px; height: 60px; }
+.tower-bars i { width: 10px; height: 100%; background: #ffc94d; transform: scaleY(.07); transform-origin: 50% 100%; opacity: .5; }
+.is-loud .tower-bars i { opacity: 1; background: #7dff8f; transform: scaleY(calc(.07 + var(--loud) * var(--tall))); }
+.tower-bars i:nth-child(3n + 1) { --tall: .62; } .tower-bars i:nth-child(3n + 2) { --tall: .93; } .tower-bars i:nth-child(3n) { --tall: .45; } .tower-bars i:nth-child(4) { --tall: .8; } .tower-bars i:nth-child(6) { --tall: .7; }
+
+/* ---- the buttons inside the lift ---- */
+.tower-panel { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 16px; }
+.tower-panel button { min-width: 0; height: 56px; padding: 0; border: 0; background: #3b2452; color: #fff1d6; font: 400 32px/1 'Jersey 10', 'Rubik', sans-serif; box-shadow: inset 0 -5px 0 #17131f; }
+.tower-panel button:hover { background: #5a3a7a; }
+.tower-panel button:active { transform: translateY(3px); }
+.tower-panel button[aria-pressed='true'] { background: #ffc94d; color: #221436; box-shadow: inset 0 -5px 0 #d9941a, 0 0 0 3px #17131f; }
+
+.tower-about { margin-top: 18px; font-size: 18px; line-height: 1.45; }
+.tower-get { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; margin-top: 18px; padding: 0 24px; background: #c9301c; color: #fff; font-size: 20px; font-weight: 800; box-shadow: inset 0 -6px 0 #7c180b; }
+.tower-get:hover { background: #e0452e; } .tower-get:active { transform: translateY(3px); }
+.tower-note { margin-top: 14px; font-size: 14px; line-height: 1.45; }
+
+/* ---- the building ---- */
+.tower-view { position: absolute; inset: 0; overflow: hidden; }
+.tower-view canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.tower-world { position: absolute; top: 0; }
+.tower-world > div { position: absolute; left: 0; right: 0; }
+.tower-room, .tower-spot { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.tower-room { inset: 0; width: 100%; }
+.is-lit > .tower-room { cursor: default; }
+.tower-room:hover { box-shadow: inset 0 0 0 4px rgb(255 201 77 / .7); } .is-lit > .tower-room:hover { box-shadow: none; }
+.tower-plate { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; color: #cdbfe0; font: 400 28px/1 'Jersey 10', 'Rubik', sans-serif; white-space: nowrap; pointer-events: none; }
+.tower-plate b { font-weight: 400; } .tower-plate span { display: flex; align-items: center; gap: 7px; font-size: 24px; color: #ffb3a8; }
+.is-lit .tower-plate { color: #ffc94d; }
+.is-lit .tower-plate b { font-size: 36px; }
+.tower-plate a { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 24px; color: #fff1d6; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; pointer-events: auto; }
+.tower-plate a:hover { color: #ffc94d; }
+.tower-pause { position: absolute; right: 6px; bottom: 6px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: #17131f; color: #fff1d6; }
+
+@media (min-width: 1700px) {
+  .tower-sign { width: 680px; padding: 36px 38px 32px; }
+  .tower h1 { font-size: 74px; } .tower-name { height: 126px; font-size: 138px; line-height: 122px; } .tower-listen { bottom: 31px; } .tower-bars { bottom: 33px; }
+  .tower-panel button { height: 64px; font-size: 38px; } .tower-about { font-size: 21px; } .tower-get { min-height: 68px; font-size: 23px; } .tower-note { font-size: 16px; }
+  .tower-plate { font-size: 34px; } .is-lit .tower-plate b { font-size: 46px; } .tower-plate a { font-size: 30px; }
+}
+@media (min-width: 860px) and (max-height: 760px) {
+  .tower-sign { padding: 20px 26px 18px; }
+  .tower h1 { font-size: clamp(38px, 3.8vw, 52px); } .tower-name { height: 84px; margin-top: 12px; font-size: 92px; line-height: 80px; } .tower-listen { bottom: 12px; width: 60px; height: 60px; } .tower-bars { bottom: 14px; height: 54px; }
+  .tower-panel { margin-top: 12px; } .tower-panel button { height: 50px; } .tower-about { margin-top: 13px; font-size: 17px; line-height: 1.4; } .tower-get { min-height: 54px; margin-top: 13px; } .tower-note { margin-top: 10px; }
+}
+@media (min-width: 860px) and (max-width: 1100px) { .tower-bars { display: none; } .tower-plate { font-size: 20px; } .is-lit .tower-plate b { font-size: 24px; } .tower-plate a { font-size: 19px; } }
+
+/* On a phone the building goes between the buttons and the rest of the words, so all of it is one screen. */
+@media (max-width: 859px) {
+  .tower { display: flex; flex-direction: column; height: auto; padding-bottom: 26px; background: #fff1d6; }
+  .tower-sign { display: contents; }
+  .tower-head { order: 1; margin: 18px 18px 0; } .tower-panel { order: 2; margin: 12px 18px 14px; gap: 7px; } .tower-view { order: 3; } .tower-get { order: 4; margin: 18px 18px 0; } .tower-about { order: 5; margin: 16px 18px 0; } .tower-note { order: 6; margin: 12px 18px 0; }
+  .tower h1 { font-size: clamp(34px, 10.4vw, 52px); }
+  .tower-name { height: 78px; margin-top: 10px; padding: 0 16px; font-size: 86px; line-height: 74px; }
+  .tower-listen { right: 11px; bottom: 11px; width: 56px; height: 56px; } .tower-bars { right: 78px; bottom: 13px; height: 48px; gap: 4px; } .tower-bars i { width: 7px; }
+  .tower-panel button { height: 48px; font-size: 26px; }
+  .tower-view { position: relative; inset: auto; height: clamp(230px, 74vw, 420px); background: linear-gradient(#1f6fd8, #d8f0ff); }
+  .tower-plate { padding: 0 8px; font-size: 19px; } .is-lit .tower-plate b { font-size: 26px; } .tower-plate a, .tower-plate span { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .tower-name > span { animation: none; } }

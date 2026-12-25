@@ -34,7 +34,7 @@ export function Shelf({ t }: { t: Translate }) {
   };
 
   return (
-    <section className="shelf" id="shelf">
+    <section className="shelf" id="packs">
       <div className="container">
         <div className="shelf-top">
           <h2>{t('c.title', { count: PACK_COUNT })} <em>{t('c.titleEm')}</em></h2>

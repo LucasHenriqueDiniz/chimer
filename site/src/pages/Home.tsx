@@ -1,11 +1,18 @@
+import type { CSSProperties } from 'react';
 import { Check, Laptop } from 'lucide-react';
+import { Conductor, Player, type PlayerId } from '../band/cast';
+import { BackDrawing, ManualDrawing, PickDrawing, PutDrawing } from '../Drawings';
 import { Layout } from '../Layout';
+import { Questions } from '../Questions';
 import { SavedTape } from '../SavedTape';
 import { Shelf } from '../Shelf';
-import type { Lang, Translate, TranslationKey } from '../i18n';
-import { Street } from '../scenes/building/Street';
-import { OrchestraTop } from '../scenes/orchestra/OrchestraTop';
+import type { Lang, Translate } from '../i18n';
+import type { EraId } from '../scenes/sounds.generated.ts';
+import { Tower } from '../scenes/tower/Tower';
 import { useLatestVersion } from '../useLatestRelease';
+
+/** Who takes the stage at the end, each with the hat of another year. */
+const BAND: Array<[PlayerId, EraId]> = [['permission', 'vista'], ['usb', 'xp'], ['bin', '95'], ['error', '98'], ['notify', '7'], ['warn', '10'], ['minimize', '98']];
 
 interface HomeProps {
   lang: Lang;
@@ -18,21 +25,14 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
   const versionLabel = version ? `${t('d.os')} · v${version}` : t('d.os');
 
   const steps = [
-    { title: t('how.oneTitle'), text: t('how.oneText') },
-    { title: t('how.twoTitle'), text: t('how.twoText') },
-    { title: t('how.threeTitle'), text: t('how.threeText') },
+    { title: t('how.oneTitle'), text: t('how.oneText'), drawing: <PickDrawing /> },
+    { title: t('how.twoTitle'), text: t('how.twoText'), drawing: <PutDrawing /> },
+    { title: t('how.threeTitle'), text: t('how.threeText'), drawing: <BackDrawing /> },
   ];
-
-  // The sixth one sits next to the question it follows from.
-  const faqs = ([1, 2, 6, 3, 4, 5] as const).map((n) => ({
-    question: t(`faq.q${n}` as TranslationKey),
-    answer: t(`faq.a${n}` as TranslationKey),
-  }));
 
   return (
     <Layout lang={lang} t={t} downloadHref={downloadHref} homeAnchors routePath="/">
-      <OrchestraTop t={t} downloadHref={downloadHref} />
-      <Street t={t} />
+      <Tower t={t} downloadHref={downloadHref} />
       <Shelf t={t} />
 
       <section className="program" id="features">
@@ -60,50 +60,47 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
           <h2>{t('s.title')} <em>{t('s.titleEm')}</em></h2>
           <ul>
             {(['one', 'two', 'three'] as const).map((n) => (
-              <li key={n}><Check size={22} strokeWidth={3.500} aria-hidden="true" /><p><strong>{t(`s.${n}Title`)}</strong>{t(`s.${n}Text`)}</p></li>
+              <li key={n}><Check size={22} strokeWidth={3.5} aria-hidden="true" /><p><strong>{t(`s.${n}Title`)}</strong>{t(`s.${n}Text`)}</p></li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/*
-        The page previously said what Chimer is but never answered the thing
-        people actually search for — how you change a Windows sound at all.
-        These two sections carry that, including the manual Control Panel
-        route, which is worth stating plainly even though it argues against
-        needing the app.
-      */}
       <section className="how" id="how">
         <div className="container">
           <h2>{t('how.title')} <em>{t('how.titleEm')}</em></h2>
           <p className="how-intro">{t('how.intro')}</p>
           <ol>
-            {steps.map(({ title, text }, index) => (
+            {/* The cable of a speaker, from one step to the next. */}
+            <svg className="how-cable" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><path d="M74-6C74 20 26 20 26 50S74 110 74 150 26 210 26 250 60 296 60 312" /></svg>
+            {steps.map(({ title, text, drawing }, index) => (
               <li key={title}>
-                <span aria-hidden="true">{index + 1}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+                {drawing}
+                <div>
+                  <b aria-hidden="true">{index + 1}</b>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </li>
             ))}
           </ol>
-          <div className="how-manual">
-            <h3>{t('how.manualTitle')}</h3>
+        </div>
+      </section>
+
+      <section className="manual">
+        <div className="container">
+          <div className="manual-scene">
+            <ManualDrawing />
+            <div className="player"><Conductor era="xp" /></div>
+          </div>
+          <div>
+            <h2>{t('how.manualTitle')}</h2>
             <p>{t('how.manualText')}</p>
           </div>
         </div>
       </section>
 
-      <section className="faq container" id="faq">
-        <h2>{t('faq.title')} <em>{t('faq.titleEm')}</em></h2>
-        <div>
-          {faqs.map(({ question, answer }) => (
-            <div key={question}>
-              <h3>{question}</h3>
-              <p>{answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Questions t={t} />
 
       <section className="last-call" id="download">
         <div className="container">
@@ -111,6 +108,9 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
           <p>{t('d.text')}</p>
           <a className="sun-button" href={downloadHref}><Laptop size={22} aria-hidden="true" /> {t('d.cta')} <small>{versionLabel}</small></a>
           <p className="last-call-note">{t('dl.unsigned')}</p>
+        </div>
+        <div className="last-call-stage" aria-hidden="true">
+          {BAND.map(([id, era], i) => <div key={id} className="player" style={{ '--i': i } as CSSProperties}><Player id={id} era={era} count={1} /></div>)}
         </div>
       </section>
     </Layout>

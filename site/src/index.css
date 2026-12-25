@@ -8,6 +8,13 @@
  * The files are served immutable, so another family needs another file name.
  */
 @font-face {
+  font-family: 'Bowlby One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bowlby-one-latin.woff2') format('woff2');
+}
+@font-face {
   font-family: 'Rubik';
   font-style: normal;
   font-weight: 300 900;
@@ -117,7 +124,6 @@ p { text-wrap: pretty; }
 /* ---- what it does to the computer ---- */
 .safety { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 70px; padding-block: 104px 60px; }
 .saved-tape { display: block; width: 100%; max-width: 500px; margin: auto; }
-.saved-tape .reel { transform-box: fill-box; transform-origin: center; animation: reel 7s linear infinite; }
 @keyframes reel { to { transform: rotate(-360deg); } }
 .safety em, .how em, .faq em { color: var(--red); }
 .safety ul { display: grid; gap: 22px; margin: 34px 0 0; padding: 0; list-style: none; }
@@ -125,31 +131,59 @@ p { text-wrap: pretty; }
 .safety li svg { flex: none; width: 42px; height: 42px; padding: 9px; border-radius: 13px; background: #1f7a38; color: #fff; }
 .safety strong { display: block; font-size: 20px; font-weight: 800; line-height: 1.3; }
 
-/* ---- three steps, as three squares of the program ---- */
-.how { padding: 70px 0 60px; }
-.how-intro { max-width: 760px; margin: 20px 0 40px; font-size: 19px; }
-.how ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 0; padding: 0; list-style: none; }
-.how li { padding: 28px 30px 38px; border-radius: 26px; color: #fff; background: var(--blue); box-shadow: inset 0 -10px 0 var(--blue-deep); }
-.how li:nth-child(2) { background: var(--violet); box-shadow: inset 0 -10px 0 var(--violet-deep); }
-.how li:nth-child(3) { background: var(--teal); box-shadow: inset 0 -10px 0 var(--teal-deep); }
-.how li span { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 22px; border-radius: 16px; background: rgb(0 0 0 / .26); font-size: 27px; font-weight: 800; }
-.how li h3 { margin-bottom: 9px; font-size: 24px; }
-.how-manual { margin-top: 22px; padding: 28px 30px; border-radius: 26px; background: var(--card); }
-.how-manual h3 { margin-bottom: 7px; }
-.how-manual p { max-width: 900px; }
+/* ---- three steps, and the cable that joins them ---- */
+.how { padding: 80px 0 90px; }
+.how-intro { max-width: 760px; margin: 20px 0 0; font-size: 19px; }
+.how ol { position: relative; margin: 0; padding: 0; list-style: none; }
+.how-cable { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.how-cable path { fill: none; stroke: var(--ink); stroke-width: 9px; vector-effect: non-scaling-stroke; }
+.how li { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 60px; padding: 26px 0; }
+.how li:nth-of-type(even) { grid-template-columns: 1fr 1.15fr; } .how li:nth-of-type(even) .drawing { order: 2; }
+.how li > div { padding: 24px 0; background: var(--cream); }
+.how li b { display: block; font-size: 104px; font-weight: 800; line-height: .9; letter-spacing: -.04em; color: var(--red); }
+.how li:nth-of-type(2) b { color: var(--violet); } .how li:nth-of-type(3) b { color: #a8720c; }
+.how li h3 { margin: 14px 0 10px; font-size: clamp(28px, 3vw, 40px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.how li p { max-width: 440px; font-size: 20px; }
+.drawing { display: block; width: 100%; height: auto; overflow: visible; }
+.drawing g, .drawing path, .drawing rect { transform-box: fill-box; }
+.is-lifted { animation: lifted 2.8s ease-in-out infinite; } @keyframes lifted { 50% { transform: translateY(-16px); } }
+.drawing-notes g { animation: floats 2.8s ease-in-out infinite; } @keyframes floats { 50% { translate: 0 -14px; } }
+.is-going-in { animation: goes-in 3.4s cubic-bezier(.5, 0, .3, 1) infinite; } @keyframes goes-in { 0%, 12% { transform: translateY(-34px); } 38%, 88% { transform: translateY(38px); } 100% { transform: translateY(-34px); } }
+.drawing-light { animation: lights 3.4s infinite; } @keyframes lights { 0%, 36% { opacity: .25; } 40%, 88% { opacity: 1; } 100% { opacity: .25; } }
+.drawing-pad { animation: pads 3.4s infinite; } @keyframes pads { 0%, 38% { transform: none; } 43% { transform: translateY(7px); } 49%, 100% { transform: none; } }
+.is-pressed, .drawing-pointer { animation: pressed 3s infinite; } @keyframes pressed { 0%, 30%, 52%, 100% { transform: none; } 36%, 44% { transform: translateY(16px); } }
+.is-back { animation: comes-back 3s infinite; } @keyframes comes-back { 0%, 36%, 100% { transform: translate(176px, 14px); } 52% { transform: translate(176px, -14px); } 66% { transform: translate(176px, 14px); } }
+.reel { transform-box: fill-box; transform-origin: center; animation: reel 7s linear infinite; }
 
-/* ---- questions ---- */
-.faq { padding-block: 60px 110px; }
-.faq h2 { margin-bottom: 40px; }
-.faq > div { columns: 2; column-gap: 22px; }
-.faq > div > div { break-inside: avoid; margin-bottom: 22px; padding: 28px 30px 30px; border-radius: 26px; background: var(--card); }
-.faq h3 { margin-bottom: 9px; }
+/* ---- the way without the program ---- */
+.manual { overflow: hidden; background: var(--violet); color: #fff; }
+.manual .container { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 70px; }
+.manual-scene { position: relative; padding-top: 70px; margin-bottom: -40px; }
+.manual-scene .drawing { width: 78%; }
+.manual-scene .player { position: absolute; right: 0; bottom: 40px; width: 44%; }
+.manual p { max-width: 480px; margin-top: 20px; font-size: 20px; }
 
-/* ---- the curtain comes down ---- */
-.last-call { padding: 100px 0 90px; border-bottom: 10px solid var(--sun); color: var(--cream); text-align: center; background: repeating-linear-gradient(90deg, #a92216 0 6px, #c22b1e 20px 48px, #cf3426 58px 62px, #c22b1e 70px 84px); }
+/* ---- questions, and who answers them ---- */
+.faq { display: grid; grid-template-columns: 1fr 1.5fr; gap: 80px; padding-block: 110px 100px; }
+.faq-who { position: sticky; top: 40px; align-self: start; padding: 20px 26px 0; border-radius: 40px; background: linear-gradient(transparent 84%, var(--plank) 84% 86%, var(--sun) 86%), #ffe3a3; overflow: hidden; }
+.faq-who .player { animation: steps-in .4s cubic-bezier(.3, 1.5, .5, 1); } @keyframes steps-in { from { transform: translateY(40%); } }
+.faq h2 { margin-bottom: 26px; }
+.faq details { border-top: 4px solid var(--ink); } .faq details:last-child { border-bottom: 4px solid var(--ink); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 72px; padding: 16px 0; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary svg { flex: none; transition: transform .2s; } .faq [open] summary svg { transform: rotate(45deg); }
+.faq summary:hover { color: var(--red); }
+.faq h3 { font-size: 24px; }
+.faq details p { max-width: 640px; padding: 0 50px 26px 0; font-size: 18px; }
+
+/* ---- the band takes the stage ---- */
+.last-call { position: relative; overflow: hidden; padding: 100px 0 0; color: var(--cream); text-align: center; background: repeating-linear-gradient(90deg, #a92216 0 6px, #c22b1e 20px 48px, #cf3426 58px 62px, #c22b1e 70px 84px); }
+.last-call::before { content: ''; position: absolute; inset: -8px 0 auto; height: 62px; background: radial-gradient(ellipse 50% 100% at 50% 0, #c22b1e 0 82%, var(--sun) 83% 99%, transparent 100%) 0 0/112px 100% repeat-x; }
 .last-call h2 { font: 400 clamp(32px, 4.6vw, 62px)/1.08 'Bowlby One', 'Rubik', sans-serif; letter-spacing: -.01em; }
 .last-call p { max-width: 640px; margin: 22px auto 32px; font-size: 19px; }
 .last-call .last-call-note { margin: 30px auto 0; font-size: 16px; }
+.last-call-stage { display: flex; justify-content: center; gap: 0 1.5vw; margin-top: 34px; padding: 0 4vw 26px; background: linear-gradient(transparent 80%, #f2a45f 80% 82%, #d98149 82%); }
+.last-call-stage .player { flex: 0 1 190px; min-width: 0; }
 
 /* ---- footer ---- */
 .footer { padding: 28px 0 34px; background: var(--ink); color: var(--cream); font-size: 15px; }
@@ -195,8 +229,9 @@ p { text-wrap: pretty; }
   .container { max-width: 1520px; }
   .page.container { max-width: 960px; }
   h2 { font-size: 68px; }
-  h3 { font-size: 25px; }
-  .shelf-top p, .how-intro, .last-call p, .page-sub { font-size: 22px; }
+  h3, .faq h3 { font-size: 25px; }
+  .how-intro, .how li p, .manual p { font-size: 22px; } .faq details p { font-size: 20px; }
+  .shelf-top p, .last-call p, .page-sub { font-size: 22px; }
   .tapes { column-gap: 30px; }
   .tapes h3 { font-size: 21px; }
   .tapes p { font-size: 17px; }
@@ -225,15 +260,17 @@ p { text-wrap: pretty; }
   .tape-play { right: -6px; }
   .program { padding: 64px 0; }
   .program img { border-radius: 12px; box-shadow: 0 0 0 4px #4a3180; }
-  .program ul, .how ol { grid-template-columns: 1fr; }
-  .faq > div { columns: 1; }
+  .program ul { grid-template-columns: 1fr; }
   .program ul { gap: 28px; margin-top: 44px; }
   .safety { grid-template-columns: 1fr; gap: 40px; padding-block: 64px 40px; }
-  .how { padding: 40px 0; }
-  .how-intro { margin: 16px 0 28px; }
-  .faq { padding-block: 40px 70px; }
-  .how li, .how-manual, .faq > div > div, .release, .page-card { padding-inline: 24px; }
-  .last-call { padding: 70px 0 64px; }
+  .how { padding: 40px 0 56px; }
+  .how-cable { display: none; }
+  .how li, .how li:nth-of-type(even) { grid-template-columns: 1fr; gap: 0; padding: 30px 0 14px; } .how li:nth-of-type(even) .drawing { order: 0; }
+  .how li > div { position: relative; padding: 14px 0 0 74px; background: none; } .how li b { position: absolute; left: 0; top: 10px; font-size: 84px; } .how li p { font-size: 18px; }
+  .manual .container { grid-template-columns: 1fr; gap: 0; } .manual .container > div:last-child { order: -1; padding-top: 60px; } .manual-scene { padding-top: 34px; } .manual p { font-size: 18px; }
+  .faq { grid-template-columns: 1fr; gap: 30px; padding-block: 64px 70px; } .faq-who { position: static; justify-self: center; width: min(280px, 74%); } .faq h3 { font-size: 20px; } .faq details p { padding-right: 0; font-size: 17px; }
+  .release, .page-card { padding-inline: 24px; }
+  .last-call { padding: 80px 0 0; } .last-call-stage .player:nth-child(n + 5) { display: none; }
   .last-call .sun-button { width: 100%; min-height: 66px; flex-wrap: wrap; gap: 0 12px; }
   .page { padding-block: 48px 70px; }
   .asset { width: 100%; justify-content: center; }
