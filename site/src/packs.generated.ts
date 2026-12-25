@@ -392,7 +392,7 @@ export const PACKS: CatalogPack[] = [
     "name": "Windows 98 Plus!",
     "author": "Microsoft",
     "releaseYear": 1998,
-    "soundCount": 16,
+    "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98-plus/start.wav",
     "family": "plus",
     "coverUrl": "/img/covers/win98-plus.webp",

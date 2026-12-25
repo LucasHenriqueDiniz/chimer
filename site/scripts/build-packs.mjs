@@ -13,6 +13,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { SOUND_EVENT_CATALOG } from '../../src/mocks/soundEventCatalog.ts';
 
 const BASE = 'https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -130,12 +131,15 @@ async function coverFor(pack) {
   return `/img/covers/${pack.id}.webp`;
 }
 
+const SQUARES = new Set(SOUND_EVENT_CATALOG.map(({ id }) => `${id.app}\\${id.event}`));
+
 const packs = await Promise.all(catalog.packs.map(async (pack) => ({
   id: pack.id,
   name: pack.name,
   author: pack.author,
   releaseYear: pack.releaseYear ?? null,
-  soundCount: pack.files.length,
+  // Only the ones the program has a square for: it shows this same number.
+  soundCount: pack.files.filter((f) => SQUARES.has(`${f.eventId.app}\\${f.eventId.event}`)).length,
   previewUrl: await previewUrlFor(pack),
   family: familyOf(pack),
   coverUrl: await coverFor(pack),
