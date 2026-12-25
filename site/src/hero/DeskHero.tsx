@@ -7,7 +7,7 @@ import './desk.css';
 
 /** Windows 10 has no sound for the bin or for errors, so it stays off this desk. */
 const DISCS = ERAS.filter((era) => era.id !== '10');
-const LABEL: Record<EraId, string> = { 95: '95', 98: '98', xp: 'XP', vista: 'Vista', 7: '7', 10: '10' };
+const LABEL: Record<EraId, string> = { 95: 'Plus! 95', 98: '98', xp: 'XP', vista: 'Vista', 7: '7', 10: '10' };
 
 const THINGS: Array<{ sound: SoundId; Art: ComponentType }> = [
   { sound: 'minimize', Art: BlindArt },
@@ -90,7 +90,7 @@ export function DeskHero({ lang, t, downloadHref }: HeroProps) {
                 onClick={() => insert(disc.id)}
               >
                 <span className="disc-shine" />
-                <span className="disc-name">{LABEL[disc.id]}</span>
+                <span className="disc-name">{LABEL[disc.id].split(' ').map((word) => <span key={word}>{word}</span>)}</span>
               </button>
             );
           })}

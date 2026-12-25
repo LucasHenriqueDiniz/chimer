@@ -6,7 +6,7 @@ import { ERAS, type Era, type EraId, type SoundId } from './sounds.generated';
 import { eraById, screenshotFor, useHeroSound } from './useHeroSound';
 import './keys.css';
 
-const LABEL: Record<EraId, string> = { 95: '95', 98: '98', xp: 'XP', vista: 'Vista', 7: '7', 10: '10' };
+const LABEL: Record<EraId, string> = { 95: 'Plus! 95', 98: '98', xp: 'XP', vista: 'Vista', 7: '7', 10: '10' };
 const SMALL_SOUNDS: SoundId[] = ['error', 'bin', 'usb', 'notify', 'permission'];
 const BARS = 44;
 

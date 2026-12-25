@@ -22,7 +22,7 @@ export const ERAS: Era[] = [
  {
   "id": "95",
   "packId": "plus95-jungle",
-  "name": "Jungle",
+  "name": "Plus! 95 Jungle",
   "year": 1995,
   "sounds": {
    "start": {
