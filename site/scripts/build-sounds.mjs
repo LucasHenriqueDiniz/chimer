@@ -71,7 +71,10 @@ for (const [era, packId] of ERAS) {
     if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
     sounds[name] = { url, ms: milliseconds(await response.arrayBuffer()) };
   }
-  eras.push({ id: era, packId, name: pack.name, year: pack.releaseYear, sounds });
+  // There is no pack with Windows 95's own sounds, only the Plus! themes made for
+  // it, and "Jungle" alone wouldn't say so.
+  const name = packId.startsWith('plus95') ? `Plus! 95 ${pack.name}` : pack.name;
+  eras.push({ id: era, packId, name, year: pack.releaseYear, sounds });
   console.log(era, Object.entries(sounds).map(([k, v]) => `${k} ${v.ms}ms`).join(', '));
 }
 

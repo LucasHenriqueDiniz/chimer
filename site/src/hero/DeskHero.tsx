@@ -5,7 +5,7 @@ import { ERAS, type EraId, type SoundId } from './sounds.generated';
 import { eraById, screenshotFor, useHeroSound } from './useHeroSound';
 import './desk.css';
 
-const LABEL: Record<EraId, string> = { 95: '95', 98: '98', xp: 'XP', vista: 'Vista', 7: '7' };
+const LABEL: Record<EraId, string> = { 95: 'Plus! 95', 98: '98', xp: 'XP', vista: 'Vista', 7: '7' };
 
 const THINGS: Array<{ sound: SoundId; Art: ComponentType }> = [
   { sound: 'minimize', Art: BlindArt },
@@ -90,7 +90,7 @@ export function DeskHero({ lang, t, downloadHref }: HeroProps) {
                 onClick={() => insert(disc.id)}
               >
                 <span className="disc-shine" />
-                <span className="disc-name">{LABEL[disc.id]}</span>
+                <span className="disc-name">{LABEL[disc.id].split(' ').map((word) => <span key={word}>{word}</span>)}</span>
               </button>
             );
           })}
