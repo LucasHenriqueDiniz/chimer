@@ -59,6 +59,59 @@ impl EventSnapshot {
             .is_some_and(|sound| is_inside(sound, folder))
     }
 
+    /// Whether both leave the event sounding the same. Looser than
+    /// `is_current` on purpose: no value, zero bytes and a lone NUL are all
+    /// silence, and the registry type doesn't change what is heard.
+    pub fn same_sound(&self, other: &EventSnapshot) -> bool {
+        fn heard(snapshot: &EventSnapshot) -> &[u8] {
+            let bytes = snapshot
+                .previous_raw
+                .as_ref()
+                .map_or(&[][..], |raw| &raw.bytes);
+            let end = bytes
+                .iter()
+                .rposition(|byte| *byte != 0)
+                .map_or(0, |i| i + 1);
+            &bytes[..end]
+        }
+        heard(self) == heard(other)
+    }
+
+    /// The event as `apply_sound`, `apply_windows_default` or `disable_sound`
+    /// would leave it, without writing anything.
+    pub fn once_playing(app: &str, event: &str, wav_path: &str) -> Self {
+        let mut bytes: Vec<u8> = wav_path.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        bytes.extend([0, 0]);
+        Self {
+            app: app.to_string(),
+            event: event.to_string(),
+            previous_sound: Some(wav_path.to_string()).filter(|path| !path.is_empty()),
+            previous_raw: Some(RawValue { reg_type: 1, bytes }),
+        }
+    }
+
+    pub fn once_default(app: &str, event: &str) -> Self {
+        let key = CURRENT_USER.open(default_key_path(app, event)).ok();
+        Self {
+            app: app.to_string(),
+            event: event.to_string(),
+            previous_sound: key
+                .as_ref()
+                .and_then(|key| key.get_string("").ok())
+                .filter(|value| !value.is_empty()),
+            previous_raw: key
+                .and_then(|key| key.get_value("").ok())
+                .map(|value| RawValue {
+                    reg_type: value.ty().into(),
+                    bytes: value.as_ref().to_vec(),
+                }),
+        }
+    }
+
+    pub fn once_silent(app: &str, event: &str) -> Self {
+        Self::once_playing(app, event, "")
+    }
+
     /// Whether the event is in this state right now.
     pub fn is_current(&self) -> bool {
         let now = get_current_raw(&self.app, &self.event);
@@ -78,10 +131,7 @@ fn is_inside(sound: &str, folder: &Path) -> bool {
     if !folder.ends_with('\\') {
         folder.push('\\');
     }
-    sound
-        .trim_matches('"')
-        .to_lowercase()
-        .starts_with(&folder)
+    sound.trim_matches('"').to_lowercase().starts_with(&folder)
 }
 
 fn event_key_path(app: &str, event: &str) -> String {
@@ -306,7 +356,10 @@ mod tests {
     fn apply_then_restore_is_byte_exact() {
         let target = some_event_with_sound();
         let original = snapshot_event(&target.app, &target.event);
-        let original_raw = original.previous_raw.clone().expect("event has a raw value");
+        let original_raw = original
+            .previous_raw
+            .clone()
+            .expect("event has a raw value");
 
         let probe = "C:\\Windows\\Media\\Windows Ding.wav";
         apply_sound(&target.app, &target.event, probe).expect("apply");
@@ -323,7 +376,10 @@ mod tests {
 
         // Byte-and-type equality, not just string equality: REG_EXPAND_SZ
         // values must not silently come back as REG_SZ.
-        assert_eq!(after.reg_type, original_raw.reg_type, "registry type changed");
+        assert_eq!(
+            after.reg_type, original_raw.reg_type,
+            "registry type changed"
+        );
         assert_eq!(after.bytes, original_raw.bytes, "registry bytes changed");
     }
 

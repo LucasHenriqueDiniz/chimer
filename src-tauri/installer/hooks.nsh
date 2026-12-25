@@ -15,7 +15,15 @@
         StrCpy $1 0
       ${EndIf}
       ${If} $1 = 1
+        ClearErrors
         ExecWait '"$INSTDIR\${MAINBINARYNAME}.exe" --put-back-sounds' $0
+        ${If} ${Errors}
+        ${OrIf} $0 <> 0
+          ; Some sounds are still Chimer's, so the files they play and the
+          ; backups that could fix it must outlive the program.
+          StrCpy $DeleteAppDataCheckboxState 0
+          MessageBox MB_OK|MB_ICONEXCLAMATION "Some sounds could not be put back, so ${PRODUCTNAME}'s sound files and backups were kept.$\n$\nInstall ${PRODUCTNAME} again to retry, or choose a sound scheme in the Windows Sound settings." /SD IDOK
+        ${EndIf}
       ${EndIf}
     ${EndIf}
   ${EndIf}

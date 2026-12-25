@@ -7,7 +7,7 @@
 // not by the install path, so reinstalling or upgrading to a new version keeps
 // them.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -35,7 +35,25 @@ pub struct BackupRecord {
     /// before an apply.
     #[serde(default)]
     pub kind: BackupKind,
+    /// The values Chimer was about to write right after taking this backup.
+    /// Absent in files written by 0.5.0 and earlier.
+    #[serde(default)]
+    pub wrote: Option<Vec<EventSnapshot>>,
+    /// The backup those values came from, when what followed was a restore.
+    #[serde(default)]
+    pub restores: Option<String>,
     pub snapshots: Vec<EventSnapshot>,
+}
+
+/// What Chimer does right after a backup is taken. Kept with the backup because
+/// it is the only way to tell, later, a silence the person chose from one that
+/// came with a pack.
+pub enum Change {
+    Apply(Vec<EventSnapshot>),
+    Restore {
+        id: String,
+        values: Vec<EventSnapshot>,
+    },
 }
 
 /// What the backup list needs.
@@ -46,8 +64,9 @@ pub struct BackupSummary {
     pub label: String,
     pub pack_name: Option<String>,
     pub kind: BackupKind,
-    /// The most recent backup that holds none of Chimer's files: the sounds
-    /// this person had chosen, or that Windows came with. At most one is set.
+    /// The most recent backup in which nothing had been put there by Chimer:
+    /// the sounds this person had chosen, or that Windows came with. At most
+    /// one is set.
     pub own_sounds: bool,
     pub event_count: usize,
     pub size_bytes: u64,
@@ -99,17 +118,23 @@ pub fn save(
     created_at: String,
     label: String,
     pack_name: Option<String>,
-    kind: BackupKind,
     snapshots: Vec<EventSnapshot>,
+    change: Change,
 ) -> Result<BackupRecord, String> {
     ensure_dir(dir)?;
     let (id, path) = free_id(dir)?;
+    let (kind, wrote, restores) = match change {
+        Change::Apply(values) => (BackupKind::BeforeApply, values, None),
+        Change::Restore { id, values } => (BackupKind::BeforeRestore, values, Some(id)),
+    };
     let record = BackupRecord {
         id,
         created_at,
         label,
         pack_name,
         kind,
+        wrote: Some(wrote),
+        restores,
         snapshots,
     };
     let json = serde_json::to_vec(&record).map_err(|e| e.to_string())?;
@@ -158,7 +183,7 @@ fn read_all(dir: &Path) -> Vec<(BackupRecord, u64)> {
 /// newer events playing the last pack. The missing ones are taken from the
 /// first later backup that has them: nothing had touched the event until then,
 /// so that is also what it was at the time.
-fn complete_snapshots(records: &[(BackupRecord, u64)], index: usize) -> Vec<EventSnapshot> {
+fn complete_snapshots(records: &Records, index: usize) -> Vec<EventSnapshot> {
     let mut seen = HashSet::new();
     let mut complete = Vec::new();
     for (record, _) in &records[index..] {
@@ -171,10 +196,109 @@ fn complete_snapshots(records: &[(BackupRecord, u64)], index: usize) -> Vec<Even
     complete
 }
 
-fn own_sounds_index(records: &[(BackupRecord, u64)], chimer_files: &Path) -> Option<usize> {
-    records.iter().rposition(|(record, _)| {
-        !record.snapshots.is_empty() && !record.snapshots.iter().any(|s| s.uses(chimer_files))
-    })
+type Records = [(BackupRecord, u64)];
+
+/// The last backup that recorded each event, going forward through the list.
+type LastSeen<'a> = HashMap<String, (usize, &'a EventSnapshot)>;
+
+/// Whether `now` is something Chimer put there rather than the person.
+///
+/// Looking for Chimer's files is not enough: a pack also silences events and
+/// sets some to the Windows sound, and custom packs up to 0.5.0 pointed at files
+/// anywhere on the disk. So this follows the event from the last backup that
+/// recorded it, through what Chimer wrote next, to `now`.
+fn put_by_chimer(
+    now: &EventSnapshot,
+    seen: &LastSeen,
+    records: &Records,
+    chimers: &[HashSet<String>],
+    chimer_files: &Path,
+) -> bool {
+    if now.uses(chimer_files) {
+        return true;
+    }
+    let key = now.key();
+    // The first time an event is recorded nothing had written to it yet.
+    let Some(&(index, before)) = seen.get(&key) else {
+        return false;
+    };
+    let record = &records[index].0;
+    let unchanged = before.same_sound(now);
+    let already = unchanged && chimers[index].contains(&key);
+
+    let Some(wrote) = &record.wrote else {
+        // Up to 0.5.0 a backup held just the events about to be written, and
+        // not with what. A change since then may have been the person's, but
+        // taking theirs for a pack's only means going back to an older backup,
+        // and the opposite would call a pack their own sounds.
+        return already || !unchanged;
+    };
+    let Some(value) = wrote.iter().find(|s| s.key() == key) else {
+        return already;
+    };
+    if !value.same_sound(now) {
+        return already;
+    }
+    match &record.restores {
+        None => already || !unchanged,
+        // A restored value belongs to whoever it belonged to back then.
+        Some(id) => records[..index]
+            .iter()
+            .enumerate()
+            .skip_while(|(_, (record, _))| record.id != *id)
+            .find(|(_, (record, _))| record.snapshots.iter().any(|s| s.key() == key))
+            .is_some_and(|(source, _)| chimers[source].contains(&key)),
+    }
+}
+
+/// For each backup, the events that Chimer had written by the time it was
+/// taken; and, for each event, the last backup that has it.
+fn trace<'a>(records: &'a Records, chimer_files: &Path) -> (Vec<HashSet<String>>, LastSeen<'a>) {
+    let mut chimers: Vec<HashSet<String>> = Vec::with_capacity(records.len());
+    let mut seen = LastSeen::new();
+    for (index, (record, _)) in records.iter().enumerate() {
+        let set = record
+            .snapshots
+            .iter()
+            .filter(|s| put_by_chimer(s, &seen, records, &chimers, chimer_files))
+            .map(EventSnapshot::key)
+            .collect();
+        chimers.push(set);
+        for snapshot in &record.snapshots {
+            seen.insert(snapshot.key(), (index, snapshot));
+        }
+    }
+    (chimers, seen)
+}
+
+fn own_sounds_index(records: &Records, chimer_files: &Path) -> Option<usize> {
+    let (chimers, _) = trace(records, chimer_files);
+    (0..records.len())
+        .rev()
+        .find(|&i| !records[i].0.snapshots.is_empty() && chimers[i].is_empty())
+}
+
+/// The events of the scheme in `now` that Chimer wrote and nobody changed since.
+pub fn put_there_by_chimer(
+    dir: &Path,
+    chimer_files: &Path,
+    now: &[EventSnapshot],
+) -> HashSet<String> {
+    let records = read_all(dir);
+    let (chimers, seen) = trace(&records, chimer_files);
+    let in_use = now.iter().any(|s| s.uses(chimer_files));
+    now.iter()
+        .filter(|s| put_by_chimer(s, &seen, &records, &chimers, chimer_files))
+        // A change after a 0.5.0 backup is a guess. With no Chimer file left in
+        // the scheme, it was the person switching to something else.
+        .filter(|s| {
+            in_use
+                || seen
+                    .get(&s.key())
+                    .is_some_and(|(index, _)| records[*index].0.wrote.is_some())
+        })
+        .map(EventSnapshot::key)
+        .collect()
 }
 
 pub fn list(dir: &Path, chimer_files: &Path) -> Result<Vec<BackupSummary>, String> {
@@ -229,25 +353,52 @@ mod tests {
     }
 
     fn sound(event: &str, path: &str) -> EventSnapshot {
-        EventSnapshot {
-            app: ".Default".into(),
-            event: event.into(),
-            previous_sound: Some(path.into()),
-            previous_raw: None,
-        }
+        EventSnapshot::once_playing(".Default", event, path)
     }
 
-    fn take(dir: &Path, name: &str, snapshots: Vec<EventSnapshot>) -> String {
+    fn save_with(dir: &Path, name: &str, snapshots: Vec<EventSnapshot>, change: Change) -> String {
         save(
             dir,
             "2026-12-25T10:00:00.000Z".into(),
             format!("Before applying {name}"),
             Some(name.into()),
-            BackupKind::BeforeApply,
             snapshots,
+            change,
         )
         .expect("save")
         .id
+    }
+
+    /// `before` is the scheme on the PC, `writes` what the pack puts there.
+    fn take(
+        dir: &Path,
+        name: &str,
+        before: Vec<EventSnapshot>,
+        writes: Vec<EventSnapshot>,
+    ) -> String {
+        save_with(dir, name, before, Change::Apply(writes))
+    }
+
+    /// The same backup as 0.5.0 wrote it: only the events about to change, and
+    /// nothing about what they were changed to.
+    fn take_like_0_5_0(dir: &Path, name: &str, before: Vec<EventSnapshot>) -> String {
+        let id = take(dir, name, before, Vec::new());
+        let path = dir.join(format!("{id}.json"));
+        let mut json: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).expect("read")).expect("json");
+        for field in ["wrote", "restores", "kind"] {
+            json.as_object_mut().expect("object").remove(field);
+        }
+        std::fs::write(&path, json.to_string()).expect("write");
+        id
+    }
+
+    fn own_id(dir: &Path) -> Option<String> {
+        list(dir, Path::new(FILES))
+            .expect("list")
+            .into_iter()
+            .find(|b| b.own_sounds)
+            .map(|b| b.id)
     }
 
     const MINE: &str = r"C:\Music\olá.wav";
@@ -258,7 +409,7 @@ mod tests {
     fn backups_taken_in_the_same_moment_do_not_overwrite_each_other() {
         let dir = temp_dir("burst");
         let ids: HashSet<String> = (0..20)
-            .map(|_| take(&dir, "XP", vec![sound("SystemHand", MINE)]))
+            .map(|_| take(&dir, "XP", vec![sound("SystemHand", MINE)], Vec::new()))
             .collect();
         assert_eq!(ids.len(), 20);
         assert_eq!(list(&dir, Path::new(FILES)).expect("list").len(), 20);
@@ -266,25 +417,110 @@ mod tests {
     }
 
     #[test]
-    fn own_sounds_is_the_latest_backup_without_a_chimer_file() {
+    fn own_sounds_is_the_latest_backup_that_chimer_had_no_part_in() {
         let dir = temp_dir("own");
-        take(&dir, "XP", vec![sound("SystemHand", r"C:\Windows\Media\a.wav")]);
-        take(&dir, "98", vec![sound("SystemHand", PACK)]);
+        let hand = |path: &str| vec![sound("SystemHand", path)];
+        let first = take(&dir, "XP", hand(r"C:\Windows\Media\a.wav"), hand(PACK));
         // They restored, chose a sound of their own, and applied again.
-        let own = take(&dir, "Vista", vec![sound("SystemHand", MINE)]);
-        take(&dir, "7", vec![sound("SystemHand", PACK)]);
+        save_with(
+            &dir,
+            "restore",
+            hand(PACK),
+            Change::Restore {
+                id: first,
+                values: hand(r"C:\Windows\Media\a.wav"),
+            },
+        );
+        let own = take(&dir, "Vista", hand(MINE), hand(PACK));
+        take(&dir, "7", hand(PACK), hand(PACK));
 
         let listed = list(&dir, Path::new(FILES)).expect("list");
         let flagged: Vec<_> = listed.iter().filter(|b| b.own_sounds).collect();
         assert_eq!(flagged.len(), 1);
         assert_eq!(flagged[0].id, own);
         assert_eq!(listed[0].pack_name.as_deref(), Some("7"), "newest first");
-        assert_eq!(
-            own_sounds(&dir, Path::new(FILES)).expect("own")[0]
-                .previous_sound
-                .as_deref(),
-            Some(MINE)
+        assert!(own_sounds(&dir, Path::new(FILES)).expect("own")[0]
+            .same_sound(&sound("SystemHand", MINE)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Nothing in these states points at Chimer's folder, and still none of
+    /// them is what the person had.
+    #[test]
+    fn a_pack_without_files_of_its_own_is_not_the_persons_sounds() {
+        let dir = temp_dir("own-silent");
+        let scheme = |hand: &str, beep: &str| vec![sound("SystemHand", hand), sound("Beep", beep)];
+        let mine = take(&dir, "XP", scheme(MINE, MINE), scheme(PACK, PACK));
+        take(&dir, "Silence", scheme(PACK, PACK), scheme("", ""));
+        take(&dir, "98", scheme("", ""), scheme(PACK, PACK));
+        assert_eq!(own_id(&dir).as_ref(), Some(&mine));
+
+        // Going back to the silent state doesn't make it theirs either.
+        let silent = list(&dir, Path::new(FILES)).expect("list")[0].id.clone();
+        save_with(
+            &dir,
+            "restore",
+            scheme(PACK, PACK),
+            Change::Restore {
+                id: silent,
+                values: scheme("", ""),
+            },
         );
+        take(&dir, "7", scheme("", ""), scheme(PACK, PACK));
+        assert_eq!(own_id(&dir).as_ref(), Some(&mine));
+
+        // Picking a whole other scheme in the Windows Sound panel does.
+        let windows = r"C:\Windows\Media\a.wav";
+        let later = take(&dir, "10", scheme(windows, windows), scheme(PACK, PACK));
+        assert_eq!(own_id(&dir), Some(later));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Custom packs in 0.5.0 pointed straight at the chosen files.
+    #[test]
+    fn a_custom_pack_from_0_5_0_is_not_the_persons_sounds() {
+        let dir = temp_dir("own-legacy");
+        let hand = |path: &str| vec![sound("SystemHand", path)];
+        let mine = take_like_0_5_0(&dir, "My pack", hand(MINE));
+        take(&dir, "XP", hand(r"D:\anywhere\custom.wav"), hand(PACK));
+        assert_eq!(own_id(&dir), Some(mine));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn what_chimer_wrote_is_told_from_what_was_chosen_later() {
+        let dir = temp_dir("now");
+        let files = Path::new(FILES);
+        let keys = |now: &[EventSnapshot]| {
+            let mut keys: Vec<_> = put_there_by_chimer(&dir, files, now).into_iter().collect();
+            keys.sort();
+            keys
+        };
+        let before = vec![
+            sound("A", MINE),
+            sound("B", MINE),
+            sound("C", ""),
+            sound("D", MINE),
+        ];
+        let wrote = vec![sound("A", PACK), sound("B", ""), sound("C", "")];
+        take(&dir, "XP", before, wrote);
+
+        // B was silenced by the pack; C was already silent; D was never touched.
+        let now = [
+            sound("A", PACK),
+            sound("B", ""),
+            sound("C", ""),
+            sound("D", ""),
+        ];
+        assert_eq!(keys(&now), [r".default\a", r".default\b"]);
+        // A silenced by hand after the pack had given it a sound.
+        let now = [
+            sound("A", ""),
+            sound("B", MINE),
+            sound("C", ""),
+            sound("D", MINE),
+        ];
+        assert!(keys(&now).is_empty());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -293,13 +529,13 @@ mod tests {
     #[test]
     fn events_an_old_backup_never_recorded_come_from_the_next_one() {
         let dir = temp_dir("partial");
-        let first = take(&dir, "XP", vec![sound("SystemHand", MINE)]);
-        take(
+        let first = take_like_0_5_0(&dir, "XP", vec![sound("SystemHand", MINE)]);
+        take_like_0_5_0(
             &dir,
             "98",
             vec![sound("SystemHand", PACK), sound("Navigating", MINE)],
         );
-        take(
+        take_like_0_5_0(
             &dir,
             "Vista",
             vec![sound("SystemHand", PACK), sound("Navigating", PACK)],

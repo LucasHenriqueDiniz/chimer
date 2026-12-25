@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use backups::{BackupKind, BackupSummary};
+use backups::{BackupSummary, Change};
 use windows_sound::{EventSnapshot, SoundEvent};
 
 #[tauri::command]
@@ -32,6 +32,21 @@ pub struct ApplyEntry {
     pub action: String,
     /// Absolute local path, required when action is "pack".
     pub wav_path: Option<String>,
+}
+
+impl ApplyEntry {
+    /// The event as this entry will leave it.
+    fn outcome(&self) -> EventSnapshot {
+        match self.action.as_str() {
+            "pack" => EventSnapshot::once_playing(
+                &self.app,
+                &self.event,
+                self.wav_path.as_deref().unwrap_or_default(),
+            ),
+            "default" => EventSnapshot::once_default(&self.app, &self.event),
+            _ => EventSnapshot::once_silent(&self.app, &self.event),
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -129,8 +144,8 @@ pub fn apply_pack_to_registry(
         created_at,
         backup_label,
         pack_name,
-        BackupKind::BeforeApply,
         windows_sound::snapshot_all().map_err(|e| e.to_string())?,
+        Change::Apply(entries.iter().map(ApplyEntry::outcome).collect()),
     )?
     .id;
 
@@ -208,8 +223,11 @@ pub fn restore_backup_from(
             created_at,
             label,
             None,
-            BackupKind::BeforeRestore,
             windows_sound::snapshot_all().map_err(|e| e.to_string())?,
+            Change::Restore {
+                id: id.to_string(),
+                values: target.clone(),
+            },
         )?;
     }
 
@@ -230,25 +248,23 @@ fn restore_backup(id: String, label: String, created_at: String) -> Result<usize
     restore_backup_from(&data_dirs()?.backups, &id, label, created_at)
 }
 
-fn scheme_uses(packs_dir: &Path) -> bool {
-    windows_sound::snapshot_all().is_ok_and(|all| all.iter().any(|s| s.uses(packs_dir)))
-}
-
 /// Gives Windows back the sounds from before Chimer, for the uninstaller. The
 /// files the registry points at belong to this app, so leaving them applied
 /// means either a scheme that can no longer be undone or, once the data folder
 /// is deleted, a PC that has gone silent.
 ///
-/// An event playing something Chimer could not have written is a choice made
-/// after the pack was applied, and stays.
+/// An event changed after the pack was applied is the person's choice, and stays.
 pub fn put_back_own_sounds(backups_dir: &Path, packs_dir: &Path) -> Vec<String> {
-    if !scheme_uses(packs_dir) {
-        return Vec::new();
-    }
+    let now = windows_sound::snapshot_all().unwrap_or_default();
+    let chimers = backups::put_there_by_chimer(backups_dir, packs_dir, &now);
     let own = backups::own_sounds(backups_dir, packs_dir).unwrap_or_default();
     let (_, mut failures) = put_back(own.iter().filter(|s| {
-        let now = windows_sound::snapshot_event(&s.app, &s.event);
-        now.uses(packs_dir) || windows_sound::is_silent_or_default(&s.app, &s.event)
+        // The second half is for what 0.5.0 left behind, where a file of the
+        // person's own could be either a custom pack or a later choice. The
+        // file is theirs in both cases, so it can stay.
+        chimers.contains(&s.key())
+            && (windows_sound::snapshot_event(&s.app, &s.event).uses(packs_dir)
+                || windows_sound::is_silent_or_default(&s.app, &s.event))
     }));
 
     // Whatever no backup could answer for goes to the Windows sound.
@@ -262,10 +278,15 @@ pub fn put_back_own_sounds(backups_dir: &Path, packs_dir: &Path) -> Vec<String> 
     failures
 }
 
+fn scheme_has_chimers_sounds(dirs: &DataDirs) -> bool {
+    windows_sound::snapshot_all()
+        .is_ok_and(|now| !backups::put_there_by_chimer(&dirs.backups, &dirs.packs, &now).is_empty())
+}
+
 /// The two questions the uninstallers ask, answered through the exit code and
 /// without opening a window. Returns `None` for a normal launch.
 ///
-/// - `--uses-sounds`: 10 when the scheme is playing Chimer's files, 0 if not.
+/// - `--uses-sounds`: 10 when the scheme has something Chimer put there, 0 if not.
 /// - `--put-back-sounds`: 0 when done, 1 if some event would not change.
 pub fn run_uninstall_step() -> Option<i32> {
     let step = std::env::args().nth(1)?;
@@ -276,7 +297,7 @@ pub fn run_uninstall_step() -> Option<i32> {
         return Some(1);
     };
     Some(if step == "--uses-sounds" {
-        if scheme_uses(&dirs.packs) {
+        if scheme_has_chimers_sounds(&dirs) {
             10
         } else {
             0
@@ -368,6 +389,11 @@ mod apply_tests {
             .expect("apply")
         }
 
+        fn in_use(&self) -> bool {
+            let now = snapshot_all().expect("registry readable");
+            now.iter().any(|s| s.uses(&self.packs()))
+        }
+
         fn restore(&self, id: &str) -> usize {
             restore_backup_from(
                 &self.backups(),
@@ -402,7 +428,10 @@ mod apply_tests {
             .filter(|s| !s.is_current())
             .map(|s| s.key())
             .collect();
-        assert!(different.is_empty(), "not back to how it was: {different:?}");
+        assert!(
+            different.is_empty(),
+            "not back to how it was: {different:?}"
+        );
     }
 
     #[test]
@@ -452,7 +481,7 @@ mod apply_tests {
         sandbox.restore(&first);
         let listed = sandbox.listed();
         assert_eq!(listed.len(), 2);
-        assert_eq!(listed[0].kind, BackupKind::BeforeRestore);
+        assert_eq!(listed[0].kind, backups::BackupKind::BeforeRestore);
 
         sandbox.restore(&listed[0].id);
         assert_eq!(playing(CONNECT).as_deref(), Some(PROBE));
@@ -461,7 +490,11 @@ mod apply_tests {
         let count = sandbox.listed().len();
         let newest = sandbox.listed()[1].id.clone();
         sandbox.restore(&newest);
-        assert_eq!(sandbox.listed().len(), count, "nothing changed, nothing to save");
+        assert_eq!(
+            sandbox.listed().len(),
+            count,
+            "nothing changed, nothing to save"
+        );
     }
 
     #[test]
@@ -474,9 +507,9 @@ mod apply_tests {
         sandbox.apply("XP", &[(ASTERISK, &a), (HAND, &a), (CONNECT, "disabled")]);
         sandbox.apply("98", &[(ASTERISK, "default"), (HAND, &a), (CONNECT, &a)]);
 
-        assert!(scheme_uses(&sandbox.packs()));
+        assert!(sandbox.in_use());
         assert!(put_back_own_sounds(&sandbox.backups(), &sandbox.packs()).is_empty());
-        assert!(!scheme_uses(&sandbox.packs()));
+        assert!(!sandbox.in_use());
         assert_same_scheme(&original);
     }
 
@@ -493,6 +526,40 @@ mod apply_tests {
         assert_ne!(playing(ASTERISK), Some(a));
     }
 
+    #[test]
+    #[ignore = "writes to the live HKCU sound scheme"]
+    fn uninstalling_keeps_a_silence_chosen_after_the_pack() {
+        let sandbox = Sandbox::new("uninstall-keeps-silence");
+        windows_sound::apply_sound(".Default", HAND, PROBE).expect("own sound");
+        let a = sandbox.pack_file("a.wav");
+        sandbox.apply("XP", &[(ASTERISK, &a), (HAND, &a)]);
+        windows_sound::disable_sound(".Default", HAND).expect("later choice");
+
+        put_back_own_sounds(&sandbox.backups(), &sandbox.packs());
+        assert_eq!(playing(HAND), None);
+        assert!(!sandbox.in_use());
+    }
+
+    /// A pack can be nothing but silences, and then no file gives it away.
+    #[test]
+    #[ignore = "writes to the live HKCU sound scheme"]
+    fn uninstalling_undoes_a_pack_made_of_silence() {
+        let sandbox = Sandbox::new("uninstall-silence");
+        windows_sound::apply_sound(".Default", ASTERISK, PROBE).expect("own sound");
+        windows_sound::apply_sound(".Default", HAND, PROBE).expect("own sound");
+        let original = snapshot_all().expect("snapshot");
+        let a = sandbox.pack_file("a.wav");
+        sandbox.apply("XP", &[(ASTERISK, &a), (HAND, "default")]);
+        sandbox.apply("Quiet", &[(ASTERISK, "disabled"), (HAND, "disabled")]);
+        let quiet = sandbox.apply("98", &[(ASTERISK, &a), (HAND, &a)]).backup_id;
+        assert!(sandbox.listed()[2].own_sounds, "the first one is theirs");
+        sandbox.restore(&quiet);
+        assert!(!sandbox.in_use());
+
+        assert!(put_back_own_sounds(&sandbox.backups(), &sandbox.packs()).is_empty());
+        assert_same_scheme(&original);
+    }
+
     /// Someone who turned the old backup switch off has nothing to go back to.
     /// Windows' own sound is better than a path to a deleted file.
     #[test]
@@ -503,7 +570,7 @@ mod apply_tests {
         windows_sound::apply_sound(".Default", HAND, &a).expect("apply");
 
         assert!(put_back_own_sounds(&sandbox.backups(), &sandbox.packs()).is_empty());
-        assert!(!scheme_uses(&sandbox.packs()));
+        assert!(!sandbox.in_use());
         assert!(windows_sound::is_silent_or_default(".Default", HAND));
     }
 
@@ -536,8 +603,8 @@ mod apply_tests {
             "2026-12-25T10:00:00.000Z".into(),
             "Old".into(),
             None,
-            BackupKind::BeforeApply,
             vec![gone, snapshot_event(".Default", HAND)],
+            Change::Apply(Vec::new()),
         )
         .expect("save")
         .id;
