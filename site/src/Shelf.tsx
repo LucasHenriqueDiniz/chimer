@@ -48,7 +48,10 @@ export function Shelf({ t }: { t: Translate }) {
                 aria-label={t('c.listenTo', { name: pack.name })} onClick={() => listen(pack.id, pack.previewUrl!)}
                 style={{ '--case': pack.gradientFrom } as CSSProperties}
               >
-                <span className="tape-case">{pack.coverUrl && <img src={pack.coverUrl} alt="" loading="lazy" decoding="async" />}</span>
+                <span className="tape-case">
+                  {pack.coverUrl && <img src={pack.coverUrl} alt="" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.hidden = true; }} />}
+                  <b aria-hidden="true">{pack.name[0]}</b>
+                </span>
                 {pack.previewUrl && <span className="tape-play">{playing === pack.id ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}</span>}
               </button>
               <h3>{pack.name}</h3>

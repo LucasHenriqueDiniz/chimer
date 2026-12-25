@@ -20,7 +20,8 @@ const SERVER_DIR = join(ROOT, 'dist-ssr');
 // site moved, instead of leaving two hosts competing as duplicates.
 const SITE_ORIGIN = 'https://chimer.lucashdo.com';
 const SITE_NAME = 'Chimer';
-const OG_IMAGE = `${SITE_ORIGIN}/og.png`;
+// The card a pasted link shows. The words in it are part of the drawing, so there is one per language.
+const cardOf = (lang) => `${SITE_ORIGIN}/img/card-${lang}.jpg`;
 
 // Open Graph wants a territorialised locale, not the bare language code the
 // rest of the site keys off. The pairing is nominal — the copy is not
@@ -31,7 +32,13 @@ const { render, allPages, LANGS, hrefFor } = await import(
   pathToFileURL(join(SERVER_DIR, 'entry-server.js')).href
 );
 
-const template = readFileSync(join(DIST, 'index.html'), 'utf8');
+// The stylesheet goes inside the page: it is 9 KB on the wire and nothing can be
+// painted without it, so a phone was waiting one more trip to the server for it.
+const template = readFileSync(join(DIST, 'index.html'), 'utf8').replace(
+  /<link rel="stylesheet"[^>]*href="([^"]+)">/,
+  (_, href) => `<style>${readFileSync(join(DIST, href), 'utf8').trim()}</style>`,
+);
+if (!template.includes('<style>')) throw new Error('the stylesheet was not found in index.html');
 
 const escape = (value) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -53,15 +60,14 @@ for (const { lang, route, url } of pages) {
 
   const canonical = `${SITE_ORIGIN}${url}`;
 
-  // og:image must be absolute. A relative "/og.png" is silently dropped by
-  // every crawler that reads it, so the site had no link preview at all.
+  // og:image must be absolute: crawlers silently drop a relative one.
   const social = [
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:url" content="${canonical}" />`,
     `<meta property="og:title" content="${escape(title)}" />`,
     `<meta property="og:description" content="${escape(description)}" />`,
-    `<meta property="og:image" content="${OG_IMAGE}" />`,
+    `<meta property="og:image" content="${cardOf(lang)}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:locale" content="${OG_LOCALES[lang]}" />`,
@@ -71,7 +77,7 @@ for (const { lang, route, url } of pages) {
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escape(title)}" />`,
     `<meta name="twitter:description" content="${escape(description)}" />`,
-    `<meta name="twitter:image" content="${OG_IMAGE}" />`,
+    `<meta name="twitter:image" content="${cardOf(lang)}" />`,
   ].join('\n    ');
 
   // One structured-data entity for the app, on the home page of each language.
@@ -89,7 +95,7 @@ for (const { lang, route, url } of pages) {
           description,
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'Windows 10, Windows 11',
-          image: OG_IMAGE,
+          image: cardOf(lang),
           inLanguage: lang,
           isAccessibleForFree: true,
           license: 'https://opensource.org/licenses/MIT',

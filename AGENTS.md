@@ -402,6 +402,19 @@ routing or the entry points, verify the built HTML still contains the copy —
 - **Languages:** English at the root, the rest under `/pt/`, `/es/`, `/de/`,
   `/fr/`. Add one by dropping a `src/i18n/<code>.json` with the same keys and
   adding the code to `LANGS` in `src/i18n.ts`.
+- **The home page is two drawings that play.** `src/scenes/orchestra/` is the top:
+  each alert of Windows is a player, asleep when that Windows was silent there.
+  `src/scenes/building/` opens the packs: a Windows per floor, drawn in pixels on
+  a canvas, and a floor is a link to `#pack-<id>`. Its words and links are in
+  `Street.tsx`, in the served HTML; the drawing (`Building.tsx`) is a file of its
+  own, fetched when someone gets near. `layout.ts` is what both need, so the page
+  keeps the same height before and after it arrives.
+- **One sound at a time**: anything that plays calls `takeTurn` (`oneSound.ts`).
+  Which file each scene plays comes from `npm run build:sounds`, which reads the
+  published catalog; run it after changing the sounds of a Windows.
+- **Colours, letter and cartridges are the program's** (`DESIGN.md`). The photos
+  of it in `public/img/program-<lang>.*` change together with a release, and so
+  do the cards a pasted link shows, `public/img/card-<lang>.jpg`.
 - **Strings** live in `site/src/i18n/*.json`. English is the source of truth —
   `TranslationKey` derives from it, so an unknown key is a type error. The
   privacy, download, changelog and 404 copy was reused verbatim from
@@ -429,9 +442,8 @@ routing or the entry points, verify the built HTML still contains the copy —
   live under `img/` with stable names and a one-week TTL. Putting an
   unhashed file back into `assets/` would make it uncacheable-forever by
   mistake.
-- The hero screenshot ships as AVIF/WebP/PNG through a `<picture>`; the PNG is
-  a fallback modern browsers never fetch. Keep the `width`/`height` on the
-  `<img>` — it is the LCP element and they are what reserve its box.
+- `prerender.mjs` puts the stylesheet inside each page: a phone had to ask the
+  server once more before it could paint anything.
 
 `wrangler deploy` publishes straight to the live domain — there is no staging
 environment, so build and check `dist/` first.

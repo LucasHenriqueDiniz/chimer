@@ -13,16 +13,12 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Self-hosted fonts. Stable filenames, and fonts.css says a family swap means
-# new filenames rather than new bytes under the old ones — so immutable is
-# safe here for the same reason it is on /assets/.
+# Self-hosted fonts. Another family means another file name, never new bytes
+# under an old one, so immutable is safe here for the same reason.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
 /img/*
-  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
-
-/og.png
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
 # HTML stays revalidated: a deploy has to be visible immediately.

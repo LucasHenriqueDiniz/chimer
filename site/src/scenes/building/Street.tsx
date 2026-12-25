@@ -6,8 +6,10 @@ import { FLOORS, PACK_OF, layoutFor, type Board, type Layout } from './layout.ts
 import type { Building as BuildingType } from './Building';
 import './street.css';
 
-/** How far away, in screens, the building starts to be fetched. */
+/** How far away the building starts to be fetched: a screen, once the page has moved. */
 const NEAR = '100% 0px';
+/** The street begins right where a laptop's first screen ends, and that isn't seeing it yet. */
+const SEEN = '-8px 0px';
 
 /**
  * Out of the theatre and into the street: the words on a hoarding, and a
@@ -37,14 +39,25 @@ export function Street({ t }: { t: Translate }) {
     const watch = new ResizeObserver(measure);
     watch.observe(root.current!);
     watch.observe(words.current!);
-    const near = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      near.disconnect();
-      // Without it the hoarding and the links to the packs are still there.
-      import('./Building').then((module) => setBuilding(() => module.Building), () => {});
-    }, { rootMargin: NEAR });
-    near.observe(root.current!);
-    return () => { watch.disconnect(); near.disconnect(); };
+    // Without the drawing the hoarding and the links to the packs are still there.
+    const fetchIt = () => import('./Building').then((module) => setBuilding(() => module.Building), () => {});
+    let near: IntersectionObserver | null = null;
+    const look = (margin: string) => {
+      near?.disconnect();
+      near = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        near!.disconnect();
+        window.removeEventListener('scroll', move);
+        // Never in the way of the first screen: on a tall one the street already shows.
+        if (document.readyState === 'complete') fetchIt();
+        else window.addEventListener('load', fetchIt, { once: true });
+      }, { rootMargin: margin });
+      near.observe(root.current!);
+    };
+    const move = () => look(NEAR);
+    window.addEventListener('scroll', move, { once: true, passive: true });
+    look(window.scrollY > 0 ? NEAR : SEEN);
+    return () => { watch.disconnect(); near?.disconnect(); window.removeEventListener('scroll', move); window.removeEventListener('load', fetchIt); };
   }, []);
 
   const { layout, board } = place ?? {};

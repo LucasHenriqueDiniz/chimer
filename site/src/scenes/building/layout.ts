@@ -68,7 +68,8 @@ export function layoutFor(width: number, height: number, ratio: number, words: n
   const fits = Math.min(width / 440, Math.max(height, 800) / (bh + ROOF + STREET + 3));
   const scale = Math.max(2, Math.floor(fits / step + 0.12) * step);
   const w = Math.ceil(width / scale);
-  const h = DUSK + bh + ROOF + STREET + 3;
+  // The longer languages need a taller hoarding than the building: they get more sky.
+  const h = DUSK + STREET + Math.max(bh + ROOF + 3, Math.ceil((words + 100) / scale));
   const bx = w - bw - Math.max(8, Math.floor((w - 455) * 0.42) + 8);
   const by = h - STREET - bh;
   return {
