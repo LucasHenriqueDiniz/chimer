@@ -60,6 +60,7 @@ public static class Snd {
   // Milliseconds with signal and the highest level, in the system sounds only, for one MessageBeep.
   public static string Beep(uint kind, int ms) { var m = Sys(); MessageBeep(kind); return Watch(m, ms); }
   public static string Wait(int ms) { return Watch(Sys(), ms); }
+  public static string Any(int ms) { var m = new List<IMeter>(); foreach (var d in Outs()) m.Add((IMeter)Act(d, "C02216F6-8C67-4B5B-9D00-D008E73E0064")); return Watch(m, ms); }
   static string Watch(List<IMeter> m, int ms) { int first = -1, last = 0; float top = 0; int t0 = Environment.TickCount; while (Environment.TickCount - t0 < ms) { foreach (var x in m) { float p; x.GetPeakValue(out p); if (p > 0.0005) { int t = Environment.TickCount - t0; if (first < 0) first = t; last = t; top = Math.Max(top, p); } } Thread.Sleep(8); } return first < 0 ? "silencio" : (last - first) + " ms, nivel " + top.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture); }
 }
 '@
@@ -135,6 +136,11 @@ const wavOk = (f) => { try { const h = Buffer.alloc(12); const fd = fs.openSync(
 const BEEPS = { SystemHand: 0x10, SystemQuestion: 0x20, SystemExclamation: 0x30, SystemAsterisk: 0x40, '.Default': 0 };
 function played() { if (CI) return {}; mustBeMuted(); return Object.fromEntries(audio(Object.entries(BEEPS).map(([k, v]) => `'${k}=' + [Snd]::Beep(${v}, 3500)`).join('; ')).split(/\r?\n/).map((l) => l.split('='))); }
 
+// A notification of ours, measured and taken back. Nothing means nothing: Do not disturb silences it too.
+const TOAST = `[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null; [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+$id = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe'; $x = New-Object Windows.Data.Xml.Dom.XmlDocument; $x.LoadXml("<toast><visual><binding template='ToastGeneric'><text>teste do Chimer</text></binding></visual><audio src='ms-winsoundevent:Notification.Default'/></toast>")
+$n = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($id); $t = New-Object Windows.UI.Notifications.ToastNotification $x; $t.Tag = 'chimer'; $n.Show($t); $r = [Snd]::Any(4000); $n.Hide($t); [Windows.UI.Notifications.ToastNotificationManager]::History.Remove('chimer', '', $id); "$($n.Setting): $r"`;
+const toast = () => { if (CI) return ''; mustBeMuted(); try { return audio(TOAST).split(/\r?\n/).pop(); } catch (e) { return 'nao deu: ' + String(e).slice(0, 200); } };
 // XP and Vista have a sound for these. Restored at the end, so the app is left as it was.
 function windowSounds() {
   if (CI) return {}; mustBeMuted(); const go = { minimizar: 0xF020, 'voltar do minimizado': 0xF120, maximizar: 0xF030, 'voltar do maximizado': 0xF120 };
@@ -180,12 +186,12 @@ const run = {
       want('programa instalado', fs.existsSync(APP), fs.readdirSync(PROG)); fact('versao', ps(`(Get-Item '${APP}').VersionInfo.ProductVersion`));
     });
     ok &&= await step('abrir', async () => { await launch(); await shot(`${label}-1-abriu`); want('pacotes na tela', (await p.locator('[aria-label*=" sounds"]').count()) > 20, await p.locator('[aria-label*=" sounds"]').count()); const n = await p.evaluate(() => window.__TAURI_INTERNALS__.invoke('scan_events').then((e) => e.length)); want('le os eventos deste Windows', n > 20, n); want('recem-instalado, nao diz que ha pacote aplicado', (await applied()).length === 0, await applied()); });
-    const silence = played(); if (!CI) fact('avisos do Windows antes', silence);
+    const silence = played(); if (!CI) { fact('avisos do Windows antes', silence); fact('notificacao antes', toast()); }
     let first;
     ok &&= await step('aplicar Windows XP', async () => {
       fact('tela', await applyPack('Windows XP')); await shot(`${label}-2-xp`); first = currents(); const u = using(first);
       want('registro mudou', u.length > 5, u.length); want('todo arquivo existe e e WAV', u.every(([, v]) => wavOk(v)), u.filter(([, v]) => !wavOk(v)));
-      if (!CI) { const now = played(); fact('avisos do Windows com o XP', now); want('o Windows toca os sons novos (medido no mudo)', JSON.stringify(now) !== JSON.stringify(silence) && now.SystemHand !== 'silencio'); fact('janela do Chimer', windowSounds()); }
+      if (!CI) { const now = played(); fact('avisos do Windows com o XP', now); want('o Windows toca os sons novos (medido no mudo)', JSON.stringify(now) !== JSON.stringify(silence) && now.SystemHand !== 'silencio'); fact('janela do Chimer', windowSounds()); fact('notificacao com o XP', toast()); }
     });
     ok &&= await step('trocar por Windows 98', async () => { fact('tela', await applyPack('Windows 98')); await shot(`${label}-3-98`); const u = using(); want('registro mudou de novo', u.length > 5 && changed(first, currents()).length > 5, u.length); want('todo arquivo existe e e WAV', u.every(([, v]) => wavOk(v)), u.filter(([, v]) => !wavOk(v))); });
     ok &&= await step('fechar e abrir', async () => { want('fechou sozinho', await quit()); await launch(); const l = await card('Windows 98').getAttribute('aria-label'); want('ainda sabe o que esta aplicado', /applied/i.test(l), l); });
