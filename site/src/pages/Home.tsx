@@ -18,6 +18,11 @@ import { PACKS, PACK_COUNT } from '../packs.generated';
 import type { Lang, Translate, TranslationKey } from '../i18n';
 import { hrefFor } from '../i18n';
 import { useLatestVersion } from '../useLatestRelease';
+import { BuildingTop } from '../tops/building/BuildingTop';
+
+/** Which of the tops being chosen from this build shows; none is the one that is live. */
+const TOP = import.meta.env.VITE_TOP as string | undefined;
+const Top = TOP === 'building' ? BuildingTop : null;
 
 /** How many cards show before the grid is expanded. */
 const FEATURED_COUNT = 6;
@@ -74,8 +79,8 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
   }));
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} homeAnchors routePath="/">
-      <section className="hero container" id="top">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} homeAnchors routePath="/" className={Top ? `top-${TOP}` : ''}>
+      {Top ? <Top lang={lang} t={t} downloadHref={downloadHref} /> : <section className="hero container" id="top">
         <div className="hero-copy">
           <div className="eyebrow"><span className="status-dot" /> {t('h.eyebrow')}</div>
           <h1>{t('h.title')}<br /><em>{t('h.titleEm')}</em></h1>
@@ -114,7 +119,7 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
             <div><strong>{t('h.explore')}</strong><small>{t('c.eyebrow')}</small></div>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="ticker" aria-hidden="true">
         <div className="ticker-track">

@@ -1,12 +1,12 @@
 import type { EraId, SoundId } from '../sounds.generated.ts';
-import { Sheet } from '../pixel.ts';
+import { Sheet, level } from '../pixel.ts';
 import { ROOMS, ROOM_H, ROOM_W, SPOTS, notes, type Mood, type Spot } from './rooms.ts';
 
 /** Bottom to top, the way the building grew. */
 export const FLOORS: EraId[] = ['95', '98', 'xp', 'vista', '7', '10'];
 
 const WALL = 4;
-const SLAB = 5;
+export const SLAB = 8;
 const SHAFT = 22;
 const ROOF = 15;
 const STREET = 14;
@@ -23,6 +23,14 @@ export interface Layout {
   bh: number;
   rooms: Array<{ id: EraId; x: number; y: number }>;
   shaft: number;
+}
+
+/** The hoarding the words are written on, around the element that holds them. */
+export interface Board {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 /**
@@ -47,10 +55,10 @@ export function layoutFor(width: number, height: number, ratio = 1, sky = 0): La
   }
   const bw = 2 * ROOM_W + SHAFT + WALL * 4;
   const bh = 3 * (ROOM_H + SLAB) + SLAB;
-  const fits = Math.min(width / 455, Math.max(height, 700) / (bh + ROOF + STREET + 4));
+  const fits = Math.min(width / 440, Math.max(height, 800) / (bh + ROOF + STREET + 3));
   const scale = Math.max(2, Math.floor(fits / step + 0.12) * step);
   const w = Math.ceil(width / scale);
-  const h = Math.max(Math.ceil(height / scale), bh + ROOF + STREET + 4);
+  const h = Math.max(Math.ceil(height / scale), bh + ROOF + STREET + 3);
   const bx = w - bw - Math.max(8, Math.floor((w - 455) * 0.42) + 8);
   const by = h - STREET - bh;
   return {
@@ -118,8 +126,27 @@ function paintSky(s: Sheet, L: Layout, id: EraId) {
 
 const BRICK = ['#e8674f', '#c94f3f', '#a33a35'];
 
+function paintBoard(s: Sheet, L: Layout, b: Board) {
+  const foot = L.tall ? L.by - 3 : L.h - STREET;
+  const legs = [b.x + Math.round(b.w * 0.16), b.x + Math.round(b.w * 0.84) - 5];
+  for (const x of legs) s.box(x, b.y + b.h, 5, foot - b.y - b.h, '#4a3b52').box(x, b.y + b.h, 1, foot - b.y - b.h, '#7a6685');
+  if (!L.tall) {
+    const span = legs[1] - legs[0];
+    s.line(legs[0] + 4, b.y + b.h + 3, legs[0] + 4 + Math.min(span, foot - b.y - b.h), foot, '#4a3b52', 2);
+    s.line(legs[1], b.y + b.h + 3, legs[1] - Math.min(span, foot - b.y - b.h), foot, '#4a3b52', 2);
+  }
+  s.box(b.x - 4, b.y - 4, b.w + 8, b.h + 8, '#17131f').box(b.x - 3, b.y - 3, b.w + 6, b.h + 6, '#e8674f').box(b.x - 3, b.y - 3, b.w + 6, 1, '#ff9a7a').box(b.x - 3, b.y + b.h + 2, b.w + 6, 1, '#a33a35');
+  s.box(b.x - 1, b.y - 1, b.w + 2, b.h + 2, '#a33a35').box(b.x, b.y, b.w, b.h, '#fff1d6');
+  // lamps bent over the top edge
+  const lamps = Math.max(2, Math.round(b.w / 55));
+  for (let i = 0; i < lamps; i += 1) {
+    const x = Math.round(b.x + (b.w * (i + 0.5)) / lamps);
+    s.box(x, b.y - 10, 1, 7, '#17131f').box(x, b.y - 10, 4, 1, '#17131f').box(x + 2, b.y - 9, 5, 2, '#4a3b52').box(x + 3, b.y - 7, 3, 1, '#fff6b8');
+  }
+}
+
 /** Everything that stays still while an era is chosen. */
-export function paintStill(L: Layout, id: EraId): Sheet {
+export function paintStill(L: Layout, id: EraId, board?: Board): Sheet {
   const s = new Sheet(L.w, L.h);
   paintSky(s, L, id);
   const ground = L.h - STREET;
@@ -137,6 +164,8 @@ export function paintStill(L: Layout, id: EraId): Sheet {
     const y = L.by + i * (ROOM_H + SLAB);
     s.box(L.bx - 2, y, L.bw + 4, SLAB, '#f3d9b1').box(L.bx - 2, y + SLAB - 1, L.bw + 4, 1, '#c79f6f').box(L.bx - 2, y, L.bw + 4, 1, '#fff1d6');
   }
+  // the strip under each room carries its name
+  for (const room of L.rooms) s.box(room.x, room.y + ROOM_H, ROOM_W, SLAB - 1, '#3b2434').box(room.x, room.y + ROOM_H, ROOM_W, 1, '#fff1d6');
   // lift shaft
   s.box(L.shaft, L.by + SLAB, SHAFT, L.bh - SLAB, '#241f33');
   for (let y = L.by + SLAB; y < L.by + L.bh; y += 6) s.box(L.shaft + 1, y, 1, 3, '#3b3450').box(L.shaft + SHAFT - 2, y, 1, 3, '#3b3450');
@@ -144,12 +173,12 @@ export function paintStill(L: Layout, id: EraId): Sheet {
   const r = L.by;
   s.box(L.bx - 4, r - 2, L.bw + 8, 3, '#c79f6f').box(L.bx - 4, r - 3, L.bw + 8, 1, '#fff1d6');
   s.box(L.shaft - 2, r - 13, SHAFT + 4, 10, BRICK[1]).box(L.shaft - 4, r - 15, SHAFT + 8, 2, '#f3d9b1').box(L.shaft + 7, r - 10, 8, 7, '#241f33');
-  // water tank, dish, washing line
+  // water tank, dish
   const tank = L.bx + 10;
-  s.pill(tank, r - 15, 16, 10, '#8a5a3c', 1).box(tank, r - 12, 16, 1, '#5f3a24').box(tank, r - 8, 16, 1, '#5f3a24').box(tank + 2, r - 5, 2, 3, '#5f3a24').box(tank + 12, r - 5, 2, 3, '#5f3a24');
+  if (!L.tall) s.pill(tank, r - 15, 16, 10, '#8a5a3c', 1).box(tank, r - 12, 16, 1, '#5f3a24').box(tank, r - 8, 16, 1, '#5f3a24').box(tank + 2, r - 5, 2, 3, '#5f3a24').box(tank + 12, r - 5, 2, 3, '#5f3a24');
   const right = L.bx + L.bw - 14;
   s.box(right + 3, r - 8, 1, 5, '#8a8398').oval(right, r - 10, 4, 4, '#d7dbe6').oval(right + 1, r - 10, 2, 3, '#a9aebf').box(right + 2, r - 11, 4, 1, '#8a8398');
-  // door plates with the year of each room
+  if (board) paintBoard(s, L, board);
   return s;
 }
 
@@ -162,10 +191,13 @@ export interface Playing {
 
 export interface Now {
   t: number;
+  board?: Board;
   /** The room that is lit. */
   chosen: EraId;
   hover: EraId | null;
   playing: Playing | null;
+  /** The thing the pointer or the keyboard is on. */
+  aim: { era: EraId; sound: SoundId } | null;
   /** Where the lift is, in rows from the top; it is between floors while it moves. */
   lift: number;
 }
@@ -220,6 +252,8 @@ function paintLife(s: Sheet, L: Layout, now: Now) {
     const y = 12 + Math.floor(rand(i + 20) * (L.tall ? 60 : L.h * 0.32));
     const c = air.cloud;
     if (!L.tall && x + w > L.bx && y > L.by - 18) continue;
+    const b = now.board;
+    if (b && x + w > b.x - 4 && x < b.x + b.w + 4 && y + 8 > b.y - 11 && y - 8 < b.y + b.h) continue;
     s.pill(x, y, w, 7, c, 3).pill(x + 6, y - 4, w - 16, 7, c, 3).pill(x + 11, y - 7, Math.max(6, w - 28), 6, c, 2);
   }
   // a cat on the way home
@@ -240,20 +274,51 @@ function paintLife(s: Sheet, L: Layout, now: Now) {
   }
 }
 
+/** One sky becomes the next dot by dot. */
+export function dissolve(out: Sheet, from: Sheet, to: Sheet, k: number) {
+  const n = k * 16;
+  for (let y = 0, i = 0; y < out.h; y += 1) for (let x = 0; x < out.w; x += 1, i += 1) out.px[i] = level(x, y) < n ? to.px[i] : from.px[i];
+}
+
+function corners(s: Sheet, x: number, y: number, w: number, h: number, c: string) {
+  for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + w - 1, y, -1, 1], [x, y + h - 1, 1, -1], [x + w - 1, y + h - 1, -1, -1]])
+    for (let i = 0; i < 4; i += 1) s.dot(cx + i * dx, cy, c).dot(cx, cy + i * dy, c);
+}
+
+/** Shows what can be pressed: every thing in the lit room twinkles, the one being pointed at is framed. */
+function paintSpots(s: Sheet, id: EraId, now: Now, lit: boolean) {
+  SPOTS[id].forEach((spot, i) => {
+    if (now.aim?.era === id && now.aim.sound === spot.sound) {
+      corners(s, spot.x + 1, spot.y + 1, spot.w - 2, spot.h - 2, '#17131f');
+      corners(s, spot.x, spot.y, spot.w - 2, spot.h - 2, '#ffffff');
+      return;
+    }
+    if (!lit || now.playing) return;
+    const beat = (now.t * 0.9 + i * 0.37) % 1.8;
+    if (beat > 0.6) return;
+    const x = spot.x + spot.w - 4;
+    const y = spot.y + 2;
+    const r = beat > 0.15 && beat < 0.45 ? 2 : 1;
+    s.box(x - r, y, r * 2 + 1, 1, '#ffffff').box(x, y - r, 1, r * 2 + 1, '#ffffff');
+  });
+}
+
 /** One frame of the whole scene over the still part. */
-export function paint(s: Sheet, still: Sheet, L: Layout, now: Now) {
-  s.px.set(still.px);
+export function paint(s: Sheet, still: Sheet, L: Layout, now: Now, seen: (y: number, h: number) => boolean = () => true) {
+  if (still !== s) s.px.set(still.px);
   paintLife(s, L, now);
   // the cloud loop may have crossed the roof line, so the shaft is drawn after
   paintLift(s, L, now);
   for (const room of L.rooms) {
+    if (!seen(room.y, ROOM_H)) continue;
     const mine = now.playing?.era === room.id ? now.playing : null;
     const mood: Mood = { t: now.t + FLOORS.indexOf(room.id) * 5.1, act: mine?.sound ?? null, k: mine?.k ?? 0, loud: mine?.loud ?? 0 };
     s.at(room.x, room.y, ROOM_W, ROOM_H);
     ROOMS[room.id](s, mood);
     const lit = room.id === now.chosen;
-    if (!lit) s.at(room.x, room.y, ROOM_W, ROOM_H).tint(0, 0, ROOM_W, ROOM_H, '#1a1440', room.id === now.hover ? 0.18 : 0.42);
+    if (!lit) s.at(room.x, room.y, ROOM_W, ROOM_H).tint(0, 0, ROOM_W, ROOM_H, '#1a1440', room.id === now.hover ? 0.12 : 0.34);
     s.at(room.x, room.y, ROOM_W, ROOM_H).tint(0, 0, ROOM_W, 1, '#000000', 0.35).tint(0, 1, 1, ROOM_H - 1, '#000000', 0.3);
+    paintSpots(s.at(room.x, room.y, ROOM_W, ROOM_H), room.id, now, lit);
     if (mine) notes(s.at(room.x, room.y, ROOM_W, ROOM_H), mine.sound === 'start' ? 60 : 50, 34, mood);
   }
   s.at();

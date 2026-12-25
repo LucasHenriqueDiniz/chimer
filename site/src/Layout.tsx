@@ -17,16 +17,17 @@ interface LayoutProps {
    * reading location during SSR yields "/" and mismatches on hydration.
    */
   routePath: string;
+  className?: string;
   children: ReactNode;
 }
 
-export function Layout({ lang, t, downloadHref, homeAnchors, routePath, children }: LayoutProps) {
+export function Layout({ lang, t, downloadHref, homeAnchors, routePath, className = '', children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const home = hrefFor(lang, '/');
   const anchor = (hash: string) => (homeAnchors ? hash : `${home}${hash}`);
 
   return (
-    <main className="site-shell">
+    <main className={`site-shell ${className}`}>
       <div className="grain" aria-hidden="true" />
 
       <nav className="nav container">
