@@ -1,75 +1,110 @@
-// Downloads a single sound-pack asset (.wav) from the configured remote
-// catalog host into this app's own data directory. Scoped narrowly on
-// purpose — this is not a general-purpose downloader:
-//   - only https, only an explicitly allow-listed host suffix
+// Downloads a single sound-pack asset (.wav) from the catalog bucket into this
+// app's own data directory. Scoped narrowly on purpose — this is not a
+// general-purpose downloader:
+//   - only https, only the bucket the catalog lives in
 //   - pack_id/file_name must be plain path segments (no separators, no ..)
-//   - file_name must end in .wav
-// TODO: replace with the real R2 public/custom domain once the bucket exists.
-const ALLOWED_HOST_SUFFIXES: &[&str] = &["r2.dev", "r2.cloudflarestorage.com"];
+//   - the content has to be a .wav, not just the name
 
-fn is_allowed_host(url: &url::Url) -> bool {
-    match url.host_str() {
-        Some(host) => ALLOWED_HOST_SUFFIXES
-            .iter()
-            .any(|suffix| host == *suffix || host.ends_with(&format!(".{suffix}"))),
-        None => false,
-    }
-}
+use std::path::Path;
+use std::time::Duration;
+
+use crate::sound_file::{self, AppError};
+
+/// The same bucket as `VITE_PACKS_BASE_URL`. Change both together.
+const CATALOG_HOST: &str = "pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev";
+
+/// Long enough for the largest published sound (1.1 MB) on a bad connection,
+/// short enough that a stalled one ends in a message instead of a progress bar
+/// that never moves.
+const TIMEOUT: Duration = Duration::from_secs(60);
 
 fn is_safe_segment(segment: &str) -> bool {
     !segment.is_empty()
-        && !segment.contains('/')
-        && !segment.contains('\\')
+        && !segment
+            .chars()
+            .any(|c| c.is_control() || r#"/\:*?"<>|"#.contains(c))
         && segment != "."
         && segment != ".."
 }
 
+fn refuse(detail: impl Into<String>) -> AppError {
+    AppError::new("download", detail)
+}
+
+fn check_request(url: &str, pack_id: &str, file_name: &str) -> Result<url::Url, AppError> {
+    let parsed = url::Url::parse(url).map_err(|e| refuse(format!("Invalid URL: {e}")))?;
+    if parsed.scheme() != "https" || parsed.host_str() != Some(CATALOG_HOST) {
+        return Err(refuse("Only the sound catalog can be downloaded from."));
+    }
+    if !is_safe_segment(pack_id) || !is_safe_segment(file_name) {
+        return Err(refuse("Invalid pack or file name."));
+    }
+    if !file_name.to_lowercase().ends_with(".wav") {
+        return Err(refuse("Only .wav files are downloaded."));
+    }
+    Ok(parsed)
+}
+
 pub async fn download_asset(
-    app: &tauri::AppHandle,
+    packs_dir: &Path,
     url: String,
     pack_id: String,
     file_name: String,
-) -> Result<String, String> {
-    use tauri::Manager;
+) -> Result<String, AppError> {
+    let parsed = check_request(&url, &pack_id, &file_name)?;
+    let cached = packs_dir.join(&pack_id).join(&file_name);
 
-    let parsed = url::Url::parse(&url).map_err(|e| format!("URL inválida: {e}"))?;
-    if parsed.scheme() != "https" {
-        return Err("Apenas URLs https são permitidas.".to_string());
-    }
-    if !is_allowed_host(&parsed) {
-        return Err(format!(
-            "Host não autorizado para download: {:?}",
-            parsed.host_str()
-        ));
-    }
-    if !is_safe_segment(&pack_id) || !is_safe_segment(&file_name) {
-        return Err("Identificador de pack ou nome de arquivo inválido.".to_string());
-    }
-    if !file_name.to_lowercase().ends_with(".wav") {
-        return Err("Somente arquivos .wav são aceitos.".to_string());
-    }
-
-    let mut dest_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    dest_dir.push("packs");
-    dest_dir.push(&pack_id);
-    let mut cached = dest_dir.clone();
-    cached.push(&file_name);
     // Applying a pack asks for every one of its files; without this an apply
-    // would re-download the whole pack each time, even right after a preview
-    // already fetched it. Assets are content-addressed by pack id + file name
-    // and never mutated in place, so a non-empty local copy is always current.
-    if cached.metadata().map(|m| m.len() > 0).unwrap_or(false) {
+    // would re-download the whole pack each time. Published files are never
+    // changed in place, so a copy that is a real .wav is always current.
+    if sound_file::check(&cached).is_ok() {
         return Ok(cached.to_string_lossy().to_string());
     }
 
-    let response = reqwest::get(parsed).await.map_err(|e| e.to_string())?;
-    if !response.status().is_success() {
-        return Err(format!("Falha ao baixar: HTTP {}", response.status()));
-    }
-    let bytes = response.bytes().await.map_err(|e| e.to_string())?;
+    let get = async {
+        let response = reqwest::Client::builder()
+            .timeout(TIMEOUT)
+            .build()?
+            .get(parsed)
+            .send()
+            .await?
+            .error_for_status()?;
+        response.bytes().await
+    };
+    let bytes = get
+        .await
+        .map_err(|e: reqwest::Error| refuse(format!("{file_name}: {}", e.without_url())))?;
 
-    std::fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
-    std::fs::write(&cached, &bytes).map_err(|e| e.to_string())?;
-
+    sound_file::check_bytes(&file_name, &bytes).map_err(|_| {
+        refuse(format!("{file_name}: the server did not send a sound"))
+    })?;
+    sound_file::save(&cached, &bytes)?;
     Ok(cached.to_string_lossy().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_plain_wav_names_from_the_catalog_are_accepted() {
+        let url = format!("https://{CATALOG_HOST}/packs/xp/a.wav");
+        assert!(check_request(&url, "xp", "Windows XP Ding.wav").is_ok());
+
+        let http = url.replace("https", "http");
+        let other = "https://pub-other.r2.dev/packs/xp/a.wav";
+        for bad in [http.as_str(), other, "not a url"] {
+            assert!(check_request(bad, "xp", "a.wav").is_err(), "{bad}");
+        }
+        for (pack, file) in [
+            ("..", "a.wav"),
+            ("C:", "a.wav"),
+            ("xp", r"..\a.wav"),
+            ("xp", "a.exe"),
+            ("xp", "a.exe:b.wav"),
+            ("", "a.wav"),
+        ] {
+            assert!(check_request(&url, pack, file).is_err(), "{pack} {file}");
+        }
+    }
 }

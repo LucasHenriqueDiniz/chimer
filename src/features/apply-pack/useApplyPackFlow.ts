@@ -12,6 +12,7 @@ interface ApplyFlowState {
   progressValue: number;
   errorMessage?: string;
   errorDetail?: string;
+  errorChanged?: boolean;
 }
 
 const INITIAL: ApplyFlowState = { phase: "summary", progressPhase: "validating", progressValue: 0 };
@@ -44,6 +45,7 @@ export function useApplyPackFlow(onSuccess: () => void) {
             phase: outcome.status,
             errorMessage: outcome.message,
             errorDetail: outcome.detail,
+            errorChanged: outcome.status === "unrecoverable-error" && outcome.changed,
           }));
         }
       });

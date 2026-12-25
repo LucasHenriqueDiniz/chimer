@@ -46,7 +46,7 @@ export async function listPacks(): Promise<SoundPack[]> {
   return [...listCustomPacks(), ...basePacks];
 }
 
-/** The folder every catalog sound is downloaded to, as it shows up in a path. */
+/** The folder every applied sound lives in, as it shows up in a path. */
 const PACKS_FOLDER = "\\com.sounddeck.app\\packs\\";
 
 /**
@@ -54,12 +54,9 @@ const PACKS_FOLDER = "\\com.sounddeck.app\\packs\\";
  * memory: picking another scheme in the Windows Sound panel, or uninstalling
  * and installing again, leaves it pointing at a pack that is no longer there —
  * and a pack believed to be applied cannot be applied again.
- *
- * A pack made only of the person's own files leaves no trace of itself in the
- * paths, so for those the memory is all there is.
  */
-async function isStillApplied(id: string): Promise<boolean> {
-  if (!isRunningInTauri() || listCustomPacks().some((pack) => pack.id === id)) return true;
+async function isStillApplied(): Promise<boolean> {
+  if (!isRunningInTauri()) return true;
   try {
     const events = await scanEvents();
     return events.some((e) => e.current_sound?.toLowerCase().includes(PACKS_FOLDER));
@@ -70,7 +67,7 @@ async function isStillApplied(id: string): Promise<boolean> {
 
 /** Returns the applied pack id, or null when Windows has moved on from it. */
 export async function getAppliedPackId(): Promise<string | null> {
-  if (appliedPackId && !(await isStillApplied(appliedPackId))) clearAppliedPackId();
+  if (appliedPackId && !(await isStillApplied())) clearAppliedPackId();
   return delay(appliedPackId, 120);
 }
 
