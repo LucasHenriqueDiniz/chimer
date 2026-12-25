@@ -28,3 +28,9 @@
     ${EndIf}
   ${EndIf}
 !macroend
+
+; Up to 0.5.0 a developer check that writes to the sound scheme was installed
+; too. An update only replaces files it knows about, so it has to be told.
+!macro NSIS_HOOK_POSTINSTALL
+  Delete "$INSTDIR\probe.exe"
+!macroend

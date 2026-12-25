@@ -12,10 +12,15 @@ interface TabsProps<T extends string> {
   value: T;
   onChange: (id: T) => void;
   "aria-label": string;
+  /**
+   * Set when the tabs switch `#panel-<id>` elements. Without it they are a
+   * plain choice (theme, language) and must not claim to control anything.
+   */
+  controlsPanels?: boolean;
 }
 
 /** Roving-tabindex tab list with arrow-key navigation. */
-export function Tabs<T extends string>({ items, value, onChange, ...rest }: TabsProps<T>) {
+export function Tabs<T extends string>({ items, value, onChange, controlsPanels, ...rest }: TabsProps<T>) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -44,9 +49,9 @@ export function Tabs<T extends string>({ items, value, onChange, ...rest }: Tabs
               refs.current[item.id] = el;
             }}
             role="tab"
-            id={`tab-${item.id}`}
+            id={controlsPanels ? `tab-${item.id}` : undefined}
             aria-selected={selected}
-            aria-controls={`panel-${item.id}`}
+            aria-controls={controlsPanels ? `panel-${item.id}` : undefined}
             tabIndex={selected ? 0 : -1}
             className={[styles.tab, selected ? styles.selected : ""].join(" ")}
             onClick={() => onChange(item.id)}

@@ -18,5 +18,5 @@ export function AppNavigation() {
     label: t(labelKey),
     icon,
   }));
-  return <Tabs items={items} value={view} onChange={setView} aria-label={t("nav.main")} />;
+  return <Tabs items={items} value={view} onChange={setView} controlsPanels aria-label={t("nav.main")} />;
 }
