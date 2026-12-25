@@ -4,7 +4,6 @@
   "a11y.home": "Chimer home",
   "a11y.lang": "Language",
   "a11y.menu": "Toggle navigation",
-  "a11y.shot": "Chimer showing a library of Windows sound packs and the Apply button",
   "a11y.skip": "Skip to content",
   "a11y.theme": "Toggle light/dark theme",
   "c.eyebrow": "The collection",
@@ -156,7 +155,6 @@
   "t.nothing": "Nothing gets overwritten",
   "t.undo": "Undo whenever you want",
   "play.tapDesk": "Touch anything on the desk to hear it",
-  "play.tapKeys": "Press a key to hear that Windows",
   "play.pick": "Choose a Windows",
   "play.playing": "Playing: {sound}, {name}",
   "play.stop": "Stop",
@@ -165,16 +163,11 @@
   "play.notify": "Notification",
   "play.warn": "Warning",
   "play.minimize": "Minimize a window",
-  "play.usb": "Plug in a USB drive",
-  "play.permission": "Asking permission",
   "play.start": "Opening sound",
   "play.binS": "Recycle Bin",
   "play.errorS": "Error",
   "play.notifyS": "Notification",
   "play.warnS": "Warning",
   "play.minimizeS": "Minimize",
-  "play.usbS": "USB drive",
-  "play.permissionS": "Permission",
-  "play.app": "The Chimer window with the {name} sounds selected",
-  "play.apply": "Get Chimer and use {name}"
+  "play.app": "The Chimer window with the {name} sounds selected"
 }

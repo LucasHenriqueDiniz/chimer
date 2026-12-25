@@ -5,9 +5,7 @@ import { ERAS, type EraId, type SoundId } from './sounds.generated';
 import { eraById, screenshotFor, useHeroSound } from './useHeroSound';
 import './desk.css';
 
-/** Windows 10 has no sound for the bin or for errors, so it stays off this desk. */
-const DISCS = ERAS.filter((era) => era.id !== '10');
-const LABEL: Record<EraId, string> = { 95: '95', 98: '98', xp: 'XP', vista: 'Vista', 7: '7', 10: '10' };
+const LABEL: Record<EraId, string> = { 95: '95', 98: '98', xp: 'XP', vista: 'Vista', 7: '7' };
 
 const THINGS: Array<{ sound: SoundId; Art: ComponentType }> = [
   { sound: 'minimize', Art: BlindArt },
@@ -18,7 +16,7 @@ const THINGS: Array<{ sound: SoundId; Art: ComponentType }> = [
 ];
 
 /**
- * Option 1: a desk. The things on it are the moments Windows makes a sound,
+ * A desk. The things on it are the moments Windows makes a sound,
  * and a disc changes all of them at once, which is what the app does.
  */
 export function DeskHero({ lang, t, downloadHref }: HeroProps) {
@@ -63,6 +61,7 @@ export function DeskHero({ lang, t, downloadHref }: HeroProps) {
               alt={t('play.app', { name: era.name })}
               width={1440}
               height={900}
+              fetchpriority={previous ? undefined : 'high'}
             />
           </div>
           <span className="monitor-foot" aria-hidden="true" />
@@ -73,7 +72,7 @@ export function DeskHero({ lang, t, downloadHref }: HeroProps) {
       <div className="discs">
         <p id="discs-hint">{t('play.pick')}</p>
         <div className="disc-rack" role="group" aria-labelledby="discs-hint">
-          {DISCS.map((disc) => {
+          {ERAS.map((disc) => {
             const starts = playing?.era === disc.id && playing.sound === 'start';
             return (
               <button

@@ -4,7 +4,6 @@
   "a11y.home": "Início do Chimer",
   "a11y.lang": "Idioma",
   "a11y.menu": "Alternar navegação",
-  "a11y.shot": "Chimer mostrando uma biblioteca de pacotes de som do Windows e o botão Aplicar",
   "a11y.skip": "Pular para o conteúdo",
   "a11y.theme": "Alternar tema claro/escuro",
   "c.eyebrow": "A coleção",
@@ -156,7 +155,6 @@
   "t.nothing": "Nada é sobrescrito",
   "t.undo": "Desfaça quando quiser",
   "play.tapDesk": "Toque em qualquer coisa da mesa para ouvir",
-  "play.tapKeys": "Aperte uma tecla para ouvir aquele Windows",
   "play.pick": "Escolha um Windows",
   "play.playing": "Tocando: {sound}, {name}",
   "play.stop": "Parar",
@@ -165,16 +163,11 @@
   "play.notify": "Notificação",
   "play.warn": "Aviso",
   "play.minimize": "Minimizar uma janela",
-  "play.usb": "Conectar um pen drive",
-  "play.permission": "Pedido de permissão",
   "play.start": "Som de abertura",
   "play.binS": "Lixeira",
   "play.errorS": "Erro",
   "play.notifyS": "Notificação",
   "play.warnS": "Aviso",
   "play.minimizeS": "Minimizar",
-  "play.usbS": "Pen drive",
-  "play.permissionS": "Permissão",
-  "play.app": "A janela do Chimer com os sons do {name} escolhidos",
-  "play.apply": "Baixar o Chimer e usar {name}"
+  "play.app": "A janela do Chimer com os sons do {name} escolhidos"
 }

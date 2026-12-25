@@ -1,10 +1,7 @@
 /**
  * Generates src/hero/sounds.generated.ts: the few sounds the top of the home
- * page plays, with the shape of each one read from the real file.
- *
- * The shape is drawn on the page, so it is measured here instead of by a Web
- * Audio analyser at runtime: it has to be in the served HTML, before anyone
- * has pressed anything.
+ * page plays, with how long each one lasts, read from the real file: the things
+ * on the desk move for as long as their sound.
  *
  *   npm run build:sounds --prefix site
  */
@@ -14,16 +11,14 @@ import { fileURLToPath } from 'node:url';
 
 const BASE = 'https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'hero', 'sounds.generated.ts');
-const BARS = 44;
 
-/** Era on the page -> pack in the catalog. */
+/** Era on the page -> pack in the catalog. Windows 10 has no sound for the bin or for errors. */
 const ERAS = [
   ['95', 'plus95-jungle'],
   ['98', 'win98'],
   ['xp', 'xp-real'],
   ['vista', 'vista'],
   ['7', 'win7'],
-  ['10', 'win10'],
 ];
 
 /** Sound on the page -> Windows events that can stand for it, best first. */
@@ -34,8 +29,6 @@ const SOUNDS = {
   notify: ['Notification.Default', 'Notification.Mail', 'SystemAsterisk'],
   warn: ['SystemExclamation'],
   minimize: ['Minimize'],
-  usb: ['DeviceConnect'],
-  permission: ['WindowsUAC'],
 };
 
 function read(buffer) {
@@ -52,36 +45,16 @@ function read(buffer) {
         bits: view.getUint16(at + 22, true),
       };
     }
-    if (tag(at) === 'data') return { format, start: at + 8, size: Math.min(size, view.byteLength - at - 8), view };
+    if (tag(at) === 'data') return { format, size: Math.min(size, view.byteLength - at - 8) };
     at += 8 + size + (size & 1);
   }
   throw new Error('no data chunk');
 }
 
-function measure(buffer) {
-  const { format, start, size, view } = read(buffer);
-  if (format.codec !== 1 || ![8, 16].includes(format.bits)) throw new Error(`codec ${format.codec}, ${format.bits} bits`);
-  const width = format.bits / 8;
-  const frame = width * format.channels;
-  const frames = Math.floor(size / frame);
-  const loud = [];
-  for (let bar = 0; bar < BARS; bar += 1) {
-    const from = Math.floor((bar * frames) / BARS);
-    const to = Math.floor(((bar + 1) * frames) / BARS);
-    let sum = 0;
-    for (let i = from; i < to; i += 1) {
-      const at = start + i * frame;
-      const value = width === 1 ? (view.getUint8(at) - 128) / 128 : view.getInt16(at, true) / 32768;
-      sum += value * value;
-    }
-    loud.push(Math.sqrt(sum / Math.max(1, to - from)));
-  }
-  const top = Math.max(...loud) || 1;
-  return {
-    ms: Math.round((frames / format.rate) * 1000),
-    // The square root keeps quiet tails visible, the way they are heard.
-    shape: loud.map((value) => Math.max(4, Math.round(Math.sqrt(value / top) * 100))),
-  };
+function milliseconds(buffer) {
+  const { format, size } = read(buffer);
+  if (format.codec !== 1) throw new Error(`codec ${format.codec}`);
+  return Math.round((size / ((format.bits / 8) * format.channels) / format.rate) * 1000);
 }
 
 const catalog = await (await fetch(`${BASE}/catalog.json`, { cache: 'no-store' })).json();
@@ -96,9 +69,7 @@ for (const [era, packId] of ERAS) {
     const url = `${BASE}/packs/${encodeURIComponent(packId)}/${encodeURIComponent(file.fileName)}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-    const { ms, shape } = measure(await response.arrayBuffer());
-    // Only the opening sound is drawn; the rest would be dead weight.
-    sounds[name] = name === 'start' ? { url, ms, shape } : { url, ms };
+    sounds[name] = { url, ms: milliseconds(await response.arrayBuffer()) };
   }
   eras.push({ id: era, packId, name: pack.name, year: pack.releaseYear, sounds });
   console.log(era, Object.entries(sounds).map(([k, v]) => `${k} ${v.ms}ms`).join(', '));
@@ -116,7 +87,6 @@ export type SoundId = ${Object.keys(SOUNDS).map((id) => `'${id}'`).join(' | ')};
 export interface HeroSound {
   url: string;
   ms: number;
-  shape?: number[];
 }
 
 export interface Era {
@@ -127,6 +97,6 @@ export interface Era {
   sounds: Partial<Record<SoundId, HeroSound>>;
 }
 
-export const ERAS: Era[] = ${JSON.stringify(eras, null, 1).replace(/\[\s+([\d,\s]+?)\s+\]/g, (_, n) => `[${n.replace(/\s+/g, '')}]`)};
+export const ERAS: Era[] = ${JSON.stringify(eras, null, 1)};
 `,
 );

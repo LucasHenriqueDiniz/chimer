@@ -4,7 +4,6 @@
   "a11y.home": "Chimer-Startseite",
   "a11y.lang": "Sprache",
   "a11y.menu": "Navigation umschalten",
-  "a11y.shot": "Chimer mit einer Bibliothek von Windows-Sound-Paketen und der Schaltfläche Anwenden",
   "a11y.skip": "Zum Inhalt springen",
   "a11y.theme": "Helles/dunkles Design umschalten",
   "c.eyebrow": "Die Sammlung",
@@ -156,7 +155,6 @@
   "t.nothing": "Nichts wird überschrieben",
   "t.undo": "Jederzeit rückgängig machen",
   "play.tapDesk": "Tippe auf dem Tisch etwas an, um es zu hören",
-  "play.tapKeys": "Drück eine Taste, um dieses Windows zu hören",
   "play.pick": "Wähle ein Windows",
   "play.playing": "Läuft: {sound}, {name}",
   "play.stop": "Stopp",
@@ -165,16 +163,11 @@
   "play.notify": "Benachrichtigung",
   "play.warn": "Warnung",
   "play.minimize": "Fenster minimieren",
-  "play.usb": "USB-Stick anschließen",
-  "play.permission": "Nach Erlaubnis fragen",
   "play.start": "Startklang",
   "play.binS": "Papierkorb",
   "play.errorS": "Fehler",
   "play.notifyS": "Nachricht",
   "play.warnS": "Warnung",
   "play.minimizeS": "Minimieren",
-  "play.usbS": "USB-Stick",
-  "play.permissionS": "Erlaubnis",
-  "play.app": "Das Chimer-Fenster mit den Klängen von {name}",
-  "play.apply": "Chimer laden und {name} nutzen"
+  "play.app": "Das Chimer-Fenster mit den Klängen von {name}"
 }

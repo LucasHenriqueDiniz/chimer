@@ -1,4 +1,4 @@
-/* ---- Option 1: the desk -------------------------------------------------- */
+/* ---- The desk -------------------------------------------------- */
 .site-shell.tone-desk .nav-band { position: absolute; inset: 0 0 auto; z-index: 6; }
 .site-shell.tone-desk .nav { max-width: none; height: 82px; padding-left: clamp(18px, 4vw, 64px); padding-right: clamp(18px, 4vw, 64px); }
 .site-shell.tone-desk .nav, .site-shell.tone-desk .nav-links, .site-shell.tone-desk .github-link { color: #fff; }
