@@ -143,9 +143,11 @@ export function ApplyPackDialog({ pack, open, onClose, onApplied }: ApplyPackDia
         <div className={styles.result}>
           <p className={styles.resultTitle}>{state.errorMessage ? t(state.errorMessage as TranslationKey) : null}</p>
           <p className={styles.resultDescription}>
-            {state.phase === "unrecoverable-error"
-              ? t("apply.noPartial")
-              : t("apply.noChanges")}
+            {state.errorChanged
+              ? t("apply.backupNotice.desc")
+              : state.phase === "unrecoverable-error"
+                ? t("apply.noPartial")
+                : t("apply.noChanges")}
           </p>
           {state.errorDetail && <pre className={styles.detail}>{state.errorDetail}</pre>}
         </div>

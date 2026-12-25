@@ -18,17 +18,46 @@ export function getConfiguredCatalogBaseUrl(): string | null {
   return typeof url === "string" && url.length > 0 ? url : null;
 }
 
-export async function fetchRemoteCatalog(baseUrl: string): Promise<SoundPack[]> {
+const CACHE_KEY = "sounddeck.catalog";
+
+/** The last catalog that loaded, so the library still opens without internet. */
+function readCachedCatalog(): RemoteCatalog | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as RemoteCatalog) : null;
+    return parsed && Array.isArray(parsed.packs) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function loadCatalog(baseUrl: string): Promise<RemoteCatalog> {
   // The bucket sends no Cache-Control, so the webview falls back to heuristic
   // freshness off Last-Modified and can serve a days-old catalog — stale pack
   // names, descriptions and credits, with no way for the user to force a
   // refresh. "no-cache" still uses the cached copy, it just revalidates first,
   // so an unchanged catalog costs a 304 rather than a full download.
-  const response = await fetch(`${baseUrl}/catalog.json`, { cache: "no-cache" });
-  if (!response.ok) {
-    throw new Error(`Failed to fetch the remote catalog: HTTP ${response.status}`);
+  try {
+    const response = await fetch(`${baseUrl}/catalog.json`, { cache: "no-cache" });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch the remote catalog: HTTP ${response.status}`);
+    }
+    const catalog = (await response.json()) as RemoteCatalog;
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(catalog));
+    } catch {
+      // Without the copy, being offline shows the error it always did.
+    }
+    return catalog;
+  } catch (error) {
+    const cached = readCachedCatalog();
+    if (cached) return cached;
+    throw error;
   }
-  const catalog = (await response.json()) as RemoteCatalog;
+}
+
+export async function fetchRemoteCatalog(baseUrl: string): Promise<SoundPack[]> {
+  const catalog = await loadCatalog(baseUrl);
   return catalog.packs.map((pack) => {
     const providedKeys = new Map(pack.files.map((f) => [eventKey(f.eventId), f]));
     const assignments = SOUND_EVENT_CATALOG.map((meta) => {

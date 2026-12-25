@@ -6,10 +6,9 @@ import { migrateEventId } from "../eventIdCompat";
  * Local-only pack storage. Custom packs never leave the machine — no upload,
  * no remote catalog involvement — so localStorage (persisted by the WebView2
  * profile, same as the language preference in i18n/index.tsx) is enough;
- * there is no need for a new Tauri command or filesystem capability. Audio
- * files themselves are never copied: an assignment's `fileName` is resolved
- * back to the absolute path the user picked only at apply/preview time,
- * exactly like the Editor's "replace file" flow already works.
+ * there is no need for a filesystem capability. An assignment keeps the
+ * absolute path the user picked; the file itself is copied into the app's
+ * folder when the pack is applied (`import_sound`), and Windows plays the copy.
  */
 const STORAGE_KEY = "sounddeck.customPacks";
 
