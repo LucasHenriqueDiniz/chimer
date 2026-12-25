@@ -191,8 +191,8 @@ const run = {
     let first;
     ok &&= await step('aplicar Windows XP', async () => {
       fact('tela', await applyPack('Windows XP')); await shot(`${label}-2-xp`); first = currents(); const u = using(first);
-      want('registro mudou', u.length > 5, u.length); want('todo arquivo existe e e WAV', u.every(([, v]) => wavOk(v)), u.filter(([, v]) => !wavOk(v)));
-      if (!CI) { const now = played(); fact('avisos do Windows com o XP', now); want('o Windows toca os sons novos (medido no mudo)', JSON.stringify(now) !== JSON.stringify(silence) && now.SystemHand !== 'silencio'); fact('janela do Chimer', windowSounds()); fact('notificacao com o XP', toast()); }
+      want('registro mudou', u.length > 5, u.length); want('todo arquivo existe e e WAV', u.every(([, v]) => wavOk(v)), u.filter(([, v]) => !wavOk(v))); want('a notificacao do Windows pode ler todos', u.every(([, v]) => open(v)));
+      if (!CI) { const now = played(); fact('avisos do Windows com o XP', now); want('o Windows toca os sons novos (medido no mudo)', JSON.stringify(now) !== JSON.stringify(silence) && now.SystemHand !== 'silencio'); fact('janela do Chimer', windowSounds()); const bell = toast(); want('a notificacao com o XP se ouve (medido no mudo)', heard(bell), bell); }
     });
     ok &&= await step('trocar por Windows 98', async () => { fact('tela', await applyPack('Windows 98')); await shot(`${label}-3-98`); const u = using(); want('registro mudou de novo', u.length > 5 && changed(first, currents()).length > 5, u.length); want('todo arquivo existe e e WAV', u.every(([, v]) => wavOk(v)), u.filter(([, v]) => !wavOk(v))); });
     ok &&= await step('fechar e abrir', async () => { want('fechou sozinho', await quit()); await launch(); const l = await card('Windows 98').getAttribute('aria-label'); want('ainda sabe o que esta aplicado', /applied/i.test(l), l); });
@@ -242,6 +242,7 @@ const run = {
     await step('a versao nova por cima', async () => {
       await install(setup); want('o pacote continua', using().length === n, [n, using().length]); want('todo arquivo existe e e WAV', using().every(([, v]) => wavOk(v))); want('so o programa na pasta', fs.readdirSync(PROG).length === 2, fs.readdirSync(PROG));
       await launch(); const l = await card('Windows XP').getAttribute('aria-label'); want('ainda sabe o que esta aplicado', /applied/i.test(l), l); await shot(`${label}-1-por-cima`);
+      want('a notificacao do Windows pode ler os sons que a 0.5.0 deixou', using().every(([, v]) => open(v))); if (!CI) { const bell = toast(); want('a notificacao com o XP se ouve (medido no mudo)', heard(bell), bell); }
     });
     await step('mais um pacote, e voltar aos sons de antes', async () => { fact('tela', await applyPack('Windows 98')); if (await bringBack(label, 2)) back(); });
     await step('aviso de versao nova, com uma resposta de mentira so aqui dentro', async () => {
@@ -285,6 +286,10 @@ const run = {
     console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO DE VOLTA'}`);
   },
 };
+
+/** Notifications are played from an app container, which reads only what is open to all of them. */
+function open(f) { return ps(`(Get-Acl -LiteralPath '${f.replace(/'/g, "''")}').GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) | % { $_.IdentityReference.Value }`).split(/\r?\n/).includes('S-1-15-2-1'); }
+function heard(s) { return / ms, nivel /.test(JSON.stringify(s)); }
 
 /** The app's data made by the test: only ever deleted once the person's own is out of the way. */
 function wipe() {
