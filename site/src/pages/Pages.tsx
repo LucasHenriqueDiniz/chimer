@@ -155,7 +155,7 @@ export function NotFoundPage({ lang, t, downloadHref }: PageProps) {
   return (
     <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/404">
       <section className="page container page-404">
-        <p className="eyebrow">{t('nf.code')}</p>
+        <p className="page-code">{t('nf.code')}</p>
         <h1>{t('nf.h')}</h1>
         <p className="page-sub">{t('nf.p')}</p>
         <div className="hero-actions">

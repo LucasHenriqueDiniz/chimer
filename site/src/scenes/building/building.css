@@ -1,0 +1,21 @@
+/* Comes with the drawing, and so does its letter: the page above never pays for it. */
+@font-face {
+  font-family: 'Jersey 10';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jersey-10-latin.woff2') format('woff2');
+}
+
+.building-scene { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.building-floor, .building-spot { position: absolute; padding: 0; border: 0; background: transparent; -webkit-tap-highlight-color: transparent; }
+.building-spot { cursor: pointer; touch-action: manipulation; }
+.building-plate { position: absolute; margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 7px; font: 400 20px/1 'Jersey 10', 'Rubik', sans-serif; color: #ffe9c4; white-space: nowrap; pointer-events: none; overflow: hidden; }
+.building-plate b { font-weight: 400; }
+.building-plate span { display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; }
+.building-plate.is-lit { color: #ffd94a; }
+.building-pause { position: absolute; right: 8px; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: #fff1d6; }
+
+@media (max-width: 859px) {
+  .building-plate { font-size: 18px; padding: 0 5px; }
+}

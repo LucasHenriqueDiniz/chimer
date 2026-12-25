@@ -1,26 +1,11 @@
-import { useRef, useState } from 'react';
-import {
-  ArrowDownToLine,
-  ArrowUpRight,
-  Check,
-  ChevronRight,
-  CirclePlay,
-  Headphones,
-  History,
-  Laptop,
-  RotateCcw,
-  ShieldCheck,
-  SlidersHorizontal,
-  Sparkles,
-} from 'lucide-react';
+import { Check, Laptop } from 'lucide-react';
 import { Layout } from '../Layout';
-import { PACKS, PACK_COUNT } from '../packs.generated';
+import { SavedTape } from '../SavedTape';
+import { Shelf } from '../Shelf';
 import type { Lang, Translate, TranslationKey } from '../i18n';
-import { hrefFor } from '../i18n';
+import { Street } from '../scenes/building/Street';
+import { OrchestraTop } from '../scenes/orchestra/OrchestraTop';
 import { useLatestVersion } from '../useLatestRelease';
-
-/** How many cards show before the grid is expanded. */
-const FEATURED_COUNT = 6;
 
 interface HomeProps {
   lang: Lang;
@@ -29,37 +14,8 @@ interface HomeProps {
 }
 
 export function Home({ lang, t, downloadHref }: HomeProps) {
-  const [showAll, setShowAll] = useState(false);
-  const [playingId, setPlayingId] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const visiblePacks = showAll ? PACKS : PACKS.slice(0, FEATURED_COUNT);
   const version = useLatestVersion();
   const versionLabel = version ? `${t('d.os')} · v${version}` : t('d.os');
-
-  /**
-   * Plays the pack's real logon chime. Only one at a time — clicking a second
-   * card stops the first, otherwise the previews stack into noise.
-   */
-  const playPreview = (id: string, url: string | null) => {
-    if (!url) return;
-    audioRef.current?.pause();
-    if (playingId === id) {
-      setPlayingId(null);
-      return;
-    }
-    const audio = new Audio(url);
-    audioRef.current = audio;
-    audio.volume = 0.7;
-    audio.onended = () => setPlayingId((current) => (current === id ? null : current));
-    void audio.play().then(() => setPlayingId(id)).catch(() => setPlayingId(null));
-  };
-
-  const features = [
-    { icon: Sparkles, title: t('f.oneTitle'), text: t('f.oneText') },
-    { icon: SlidersHorizontal, title: t('f.twoTitle'), text: t('f.twoText') },
-    { icon: History, title: t('f.threeTitle'), text: t('f.threeText') },
-  ];
 
   const steps = [
     { title: t('how.oneTitle'), text: t('how.oneText') },
@@ -75,127 +31,38 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
 
   return (
     <Layout lang={lang} t={t} downloadHref={downloadHref} homeAnchors routePath="/">
-      <section className="hero container" id="top">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="status-dot" /> {t('h.eyebrow')}</div>
-          <h1>{t('h.title')}<br /><em>{t('h.titleEm')}</em></h1>
-          <p className="hero-text">{t('h.text')}</p>
-          <div className="hero-actions">
-            <a className="primary-button" href={downloadHref}>
-              <ArrowDownToLine size={18} /> {t('h.cta')}
-            </a>
-            <a className="text-link" href="#packs">{t('h.explore')} <ArrowUpRight size={16} /></a>
-          </div>
-          <p className="unsigned-note">{t('dl.unsigned')}</p>
-          <div className="hero-note"><Check size={15} /> {t('h.free')} <span /> {t('h.noAdmin')}</div>
-        </div>
-        <div className="hero-art">
-          <div className="screenshot-frame">
-            {/*
-              The LCP element. As a PNG it was 786 KB, dwarfing the 4 KB of
-              compressed HTML around it; AVIF is 51 KB and WebP 86 KB for the
-              same pixels. width/height are intrinsic, so the frame reserves
-              its space before the bytes land and the hero doesn't shift.
-            */}
-            <picture>
-              <source srcSet="/img/app-screenshot.avif" type="image/avif" />
-              <source srcSet="/img/app-screenshot.webp" type="image/webp" />
-              <img
-                src="/img/app-screenshot.png"
-                alt={t('a11y.shot')}
-                width={1280}
-                height={800}
-                fetchpriority="high"
-              />
-            </picture>
-          </div>
-          <div className="floating-label">
-            <span className="label-icon"><Sparkles size={15} /></span>
-            <div><strong>{t('h.explore')}</strong><small>{t('c.eyebrow')}</small></div>
-          </div>
-        </div>
-      </section>
+      <OrchestraTop t={t} downloadHref={downloadHref} />
+      <Street t={t} />
+      <Shelf t={t} />
 
-      <section className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          <span><Headphones size={16} /> {t('t.listen')}</span><i />
-          <span><RotateCcw size={16} /> {t('t.undo')}</span><i />
-          <span><ShieldCheck size={16} /> {t('t.nothing')}</span><i />
-          <span><Headphones size={16} /> {t('t.listen')}</span>
-        </div>
-      </section>
-
-      <section className="packs-section container" id="packs">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t('c.eyebrow')}</p>
-            <h2>{t('c.title', { count: PACK_COUNT })}<br /><em>{t('c.titleEm')}</em></h2>
-          </div>
-          <p className="section-intro">{t('c.intro')}</p>
-        </div>
-        <div className="pack-grid">
-          {visiblePacks.map((pack) => (
-            <article className="pack-card" key={pack.id}>
-              <div
-                className="pack-cover"
-                style={pack.coverUrl ? undefined : { background: `linear-gradient(135deg, ${pack.gradientFrom}, ${pack.gradientTo})` }}
-              >
-                {pack.coverUrl && <img src={pack.coverUrl} alt={t('a11y.cover', { name: pack.name })} loading="lazy" />}
-              </div>
-              <div className="pack-meta">
-                <span>{pack.author}</span>
-                <small>{pack.releaseYear ?? ''}</small>
-              </div>
-              <h3>{pack.name}</h3>
-              <p>{t('c.sounds', { count: pack.soundCount })}</p>
-              <button className="listen-button" onClick={() => playPreview(pack.id, pack.previewUrl)} disabled={!pack.previewUrl}>
-                <CirclePlay size={16} /> {playingId === pack.id ? t('c.playing') : t('c.listen')}
-              </button>
-            </article>
-          ))}
-        </div>
-        {PACK_COUNT > FEATURED_COUNT && (
-          <button className="expand-button" onClick={() => setShowAll((open) => !open)}>
-            {showAll ? t('c.showFewer') : t('c.showAll', { count: PACK_COUNT })}
-            <ChevronRight size={16} className={showAll ? 'expand-chevron is-open' : 'expand-chevron'} />
-          </button>
-        )}
-      </section>
-
-      <section className="feature-section" id="features">
+      <section className="program" id="features">
         <div className="container">
-          <div className="feature-title">
-            <p className="eyebrow">{t('f.eyebrow')}</p>
-            <h2>{t('f.title')}<br /><em>{t('f.titleEm')}</em></h2>
-          </div>
-          <div className="features-grid">
-            {features.map(({ icon: Icon, title, text }, index) => (
-              <article className="feature-card" key={title}>
-                <div className="feature-number">0{index + 1}</div>
-                <div className="feature-icon"><Icon size={21} /></div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                <a href={hrefFor(lang, '/download')}>{t('f.more')} <ChevronRight size={15} /></a>
-              </article>
+          <h2>{t('p.title')} <em>{t('p.titleEm')}</em></h2>
+          {/* One photograph per language: the window in it speaks the language of the page. */}
+          <picture>
+            <source srcSet={`/img/program-${lang}.avif`} type="image/avif" />
+            <img src={`/img/program-${lang}.webp`} alt={t('a11y.shot')} width={1600} height={1000} loading="lazy" decoding="async" />
+          </picture>
+          <ul>
+            {(['one', 'two', 'three'] as const).map((n) => (
+              <li key={n}>
+                <h3>{t(`f.${n}Title`)}</h3>
+                <p>{t(`f.${n}Text`)}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      <section className="safety-section container" id="safety">
-        <div className="safety-visual" aria-hidden="true">
-          <div className="ring ring-one" />
-          <div className="ring ring-two" />
-          <div className="safe-center"><ShieldCheck size={34} /><span>{t('s.badge')}</span></div>
-        </div>
-        <div className="safety-copy">
-          <p className="eyebrow">{t('s.eyebrow')}</p>
-          <h2>{t('s.title')}<br /><em>{t('s.titleEm')}</em></h2>
-          <div className="safety-list">
-            <div><Check size={18} /><span><strong>{t('s.oneTitle')}</strong>{t('s.oneText')}</span></div>
-            <div><Check size={18} /><span><strong>{t('s.twoTitle')}</strong>{t('s.twoText')}</span></div>
-            <div><Check size={18} /><span><strong>{t('s.threeTitle')}</strong>{t('s.threeText')}</span></div>
-          </div>
+      <section className="safety container" id="safety">
+        <SavedTape label={t('s.badge')} />
+        <div>
+          <h2>{t('s.title')} <em>{t('s.titleEm')}</em></h2>
+          <ul>
+            {(['one', 'two', 'three'] as const).map((n) => (
+              <li key={n}><Check size={22} strokeWidth={3.500} aria-hidden="true" /><p><strong>{t(`s.${n}Title`)}</strong>{t(`s.${n}Text`)}</p></li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -206,37 +73,29 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
         route, which is worth stating plainly even though it argues against
         needing the app.
       */}
-      <section className="how-section container" id="how">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t('how.eyebrow')}</p>
-            <h2>{t('how.title')}<br /><em>{t('how.titleEm')}</em></h2>
+      <section className="how" id="how">
+        <div className="container">
+          <h2>{t('how.title')} <em>{t('how.titleEm')}</em></h2>
+          <p className="how-intro">{t('how.intro')}</p>
+          <ol>
+            {steps.map(({ title, text }, index) => (
+              <li key={title}>
+                <span aria-hidden="true">{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="how-manual">
+            <h3>{t('how.manualTitle')}</h3>
+            <p>{t('how.manualText')}</p>
           </div>
-          <p className="section-intro">{t('how.intro')}</p>
-        </div>
-        <ol className="how-grid">
-          {steps.map(({ title, text }, index) => (
-            <li className="step-card" key={title}>
-              <div className="feature-number">0{index + 1}</div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="manual-note">
-          <h3>{t('how.manualTitle')}</h3>
-          <p>{t('how.manualText')}</p>
         </div>
       </section>
 
-      <section className="faq-section container" id="faq">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t('faq.eyebrow')}</p>
-            <h2>{t('faq.title')}<br /><em>{t('faq.titleEm')}</em></h2>
-          </div>
-        </div>
-        <div className="faq-list">
+      <section className="faq container" id="faq">
+        <h2>{t('faq.title')} <em>{t('faq.titleEm')}</em></h2>
+        <div>
           {faqs.map(({ question, answer }) => (
             <div key={question}>
               <h3>{question}</h3>
@@ -246,19 +105,12 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
         </div>
       </section>
 
-      <section className="download-section container" id="download">
-        <div className="download-card">
-          <div>
-            <p className="eyebrow">{t('d.eyebrow')}</p>
-            <h2>{t('d.title')}<br /><em>{t('d.titleEm')}</em></h2>
-            <p>{t('d.text')}</p>
-          </div>
-          <div className="download-side">
-            <a className="download-large" href={downloadHref}>
-              <Laptop size={20} /> {t('d.cta')} <small>{versionLabel}</small>
-            </a>
-            <p className="unsigned-note">{t('dl.unsigned')}</p>
-          </div>
+      <section className="last-call" id="download">
+        <div className="container">
+          <h2>{t('d.title')} <em>{t('d.titleEm')}</em></h2>
+          <p>{t('d.text')}</p>
+          <a className="sun-button" href={downloadHref}><Laptop size={22} aria-hidden="true" /> {t('d.cta')} <small>{versionLabel}</small></a>
+          <p className="last-call-note">{t('dl.unsigned')}</p>
         </div>
       </section>
     </Layout>
