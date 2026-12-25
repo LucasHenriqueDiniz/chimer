@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { Play, Square } from 'lucide-react';
 import { HeroActions, HeroTitle, type HeroProps } from './HeroCopy';
 import { ERAS, type Era, type EraId, type SoundId } from './sounds.generated';
@@ -56,8 +57,13 @@ export function KeysHero({ lang, t, downloadHref, onDownload }: HeroProps) {
   const [seen, setSeen] = useState<EraId[]>(['xp']);
   const { playing, count, play, prepare } = useHeroSound();
 
-  const press = (era: Era) => {
-    setOpen(era.id);
+  const press = (era: Era, key: HTMLElement) => {
+    // On a phone the keys are stacked, so closing one above would pull the key
+    // just pressed out from under the finger. This holds it where it was.
+    const top = key.getBoundingClientRect().top;
+    flushSync(() => setOpen(era.id));
+    const moved = key.getBoundingClientRect().top - top;
+    if (Math.abs(moved) > 20) window.scrollBy({ top: moved, behavior: 'instant' });
     setSeen((list) => (list.includes(era.id) ? list : [...list, era.id]));
     play(era.id, 'start');
   };
@@ -93,7 +99,7 @@ export function KeysHero({ lang, t, downloadHref, onDownload }: HeroProps) {
                   aria-expanded={isOpen}
                   aria-label={`${era.name}, ${era.year}. ${starts ? t('play.stop') : t('play.start')}`}
                   onFocus={() => prepare(era)}
-                  onClick={() => press(era)}
+                  onClick={(event) => press(era, event.currentTarget)}
                 >
                   <span className="key-name">{LABEL[era.id]}</span>
                   <Wave era={era} playing={starts} count={count} />

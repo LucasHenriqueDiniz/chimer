@@ -108,7 +108,7 @@
 .disc-name { position: absolute; inset: 9% 0 auto; font-size: clamp(16px, 1.65cqw, 25px); font-weight: 700; line-height: 1; letter-spacing: -.03em; text-align: center; }
 .disc-vista .disc-name { font-size: clamp(14px, 1.35cqw, 21px); inset-block-start: 11%; }
 /* A note stuck on the wall, pointing down at the desk. */
-.desk-hint { position: absolute; left: 47cqw; top: 100px; z-index: 3; width: 178px; margin: 0; padding: 20px 16px 16px; background: #ffe14d; color: #2a1b17; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; rotate: -4deg; box-shadow: 0 9px 14px rgba(0, 0, 0, .2); }
+.desk-hint { position: absolute; left: 47cqw; top: 100px; z-index: 3; width: 178px; margin: 0; padding: 20px 16px 16px; background: #ffe14d; color: #2a1b17; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; rotate: -4deg; border-radius: 5px; box-shadow: 0 9px 14px rgba(0, 0, 0, .2); }
 .desk-hint::before { content: ''; position: absolute; left: 50%; top: -11px; width: 58px; height: 22px; translate: -50% 0; background: rgba(255, 255, 255, .6); rotate: 3deg; }
 .era-95 .desk-hint { background: #fff; }
 
@@ -117,7 +117,7 @@
   .site-shell.tone-desk .nav-download { display: none; }
   /* The scene comes right after the button, so the sounds are on the first
      screen; the text that explains it follows, on the desk. */
-  .desk-hero { height: auto; padding: 78px 18px 28px; display: flex; flex-direction: column; }
+  .desk-hero { height: auto; padding: 78px 18px 56px; display: flex; flex-direction: column; }
   .desk-copy { display: contents; }
   .desk-copy > *, .desk-pc, .discs, .desk-things { position: relative; inset: auto; width: auto; z-index: 2; }
   .desk-hero h1 { order: 1; margin: 0; font-size: clamp(38px, 11.6cqw, 70px); }

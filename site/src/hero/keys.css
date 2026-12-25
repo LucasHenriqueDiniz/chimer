@@ -15,7 +15,7 @@
 .keys-hero .top-download:active { transform: translateY(6px); box-shadow: 0 0 0 #7a5600; }
 
 /* The board is dark so that every key, whatever its colour, reads as a key. */
-.keys-board { position: relative; padding: 0 clamp(10px, 1.6vw, 24px) 34px; background: #241a04; border-radius: 34px 34px 0 0; }
+.keys-board { position: relative; overflow-anchor: none; padding: 0 clamp(10px, 1.6vw, 24px) 34px; background: #241a04; border-radius: 34px 34px 0 0; }
 .keys-hint { margin: 0; padding: 15px 14px 13px; color: #ffe39a; font-size: 16px; font-weight: 600; }
 .keys { --closed: clamp(84px, 8.6vw, 132px); --gap: 9px; container-type: inline-size; display: flex; gap: var(--gap); height: clamp(372px, 100svh - 392px, 600px); }
 .key { position: relative; flex: 0 0 var(--closed); display: flex; overflow: hidden; border-radius: 16px 16px 30px 30px; background: var(--key); color: var(--on-key); box-shadow: inset 0 -12px 0 var(--key-edge); transition: flex-basis .46s cubic-bezier(.3, .9, .3, 1), box-shadow .16s ease, transform .16s ease; }

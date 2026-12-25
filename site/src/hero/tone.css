@@ -9,6 +9,7 @@
 
 
 .tone-desk .nav-download, .tone-keys .nav-download { min-height: 44px; padding: 0 17px; border-radius: 14px; font-size: 15px; font-weight: 700; }
+.site-shell:is(.tone-desk, .tone-keys) .nav-links a, .site-shell:is(.tone-desk, .tone-keys) .github-link, .site-shell:is(.tone-desk, .tone-keys) .brand { display: inline-flex; align-items: center; min-height: 44px; }
 .tone-desk .menu-button, .tone-keys .menu-button { display: none; width: 44px; height: 44px; margin-right: -12px; place-items: center; }
 
 /* ---- The rest of the home page, in the colours of its top ----------------- */
@@ -68,7 +69,7 @@
 /* The same rings as the sound in the hero, now standing still. */
 .site-shell:is(.tone-desk, .tone-keys) .safety-section { min-height: 0; grid-template-columns: .85fr 1.15fr; gap: clamp(36px, 6vw, 90px); padding-top: 88px; padding-bottom: 88px; }
 .site-shell:is(.tone-desk, .tone-keys) .safety-visual { height: 400px; }
-.site-shell:is(.tone-desk, .tone-keys) .ring { border: 0; animation: none; }
+.site-shell:is(.tone-desk, .tone-keys) .ring { border: 0; box-shadow: none; animation: none; }
 .site-shell:is(.tone-desk, .tone-keys) .ring::before, .site-shell:is(.tone-desk, .tone-keys) .ring::after { content: none; }
 .site-shell:is(.tone-desk, .tone-keys) .ring-one { width: 400px; height: 400px; background: var(--t-calm); }
 .site-shell:is(.tone-desk, .tone-keys) .ring-two { width: 292px; height: 292px; background: var(--t-calm-2); }
@@ -99,7 +100,7 @@
 .site-shell:is(.tone-desk, .tone-keys) .download-card h2 { font-size: clamp(38px, 5vw, 70px); }
 .site-shell:is(.tone-desk, .tone-keys) .download-card h2 em { color: var(--t-end-mark); }
 .site-shell:is(.tone-desk, .tone-keys) .download-card p:not(.eyebrow) { color: #fff; font-size: 17px; }
-.site-shell:is(.tone-desk, .tone-keys) .download-large { flex: none; min-height: 84px; padding: 16px 26px; border-radius: 22px; background: var(--t-end-mark); color: var(--t-ink); font-size: 20px; font-weight: 700; }
+.site-shell:is(.tone-desk, .tone-keys) .download-large { flex: none; margin-top: 0; min-height: 84px; padding: 16px 26px; border-radius: 22px; background: var(--t-end-mark); color: var(--t-ink); font-size: 20px; font-weight: 700; }
 .site-shell:is(.tone-desk, .tone-keys) .download-large small { color: inherit; font: 500 14px 'DM Sans', sans-serif; }
 .site-shell:is(.tone-desk, .tone-keys) .download-large:hover { background: #fff; }
 
@@ -127,7 +128,7 @@
   .site-shell:is(.tone-desk, .tone-keys) :is(.github-link, .nav-links) { display: none; }
   .site-shell:is(.tone-desk, .tone-keys) .nav-links.is-open { position: absolute; z-index: 7; top: 66px; left: 18px; right: 18px; display: flex; flex-direction: column; align-items: stretch; gap: 0; margin: 0; padding: 8px; border: 0; border-radius: 20px; background: #fff; color: var(--t-ink); box-shadow: 0 14px 34px rgba(0, 0, 0, .25); }
   .site-shell:is(.tone-desk, .tone-keys) .nav-links.is-open a { padding: 14px; font-size: 17px; font-weight: 600; color: var(--t-ink); }
-  .site-shell:is(.tone-desk, .tone-keys) .section-heading { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 26px; }
+  .site-shell:is(.tone-desk, .tone-keys) .section-heading { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 26px; }
   .site-shell:is(.tone-desk, .tone-keys) :is(.packs-section, .safety-section) { padding-top: 60px; padding-bottom: 64px; }
   .site-shell:is(.tone-desk, .tone-keys) .feature-section { padding: 60px 0 64px; }
   .site-shell:is(.tone-desk, .tone-keys) .pack-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -142,6 +143,7 @@
   .site-shell:is(.tone-desk, .tone-keys) .safe-center { width: 150px; height: 150px; }
   .site-shell:is(.tone-desk, .tone-keys) .faq-list > div { grid-template-columns: 1fr; padding: 20px; }
   .site-shell:is(.tone-desk, .tone-keys) :is(.how-section, .faq-section) { padding-bottom: 64px; }
-  .site-shell:is(.tone-desk, .tone-keys) .download-card { flex-direction: column; align-items: flex-start; padding: 56px 18px; }
+  .site-shell:is(.tone-desk, .tone-keys) .download-section.container { padding: 0; }
+  .site-shell:is(.tone-desk, .tone-keys) .download-card { display: flex; flex-direction: column; align-items: flex-start; padding: 56px 18px; }
   .site-shell:is(.tone-desk, .tone-keys) .ticker-track { flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; padding: 0 18px; }
 }
