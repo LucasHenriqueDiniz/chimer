@@ -61,7 +61,8 @@ export function DeskHero({ lang, t, downloadHref }: HeroProps) {
               alt={t('play.app', { name: era.name })}
               width={1440}
               height={900}
-              fetchpriority={previous ? undefined : 'high'}
+              /* React 18 has no type for it, but passes it through. */
+              {...(previous ? {} : { fetchpriority: 'high' })}
             />
           </div>
           <span className="monitor-foot" aria-hidden="true" />
