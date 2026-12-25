@@ -54,6 +54,22 @@ const apply = async (name) => { const c = p.locator(`[aria-label^="${name},"]`).
 R.aplicar = {}; for (const w of ['Windows XP', 'Windows Vista', 'Windows XP', 'Windows Vista']) (R.aplicar[w] ??= []).push(await apply(w));
 R.depoisDeAplicar = await over(10000);
 
+// 2b. minimized halfway through an apply: the pack still has to land whole, and the window has to come back drawn (the real screen, not the page's own picture)
+const screen = (file) => ps(`Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save('${process.cwd()}\\${file}')`);
+const show = (n) => ps(`${WINS} [E]::ShowWindow([IntPtr]${main[0]}, ${n}) | Out-Null`);
+const using = (id) => Number(ps(`@(Get-ChildItem HKCU:\\AppEvents\\Schemes\\Apps -Recurse | Where-Object PSChildName -eq '.Current' | Where-Object { "$($_.GetValue(''))" -like '*\\packs\\${id}\\*' }).Count`));
+R.minimizarNoMeio = {};
+for (const [name, id] of [['Windows 7', 'win7'], ['Windows 8', 'win8']]) {
+  const c = p.locator(`[aria-label^="${name},"]`).first(); await c.scrollIntoViewIfNeeded(); await c.click({ position: { x: 25, y: 25 } }); await sleep(400); await c.locator('button').last().click();
+  const d = p.locator('dialog[open]'), b = d.getByRole('button').filter({ hasText: /Apply|Aplicar/ }).last(); await b.waitFor();
+  // The helper that minimizes takes a second to start, so it goes first and waits for the click.
+  const helper = spawn('powershell', ['-NoProfile', '-Command', `${WINS} while (-not (Test-Path '${process.cwd()}\\go.${id}')) { Start-Sleep -Milliseconds 10 }; [E]::ShowWindow([IntPtr]${main[0]}, 6) | Out-Null`], { stdio: 'ignore' }); await sleep(4000);
+  await b.click(); await sleep(150); const before = using(id); fs.writeFileSync(`go.${id}`, ''); await new Promise((r) => helper.on('exit', r)); const min = wins(); await sleep(15000); const written = using(id);
+  show(9); await sleep(2500); screen(`${out.replace('.json', '')}.${id}.png`); R.minimizarNoMeio[name] = { antes: before, minimizada: min.find((x) => /chimer/i.test(x)), eventos: written, tela: (await d.innerText()).replace(/\s+/g, ' ').slice(0, 160) };
+  await d.getByRole('button', { name: /^(Done|Close|Concluir|Fechar|Pronto)$/ }).first().click(); await sleep(1000);
+}
+for (let i = 0; i < 5; i++) { show(6); await sleep(700); show(9); await sleep(700); } screen(`${out.replace('.json', '')}.volta.png`);
+
 // 3. closed: nothing may be left, and nothing may start with Windows
 R.fechouSozinho = await close();
 R.sobrou = ps(`@(Get-Process chimer -EA SilentlyContinue).Count; @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -match 'sounddeck').Count`).split(/\s+/).join(' chimer, ') + ' webview';
