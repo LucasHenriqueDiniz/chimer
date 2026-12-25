@@ -75,9 +75,8 @@ pub async fn download_asset(
         .await
         .map_err(|e: reqwest::Error| refuse(format!("{file_name}: {}", e.without_url())))?;
 
-    sound_file::check_bytes(&file_name, &bytes).map_err(|_| {
-        refuse(format!("{file_name}: the server did not send a sound"))
-    })?;
+    sound_file::check_bytes(&file_name, &bytes)
+        .map_err(|_| refuse(format!("{file_name}: the server did not send a sound")))?;
     sound_file::save(&cached, &bytes)?;
     Ok(cached.to_string_lossy().to_string())
 }

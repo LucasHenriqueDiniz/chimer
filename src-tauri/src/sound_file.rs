@@ -5,6 +5,7 @@
 // event just goes quiet, so a bad file has to be caught here, while there is
 // still someone to tell.
 
+use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -119,20 +120,34 @@ pub fn save(dest: &Path, bytes: &[u8]) -> Result<(), AppError> {
         })
 }
 
-/// Tells apart files with the same name from different folders. FNV-1a rather
-/// than the standard hasher because the name has to stay the same between
-/// versions of the app.
-fn folder_tag(path: &Path) -> String {
+/// FNV-1a rather than the standard hasher because the names it gives have to
+/// stay the same between versions of the app.
+fn tag(bytes: impl Iterator<Item = u8>) -> String {
     let mut hash = 0xcbf2_9ce4_8422_2325_u64;
-    for byte in path.to_string_lossy().to_lowercase().bytes() {
+    for byte in bytes {
         hash = (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
     }
     format!("{hash:016x}")
 }
 
+/// The newest copy made from this original, whatever it contained.
+fn last_copy(custom: &Path, origin: &str, name: &OsStr) -> Option<PathBuf> {
+    std::fs::read_dir(custom)
+        .ok()?
+        .flatten()
+        .filter(|entry| entry.file_name().to_string_lossy().starts_with(origin))
+        .map(|entry| entry.path().join(name))
+        .filter(|copy| check(copy).is_ok())
+        .max_by_key(|copy| std::fs::metadata(copy).and_then(|m| m.modified()).ok())
+}
+
 /// Copies a sound the person picked into the app's folder and returns the
 /// copy. Windows used to be pointed at the original, so tidying up the
 /// Downloads folder silenced the event weeks later.
+///
+/// A copy is never written over: backups point at it, and restoring one has to
+/// bring back the sound of that day. So its folder is named after where the
+/// original is, which tells apart equal names, and after what was in it.
 ///
 /// If the original is already gone but an earlier copy exists, the copy is
 /// still good.
@@ -140,19 +155,19 @@ pub fn import(packs_dir: &Path, source: &Path) -> Result<PathBuf, AppError> {
     let name = source
         .file_name()
         .ok_or_else(|| AppError::file_missing(source))?;
-    let dest = packs_dir
-        .join("custom")
-        .join(folder_tag(source))
-        .join(name);
-    if !source.exists() && check(&dest).is_ok() {
-        return Ok(dest);
+    let custom = packs_dir.join("custom");
+    let origin = tag(source.to_string_lossy().to_lowercase().bytes());
+    if !source.exists() {
+        return last_copy(&custom, &origin, name).ok_or_else(|| AppError::file_missing(source));
     }
     check(source)?;
     let bytes = std::fs::read(source).map_err(|e| AppError::disk(&e))?;
-    if std::fs::read(&dest).is_ok_and(|current| current == bytes) {
-        return Ok(dest);
+    let dest = custom
+        .join(format!("{origin}-{}", tag(bytes.iter().copied())))
+        .join(name);
+    if !std::fs::read(&dest).is_ok_and(|current| current == bytes) {
+        save(&dest, &bytes)?;
     }
-    save(&dest, &bytes)?;
     Ok(dest)
 }
 
@@ -188,7 +203,13 @@ mod tests {
             path
         };
         assert_eq!(check(&put("bom.wav", &wav())), Ok(()));
-        assert_eq!(code(check(&put("texto.wav", b"this is not audio at all, only a text file"))), "not-wav");
+        assert_eq!(
+            code(check(&put(
+                "texto.wav",
+                b"this is not audio at all, only a text file"
+            ))),
+            "not-wav"
+        );
         assert_eq!(code(check(&put("vazio.wav", b""))), "not-wav");
         let mp3 = [&b"ID3\x04"[..], &[0u8; 200]].concat();
         assert_eq!(code(check(&put("musica.wav", &mp3))), "not-wav");
@@ -232,7 +253,7 @@ mod tests {
     }
 
     #[test]
-    fn a_changed_original_is_copied_again_and_equal_names_do_not_mix() {
+    fn a_changed_original_gets_a_copy_of_its_own_and_equal_names_do_not_mix() {
         let dir = folder("mix");
         let packs = dir.join("packs");
         let (a, b) = (dir.join("a"), dir.join("b"));
@@ -241,15 +262,18 @@ mod tests {
         let mut louder = wav();
         louder[44..].fill(9);
         std::fs::write(a.join("som.wav"), wav()).expect("write");
-        std::fs::write(b.join("som.wav"), &louder).expect("write");
+        std::fs::write(b.join("som.wav"), wav()).expect("write");
 
-        let from_a = import(&packs, &a.join("som.wav")).expect("a");
-        let from_b = import(&packs, &b.join("som.wav")).expect("b");
-        assert_ne!(from_a, from_b);
+        let first = import(&packs, &a.join("som.wav")).expect("a");
+        assert_ne!(first, import(&packs, &b.join("som.wav")).expect("b"));
+        assert_eq!(first, import(&packs, &a.join("som.wav")).expect("again"));
 
+        // A backup may point at the first copy, so it has to stay as it was.
         std::fs::write(a.join("som.wav"), &louder).expect("write");
-        assert_eq!(import(&packs, &a.join("som.wav")).expect("again"), from_a);
-        assert_eq!(std::fs::read(&from_a).expect("read"), louder);
+        let second = import(&packs, &a.join("som.wav")).expect("changed");
+        assert_ne!(first, second);
+        assert_eq!(std::fs::read(&first).expect("read"), wav());
+        assert_eq!(std::fs::read(&second).expect("read"), louder);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

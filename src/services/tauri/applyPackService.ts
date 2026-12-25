@@ -6,7 +6,7 @@ import type { PackEventAssignment } from "../../types/soundEvent";
 import { describeAppError } from "./appError";
 import { pushBackup } from "./backupService";
 import { downloadPackAsset } from "./packDownloadService";
-import { setAppliedPackId } from "./packService";
+import { setAppliedPack } from "./packService";
 import { resolvePackFileUrl } from "./remoteCatalogService";
 import { isRunningInTauri, scanEvents } from "./windowsSoundService";
 
@@ -180,7 +180,7 @@ async function runRealApply(
     };
   }
 
-  setAppliedPackId(pack.id);
+  setAppliedPack(pack);
   onProgress({ phase: "complete", phaseProgress: 1 });
   return { status: "success", appliedCount: result.applied };
 }
@@ -230,7 +230,7 @@ async function runSimulatedApply(
     sizeLabel: "2.0 MB",
     restorable: true,
   });
-  setAppliedPackId(pack.id);
+  setAppliedPack(pack);
 
   return { status: "success", appliedCount: pack.assignments.length };
 }

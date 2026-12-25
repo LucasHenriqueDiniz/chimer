@@ -49,6 +49,9 @@ export async function listPacks(): Promise<SoundPack[]> {
 /** The folder every applied sound lives in, as it shows up in a path. */
 const PACKS_FOLDER = "\\com.sounddeck.app\\packs\\";
 
+/** Set when the applied pack is nothing but silences and Windows sounds. */
+const APPLIED_WITHOUT_FILES_KEY = `${APPLIED_PACK_KEY}.withoutFiles`;
+
 /**
  * Whether Windows is still playing what was applied. The id above is only a
  * memory: picking another scheme in the Windows Sound panel, or uninstalling
@@ -58,6 +61,8 @@ const PACKS_FOLDER = "\\com.sounddeck.app\\packs\\";
 async function isStillApplied(): Promise<boolean> {
   if (!isRunningInTauri()) return true;
   try {
+    // Such a pack leaves no file to look for, so the memory is all there is.
+    if (localStorage.getItem(APPLIED_WITHOUT_FILES_KEY)) return true;
     const events = await scanEvents();
     return events.some((e) => e.current_sound?.toLowerCase().includes(PACKS_FOLDER));
   } catch {
@@ -76,16 +81,19 @@ export function clearAppliedPackId(): void {
   externallyChanged = false;
   try {
     localStorage.removeItem(APPLIED_PACK_KEY);
+    localStorage.removeItem(APPLIED_WITHOUT_FILES_KEY);
   } catch {
     // Non-fatal: the id stays correct for this session either way.
   }
 }
 
-export function setAppliedPackId(id: string): void {
-  appliedPackId = id;
+export function setAppliedPack(pack: SoundPack): void {
+  appliedPackId = pack.id;
   externallyChanged = false;
   try {
-    localStorage.setItem(APPLIED_PACK_KEY, id);
+    localStorage.setItem(APPLIED_PACK_KEY, pack.id);
+    if (pack.assignments.some((a) => a.state === "pack")) localStorage.removeItem(APPLIED_WITHOUT_FILES_KEY);
+    else localStorage.setItem(APPLIED_WITHOUT_FILES_KEY, "1");
   } catch {
     // Non-fatal: the id stays correct for this session either way.
   }

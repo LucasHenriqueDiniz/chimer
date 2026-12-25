@@ -82,13 +82,19 @@ sounds they had.** What keeps it true:
 - **There is no way to write without one.** The dialog used to have a switch
   to turn the backup off; one use of it lost the original sounds for good.
   Restoring saves the current scheme first, too.
-- **`own_sounds`** marks the newest backup that holds none of our files. The
-  Backups screen pins it on top, and the uninstallers restore it.
+- **`own_sounds`** marks the newest backup in which nothing had been put there
+  by Chimer. The Backups screen pins it on top, and the uninstallers restore
+  it. "None of our files in it" is not the test: a pack also silences events
+  and sets some to the Windows sound, and custom packs up to 0.5.0 pointed at
+  files anywhere. Each backup records what was written right after it
+  (`wrote`, `restores`), and `put_by_chimer` follows an event through them.
 - **Uninstalling gives the sounds back.** The registry points at files in our
   data folder, so the uninstallers run `chimer.exe --put-back-sounds` first
   (`src-tauri/installer/`: an NSIS hook and a WiX fragment). An upgrade must
   not do that — the NSIS hook asks, because "uninstall before installing" is
-  how a manual update works, and the MSI checks `UPGRADINGPRODUCTCODE`.
+  how a manual update works, and the MSI checks `UPGRADINGPRODUCTCODE`. A
+  sound the person chose after the pack stays. If anything can't be put back,
+  the NSIS uninstaller keeps the data folder even if asked to delete it.
 
 ### Where user data lives
 
