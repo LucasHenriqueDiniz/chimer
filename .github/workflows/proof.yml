@@ -20,6 +20,17 @@ jobs:
       - name: Which events are played
         shell: powershell
         run: ./scripts/proof/events.ps1
+  panel:
+    if: ${{ contains(github.event.head_commit.message, 'panel') }}
+    runs-on: windows-11-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: ./scripts/proof/panel.ps1 -Fix -Shots "$env:RUNNER_TEMP\shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: panel, path: "${{ runner.temp }}/shots" }
   pc:
     if: ${{ contains(github.event.head_commit.message, 'PC') }}
     strategy:
@@ -34,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { name: installers, path: "${{ runner.temp }}/new", github-token: "${{ github.token }}", run-id: "51732239091" }
+        with: { name: installers, path: "${{ runner.temp }}/new", github-token: "${{ github.token }}", run-id: "51739543547" }
       - name: The script for the PC
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -45,7 +56,9 @@ jobs:
           foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
           $s = "scripts/proof/pc.mjs"
           node $s audio
+          Copy-Item C:\Windows\Media\tada.wav C:\meu.wav; reg add "HKCU\AppEvents\Schemes\Apps\.Default\SystemAsterisk\.Current" /ve /d C:\meu.wav /f | Out-Null
           node $s before
+          node $s upgrade (Get-Item "$env:RUNNER_TEMP\rel\*setup.exe").FullName (Get-ChildItem "$env:RUNNER_TEMP\new" -Recurse -Filter *setup.exe).FullName
           node $s test (Get-Item "$env:RUNNER_TEMP\rel\*setup.exe").FullName
           node $s test (Get-ChildItem "$env:RUNNER_TEMP\new" -Recurse -Filter *setup.exe).FullName
           node $s after

@@ -1,6 +1,7 @@
 // Proves the installer on a person's own Windows 11, silently, and puts everything back.
 //   node pc.mjs before               checks, mutes, copies what exists, moves the app's data aside
 //   node pc.mjs test <setup.exe>     installs, applies, swaps, goes back, reopens, uninstalls
+//   node pc.mjs upgrade <0.5.0.exe> <setup.exe>   the way of who already has 0.5.0, and the new version notice
 //   node pc.mjs after                puts everything back and compares with "before"
 // Needs playwright-core in <work>\pw. Work folder: CHIMER_WORK, or %TEMP%\chimer-teste.
 import { createRequire } from 'node:module';
@@ -122,6 +123,14 @@ async function applyPack(name) {
   const said = (await d.innerText()).replace(/\n+/g, ' | '); await d.getByRole('button', { name: /^(Done|Close)$/ }).click(); await p.waitForTimeout(500);
   return said;
 }
+const applied = () => p.locator('[aria-label*="currently applied"]').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label')));
+async function bringBack(label, n) {
+  await p.getByRole('tab', { name: 'Backups' }).click(); await p.waitForTimeout(900); await shot(`${label}-${n}-backups`); const own = p.locator('#panel-backups').getByRole('button', { name: 'Bring them back' });
+  if (!want('os sons de antes do Chimer estao na lista', (await own.count()) === 1, await own.count())) return false;
+  await own.click(); await p.locator('dialog[open]').getByRole('button', { name: 'Restore' }).click(); await p.waitForTimeout(2500); await shot(`${label}-${n}-voltou`); return true;
+}
+async function remove() { mustBeMuted(); execFileSync(UNINST, ['/S'], { timeout: 120000 }); for (let i = 0; i < 60 && fs.existsSync(APP); i++) await sleep(500); await sleep(2500); }
+async function install(setup) { fact('instalador', [path.basename(setup), fs.statSync(setup).size, sha(setup)]); execFileSync(setup, ['/S'], { timeout: 180000 }); await sleep(1500); fact('versao', ps(`(Get-Item '${APP}').VersionInfo.ProductVersion`)); }
 const wavOk = (f) => { try { const h = Buffer.alloc(12); const fd = fs.openSync(f, 'r'); fs.readSync(fd, h, 0, 12, 0); fs.closeSync(fd); return h.toString('latin1', 0, 4) === 'RIFF' && h.toString('latin1', 8, 12) === 'WAVE'; } catch { return false; } };
 const BEEPS = { SystemHand: 0x10, SystemQuestion: 0x20, SystemExclamation: 0x30, SystemAsterisk: 0x40, '.Default': 0 };
 function played() { if (CI) return {}; mustBeMuted(); return Object.fromEntries(audio(Object.entries(BEEPS).map(([k, v]) => `'${k}=' + [Snd]::Beep(${v}, 3500)`).join('; ')).split(/\r?\n/).map((l) => l.split('='))); }
@@ -170,7 +179,7 @@ const run = {
       fact('tamanho e SHA-256', [fs.statSync(setup).size, sha(setup)]); execFileSync(setup, ['/S'], { timeout: 180000 }); await sleep(1500);
       want('programa instalado', fs.existsSync(APP), fs.readdirSync(PROG)); fact('versao', ps(`(Get-Item '${APP}').VersionInfo.ProductVersion`));
     });
-    ok &&= await step('abrir', async () => { await launch(); await shot(`${label}-1-abriu`); want('pacotes na tela', (await p.locator('[aria-label*=" sounds"]').count()) > 20, await p.locator('[aria-label*=" sounds"]').count()); const n = await p.evaluate(() => window.__TAURI_INTERNALS__.invoke('scan_events').then((e) => e.length)); want('le os eventos deste Windows', n > 20, n); });
+    ok &&= await step('abrir', async () => { await launch(); await shot(`${label}-1-abriu`); want('pacotes na tela', (await p.locator('[aria-label*=" sounds"]').count()) > 20, await p.locator('[aria-label*=" sounds"]').count()); const n = await p.evaluate(() => window.__TAURI_INTERNALS__.invoke('scan_events').then((e) => e.length)); want('le os eventos deste Windows', n > 20, n); want('recem-instalado, nao diz que ha pacote aplicado', (await applied()).length === 0, await applied()); });
     const silence = played(); if (!CI) fact('avisos do Windows antes', silence);
     let first;
     ok &&= await step('aplicar Windows XP', async () => {
@@ -193,8 +202,42 @@ const run = {
       want('programa removido', !fs.existsSync(APP)); want('nenhum som ficou preso no Chimer', using().length === using(start).length, using().map(([k]) => k)); want('sons iguais aos de antes', changed(start, currents()).length === 0, changed(start, currents()));
     });
     // Clean ground for the next installer, with the scheme from "before".
-    for (const d of [DATA, WEB]) if (fs.existsSync(`${d}.guardado`) || !JSON.parse(fs.readFileSync(STATE)).data) fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+    wipe();
     putBack(); console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO PASSOU'}`);
+  },
+
+  async upgrade(old, setup) {
+    if (!fs.existsSync(STATE) || !setup) stop('rode "before" primeiro, e diga os dois instaladores');
+    const start = currents(), label = 'upgrade'; let ok = true;
+    const step = async (name, fn) => { if (!ok) return; say(name); try { await fn(); } catch (e) { ok = false; bad++; console.log('  FALHOU  parou aqui: ' + String(e).slice(0, 900)); try { await shot(`${label}-falhou`); } catch { /* no window */ } } };
+    const back = () => want('sons iguais aos originais, e nao aos do pacote', changed(start, currents()).length === 0 && using().length === using(start).length, changed(start, currents()));
+    let n;
+    await step('0.5.0 com o Windows XP aplicado', async () => { await install(old); await launch(); fact('tela', await applyPack('Windows XP')); await quit(); n = using().length; want('aplicado', n > 5, n); });
+    await step('a versao nova por cima', async () => {
+      await install(setup); want('o pacote continua', using().length === n, [n, using().length]); want('todo arquivo existe e e WAV', using().every(([, v]) => wavOk(v))); want('so o programa na pasta', fs.readdirSync(PROG).length === 2, fs.readdirSync(PROG));
+      await launch(); const l = await card('Windows XP').getAttribute('aria-label'); want('ainda sabe o que esta aplicado', /applied/i.test(l), l); await shot(`${label}-1-por-cima`);
+    });
+    await step('mais um pacote, e voltar aos sons de antes', async () => { fact('tela', await applyPack('Windows 98')); if (await bringBack(label, 2)) back(); });
+    await step('aviso de versao nova, com uma resposta de mentira so aqui dentro', async () => {
+      let asked = 0, body = [{ tag_name: 'v99.0.0', html_url: 'https://github.com/LucasHenriqueDiniz/chimer/releases', body: 'First change.\nSecond change.', draft: false, prerelease: false }];
+      await p.route('https://api.github.com/**', (r) => { asked++; return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify(body) }); });
+      const fresh = async () => { await p.evaluate(() => localStorage.removeItem('sounddeck.releaseCheck')); await p.reload(); await p.waitForTimeout(2500); };
+      const notice = p.locator('section[aria-label="New version"]'); await fresh();
+      want('aparece', (await notice.count()) === 1 && asked === 1, asked); fact('texto', (await notice.innerText()).replace(/\n+/g, ' | ')); await notice.locator('summary').click(); await shot(`${label}-3-aviso`);
+      fact('o botao abriria (nao cliquei)', await notice.getByRole('link').getAttribute('href'));
+      await p.reload(); await p.waitForTimeout(2500); want('no mesmo dia nao pergunta de novo', asked === 1 && (await notice.count()) === 1, asked);
+      await notice.getByRole('button', { name: 'Close this notice' }).click(); await fresh(); want('fechado, nao volta para a mesma versao', (await notice.count()) === 0);
+      body = [{ ...body[0], tag_name: 'v0.1.0' }]; await fresh(); want('versao mais velha: nada', (await notice.count()) === 0);
+      await p.unroute('https://api.github.com/**'); await p.evaluate(() => { for (const k of ['releaseCheck', 'updateNoticeClosed']) localStorage.removeItem('sounddeck.' + k); });
+    });
+    if (p) await quit();
+    await step('quem desinstalou a 0.5.0 e ficou com os sons presos: instalar a nova devolve', async () => {
+      await remove(); back(); wipe();
+      await install(old); await launch(); fact('tela', await applyPack('Windows Vista')); await quit(); await remove(); fact('presos depois de desinstalar a 0.5.0', using().length);
+      await install(setup); await launch(); if (await bringBack(label, 4)) back(); await quit(); await remove(); back();
+    });
+    if (p) await quit(); if (fs.existsSync(UNINST)) await remove();
+    wipe(); putBack(); console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO PASSOU'}`);
   },
 
   async after() {
@@ -217,6 +260,11 @@ const run = {
   },
 };
 
+/** The app's data made by the test: only ever deleted once the person's own is out of the way. */
+function wipe() {
+  const s = JSON.parse(fs.readFileSync(STATE)); for (const [had, d] of [[s.data, DATA], [s.web, WEB]]) if (!had || fs.existsSync(`${d}.guardado`)) fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+}
+
 /** Import adds and changes but never removes, so whatever is new is deleted first. */
 function putBack() {
   const f = `${WORK}\\agora.reg`; exportTo(f); const was = parse(`${WORK}\\antes.reg`), now = parse(f); let removed = 0;
@@ -225,6 +273,6 @@ function putBack() {
   const differs = Object.keys(was).some((k) => JSON.stringify(was[k]) !== JSON.stringify(now[k])); if (differs || removed) { reg('import', `${WORK}\\antes.reg`); fact('registro devolvido pela copia', { removidos: removed }); } else fact('registro', 'ja estava igual, nada a devolver');
 }
 
-const [cmd, arg] = process.argv.slice(2);
-if (!run[cmd]) stop('use audio, before, test <setup.exe> ou after');
-await run[cmd](arg); process.exit(bad ? 1 : 0);
+const [cmd, ...args] = process.argv.slice(2);
+if (!run[cmd]) stop('use audio, before, test <setup.exe>, upgrade <0.5.0.exe> <setup.exe> ou after');
+await run[cmd](...args); process.exit(bad ? 1 : 0);
