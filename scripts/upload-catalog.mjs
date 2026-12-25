@@ -16,7 +16,7 @@ import { join, relative } from "node:path";
 
 const STAGING_DIR = process.argv[2] ?? join(tmpdir(), "sounddeck-catalog");
 const BUCKET = process.argv[3] ?? "sounddeck-packs";
-const CONCURRENCY = 8;
+const CONCURRENCY = Number(process.env.CONCURRENCY ?? 8);
 
 function walk(dir) {
   const out = [];
@@ -32,6 +32,8 @@ function walk(dir) {
 function contentTypeFor(path) {
   if (path.endsWith(".json")) return "application/json";
   if (path.toLowerCase().endsWith(".wav")) return "audio/wav";
+  if (path.endsWith(".jpg")) return "image/jpeg";
+  if (path.endsWith(".webp")) return "image/webp";
   return "application/octet-stream";
 }
 

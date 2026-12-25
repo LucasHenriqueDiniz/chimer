@@ -20,7 +20,7 @@ const OUT = join(ROOT, 'src', 'packs.generated.ts');
 /** Groups the catalog into the families the collection section shows. */
 function familyOf(pack) {
   const id = pack.id;
-  if (id.startsWith('plus95') || id.startsWith('plusxp')) return 'plus';
+  if (id.startsWith('plus95') || id.startsWith('plusxp') || id === 'win98-plus') return 'plus';
   if (id.startsWith('win7-')) return 'win7themes';
   if (id.startsWith('vista-')) return 'vistathemes';
   return 'system';
@@ -118,7 +118,7 @@ const packs = await Promise.all(catalog.packs.map(async (pack) => ({
 })));
 
 // Most recognisable first — these are the ones people come looking for.
-const FEATURED = ['xp-real', 'vista', 'win7', 'win98', 'win10', 'win8'];
+const FEATURED = ['xp-real', 'win98', 'win95', 'vista', 'win7', 'win10', 'win8'];
 packs.sort((a, b) => {
   const ia = FEATURED.indexOf(a.id);
   const ib = FEATURED.indexOf(b.id);
