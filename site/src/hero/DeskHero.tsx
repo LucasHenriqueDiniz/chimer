@@ -70,26 +70,6 @@ export function DeskHero({ lang, t, downloadHref, onDownload }: HeroProps) {
         <span className="speaker"><SpeakerArt /></span>
       </div>
 
-      <div className="desk-things" role="group" aria-label={t('play.tapDesk')} onPointerEnter={() => prepare(era)}>
-        {THINGS.map(({ sound, Art }) => {
-          const on = playing?.sound === sound;
-          return (
-            <button
-              type="button"
-              key={sound}
-              className={`thing thing-${sound}${on ? ' is-on' : ''}`}
-              style={msOf(sound)}
-              aria-label={`${t(`play.${sound}`)}, ${era.name}`}
-              onFocus={() => prepare(era)}
-              onClick={() => play(eraId, sound)}
-            >
-              <span className="thing-art" key={on ? count : 'still'}><Art /></span>
-              <span className="thing-name">{t(`play.${sound}S` as 'play.binS')}</span>
-            </button>
-          );
-        })}
-      </div>
-
       <div className="discs">
         <p id="discs-hint">{t('play.pick')}</p>
         <div className="disc-rack" role="group" aria-labelledby="discs-hint">
@@ -118,6 +98,26 @@ export function DeskHero({ lang, t, downloadHref, onDownload }: HeroProps) {
       </div>
 
       <p className="desk-hint">{t('play.tapDesk')}</p>
+
+      <div className="desk-things" role="group" aria-label={t('play.tapDesk')} onPointerEnter={() => prepare(era)}>
+        {THINGS.map(({ sound, Art }) => {
+          const on = playing?.sound === sound;
+          return (
+            <button
+              type="button"
+              key={sound}
+              className={`thing thing-${sound}${on ? ' is-on' : ''}`}
+              style={msOf(sound)}
+              aria-label={`${t(`play.${sound}`)}, ${era.name}`}
+              onFocus={() => prepare(era)}
+              onClick={() => play(eraId, sound)}
+            >
+              <span className="thing-art" key={on ? count : 'still'}><Art /></span>
+              <span className="thing-name">{t(`play.${sound}S` as 'play.binS')}</span>
+            </button>
+          );
+        })}
+      </div>
       <p className="only-heard" aria-live="polite">
         {playing ? t('play.playing', { sound: t(`play.${playing.sound}`), name: era.name }) : ''}
       </p>
