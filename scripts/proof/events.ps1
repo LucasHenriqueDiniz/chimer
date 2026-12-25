@@ -28,7 +28,7 @@ foreach ($x in $events) {
   $k = "$root\$($x.a)\$($x.e)\.Current"; if (!(Test-Path -LiteralPath $k)) { New-Item -Path $k -Force | Out-Null }
   Set-ItemProperty -LiteralPath $k -Name '(default)' -Value $f
 }
-"events given a file: $($events.Count)"
+"events given a file: $($events.Count)"; Start-Sleep 6
 function Traced($name, [scriptblock]$do) {
   $etl = "$env:RUNNER_TEMP\t.etl"; Remove-Item $etl, "$env:RUNNER_TEMP\t.csv" -EA SilentlyContinue
   logman start chim -p Microsoft-Windows-Kernel-File 0x90 0xff -o $etl -ets | Out-Null
@@ -38,6 +38,7 @@ function Traced($name, [scriptblock]$do) {
   "{0,-34} {1}" -f $name, ($(if ($hit) { $hit -join ', ' } else { '-' }))
 }
 Add-Type -AssemblyName System.Windows.Forms
+Traced 'nothing' { }
 Traced 'control: PlaySound alias' { [W]::PlaySound('SystemAsterisk', [IntPtr]::Zero, 0x10000) }
 Traced 'MessageBeep error' { [W]::MessageBeep(0x10) }
 Traced 'MessageBeep question' { [W]::MessageBeep(0x20) }
@@ -65,7 +66,7 @@ $x.LoadXml("<toast><visual><binding template='ToastGeneric'><text>evt</text></bi
 $n = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe')
 "toast setting: $($n.Setting)"; $n.Show((New-Object Windows.UI.Notifications.ToastNotification $x)); Start-Sleep 4
 '@
-foreach ($s in 'Default', 'IM', 'Mail', 'Reminder', 'SMS') { Traced "toast Notification.$s" { $c = $toast.Replace('SOUND', "Notification.$s"); $o = powershell -NoProfile -Command $c 2>&1; if ($s -eq 'Default') { Write-Host "    $o" } } }
+foreach ($s in 'Default', 'IM', 'Mail', 'Reminder', 'SMS') { Traced "toast Notification.$s" { $c = $toast.Replace('SOUND', "Notification.$s"); $o = powershell -NoProfile -EncodedCommand ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($c))) 2>&1; if ($s -eq 'Default') { Write-Host "    $o" } } }
 Traced 'Explorer window opened' { explorer.exe C:\Windows; Start-Sleep 5 }
 Traced 'Explorer goes to a folder' { $w = (New-Object -ComObject Shell.Application).Windows() | Select-Object -First 1; Write-Host "    explorer window: $($w.LocationURL)"; $w.Navigate2('C:\Windows\Media'); Start-Sleep 3 }
 Traced 'Explorer goes back' { $w = (New-Object -ComObject Shell.Application).Windows() | Select-Object -First 1; $w.GoBack(); Start-Sleep 3 }

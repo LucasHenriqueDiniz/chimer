@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: LABSN/sound-ci-helpers@v1
+        continue-on-error: true
       - name: Which events are played
         shell: powershell
         run: ./scripts/proof/events.ps1
