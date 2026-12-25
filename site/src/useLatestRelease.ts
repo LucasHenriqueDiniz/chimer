@@ -1,21 +1,19 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Release data straight from the GitHub API, the same source the app's own
- * update check uses.
+ * Two separate things on purpose:
  *
- * Two things this deliberately does not do:
- *
- * - It doesn't hardcode a version or a filename. Both change every release,
- *   and a stale hardcoded link is worse than no link — it 404s silently.
- * - It doesn't use /releases/latest. The workflow publishes drafts, so that
- *   endpoint only reflects a release once someone promotes it; the full list
- *   is filtered instead.
+ * - The download button is a plain link to a name that never changes. Every
+ *   release carries a copy of its installer called Chimer-setup.exe, and
+ *   GitHub sends this address to the newest published one. It needs no script,
+ *   no API answer and no redeploy, so there is nothing in it that can go stale.
+ * - Everything said *about* the release (its number, date and notes) comes from
+ *   the GitHub API, and is simply left out when GitHub doesn't answer.
  */
 
 const REPO = 'LucasHenriqueDiniz/chimer';
 export const REPO_URL = `https://github.com/${REPO}`;
-export const RELEASES_URL = `${REPO_URL}/releases/latest`;
+export const INSTALLER_URL = `${REPO_URL}/releases/latest/download/Chimer-setup.exe`;
 
 export interface ReleaseAsset {
   name: string;
@@ -72,32 +70,8 @@ export function useReleases(): { releases: Release[]; loading: boolean } {
   return { releases, loading };
 }
 
-export interface LatestRelease {
-  version: string;
-  /** The NSIS installer — the one a person clicking "Download" wants. */
-  downloadUrl: string;
-}
-
-export function useLatestRelease(): { release: LatestRelease | null; failed: boolean } {
-  const [release, setRelease] = useState<LatestRelease | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchReleases().then((list) => {
-      if (cancelled) return;
-      const newest = list[0];
-      const installer = newest?.assets.find((a) => a.name.endsWith('.exe'));
-      if (newest && installer) {
-        setRelease({ version: newest.tag_name.replace(/^v/, ''), downloadUrl: installer.browser_download_url });
-      } else {
-        setFailed(true);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return { release, failed };
+/** The newest published version, or null until GitHub has said. */
+export function useLatestVersion(): string | null {
+  const { releases } = useReleases();
+  return releases[0]?.tag_name.replace(/^v/, '') ?? null;
 }

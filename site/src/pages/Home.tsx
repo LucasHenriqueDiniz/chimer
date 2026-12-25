@@ -17,6 +17,7 @@ import { Layout } from '../Layout';
 import { PACKS, PACK_COUNT } from '../packs.generated';
 import type { Lang, Translate, TranslationKey } from '../i18n';
 import { hrefFor } from '../i18n';
+import { useLatestVersion } from '../useLatestRelease';
 
 /** How many cards show before the grid is expanded. */
 const FEATURED_COUNT = 6;
@@ -25,18 +26,15 @@ interface HomeProps {
   lang: Lang;
   t: Translate;
   downloadHref: string;
-  version: string | null;
-  onDownload: () => void;
-  notice: boolean;
-  dismissNotice: () => void;
 }
 
-export function Home({ lang, t, downloadHref, version, onDownload, notice, dismissNotice }: HomeProps) {
+export function Home({ lang, t, downloadHref }: HomeProps) {
   const [showAll, setShowAll] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const visiblePacks = showAll ? PACKS : PACKS.slice(0, FEATURED_COUNT);
+  const version = useLatestVersion();
   const versionLabel = version ? `${t('d.os')} · v${version}` : t('d.os');
 
   /**
@@ -75,18 +73,19 @@ export function Home({ lang, t, downloadHref, version, onDownload, notice, dismi
   }));
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} onDownload={onDownload} homeAnchors routePath="/">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} homeAnchors routePath="/">
       <section className="hero container" id="top">
         <div className="hero-copy">
           <div className="eyebrow"><span className="status-dot" /> {t('h.eyebrow')}</div>
           <h1>{t('h.title')}<br /><em>{t('h.titleEm')}</em></h1>
           <p className="hero-text">{t('h.text')}</p>
           <div className="hero-actions">
-            <a className="primary-button" href={downloadHref} onClick={onDownload}>
+            <a className="primary-button" href={downloadHref}>
               <ArrowDownToLine size={18} /> {t('h.cta')}
             </a>
             <a className="text-link" href="#packs">{t('h.explore')} <ArrowUpRight size={16} /></a>
           </div>
+          <p className="unsigned-note">{t('dl.unsigned')}</p>
           <div className="hero-note"><Check size={15} /> {t('h.free')} <span /> {t('h.noAdmin')}</div>
         </div>
         <div className="hero-art">
@@ -253,19 +252,14 @@ export function Home({ lang, t, downloadHref, version, onDownload, notice, dismi
             <h2>{t('d.title')}<br /><em>{t('d.titleEm')}</em></h2>
             <p>{t('d.text')}</p>
           </div>
-          <a className="download-large" href={downloadHref} onClick={onDownload}>
-            <Laptop size={20} /> {t('d.cta')} <small>{versionLabel}</small>
-          </a>
+          <div className="download-side">
+            <a className="download-large" href={downloadHref}>
+              <Laptop size={20} /> {t('d.cta')} <small>{versionLabel}</small>
+            </a>
+            <p className="unsigned-note">{t('dl.unsigned')}</p>
+          </div>
         </div>
       </section>
-
-      {notice && (
-        <div className="toast">
-          <Check size={18} />
-          <div><strong>{t('toast.title')}</strong><span>{t('toast.text')}</span></div>
-          <button onClick={dismissNotice} aria-label={t('a11y.close')}><ArrowUpRight size={16} /></button>
-        </div>
-      )}
     </Layout>
   );
 }

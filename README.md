@@ -28,7 +28,10 @@ Requires Windows 10 version 1809 or later, or Windows 11. No administrator
 privileges needed, no extra runtime: the app uses the WebView2 already
 present on the system.
 
-Download the installer from the [releases page](https://github.com/LucasHenriqueDiniz/chimer/releases/latest).
+[Download the latest installer](https://github.com/LucasHenriqueDiniz/chimer/releases/latest/download/Chimer-setup.exe),
+or pick one from the [releases page](https://github.com/LucasHenriqueDiniz/chimer/releases/latest).
+It isn't signed yet, so Windows may show a blue warning: choose **More info**,
+then **Run anyway**.
 
 A winget package is [submitted but not yet merged](https://github.com/microsoft/winget-pkgs/pull/420722). Once it lands:
 
@@ -47,6 +50,19 @@ applying a pack is always reversible.
 No system file is modified, no DLL is replaced, and nothing is written
 outside the user's own registry hive — the same place the official Control
 Panel uses.
+
+## Network and privacy
+
+The app connects to two places, and only to fetch:
+
+- its own catalog, for the list of packs, their covers and their sounds;
+- `api.github.com`, once a day at most, to ask which version is the latest. If
+  there is a newer one it shows a notice with a link to the download page. It
+  never downloads or installs an update by itself, and the check can be turned
+  off in Settings.
+
+There is no account, no telemetry and no identifier. The content security
+policy in `src-tauri/tauri.conf.json` allows no other address.
 
 ## Development
 
@@ -99,7 +115,8 @@ affiliated with Microsoft. Windows is a trademark of Microsoft.
 
 ## Status
 
-v0.4.0 published. Active development.
+Active development. See the [releases](https://github.com/LucasHenriqueDiniz/chimer/releases)
+for what changed in each version.
 
 The app is called Chimer as of v0.4.0; it shipped as SoundDeck up to v0.3.1.
 The domain, the bundle identifier and the localStorage keys deliberately still

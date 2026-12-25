@@ -355,9 +355,13 @@ routing or the entry points, verify the built HTML still contains the copy —
   the published catalog, never fetched at runtime: the pack list belongs in the
   served HTML, and the bucket sends no `Cache-Control`. Re-run `build:packs`
   after publishing catalog changes.
-- **Release data** (download links, changelog) is fetched client-side, because
-  it changes without a rebuild. Nothing about a version or filename is
-  hardcoded — a stale link 404s silently.
+- **The download button** is a plain link to a file name that never changes
+  (see "Release"), so it works without JavaScript and without the GitHub API.
+- **Release data** (version, date, notes, the `.msi`) is fetched client-side,
+  because it changes without a rebuild, and is left out when GitHub doesn't
+  answer. No version number is hardcoded.
+- **The installer isn't signed**, and every download button says so, along with
+  what to do about the warning Windows shows. Remove `dl.unsigned` only when it is.
 - `prerender.mjs` also emits `sitemap.xml`, `robots.txt` and a root `404.html`,
   plus the per-page `<title>`, description, canonical, hreflang, Open Graph and
   Twitter tags, and a `SoftwareApplication` JSON-LD block on each language's
@@ -381,7 +385,15 @@ environment, so build and check `dist/` first.
 
 Pushing a `v*.*.*` tag triggers [.github/workflows/release.yml](.github/workflows/release.yml):
 GitHub Actions builds on `windows-latest` via `tauri-action` and creates a
-**draft** release — you need to publish it by hand on GitHub.
+**draft** release — you need to publish it by hand on GitHub. It stops right
+away if the tag and the version numbers below disagree.
+
+Every release also carries **`Chimer-setup.exe`**, the same bytes as the
+numbered installer. The site's download button is a plain link to
+`releases/latest/download/Chimer-setup.exe`, so a release without that file
+breaks the button the moment it is published. The workflow uploads it, compares
+both by size and SHA-256, and fails if either is missing. Never publish a
+release made by hand without it.
 
 The version lives in **three places** and they must match:
 `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`.
