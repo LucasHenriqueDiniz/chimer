@@ -122,7 +122,7 @@ export function MachineTop({ lang, t, downloadHref }: TopProps) {
           <p className="machine-hint">{words.hint}</p>
           <button type="button" className={`stick try-${tries}`} aria-label={plugged ? words.pull : words.stick} onPointerEnter={() => sound.warm(era.id, 'usb')} onClick={plug}>
             <span className="port" aria-hidden="true" /><span className="pen" aria-hidden="true"><i /></span>
-            {tries > 0 && <em key={tries} role="status">{words.wrong[Math.min(2, tries - 1)]}</em>}
+            {tries > 0 && <em key={tries} role="status">{plugged && !era.sounds.usb ? copy.silent : words.wrong[Math.min(2, tries - 1)]}</em>}
           </button>
         </div>
         <div className="wheels" aria-hidden="true"><i /><i /></div>

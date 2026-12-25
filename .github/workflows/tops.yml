@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        top: [building, orchestra, machine]
+        top: [building, orchestra, machine, now]
     defaults:
       run:
         working-directory: site
