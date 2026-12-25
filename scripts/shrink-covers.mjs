@@ -2,11 +2,11 @@
 /**
  * Publishes every cover at the size it is shown.
  *
- * The covers were 1600 pixels wide for a card of 300: the first opening of the
- * app downloaded 11 MB of them, and a library with all of them open held 246 MB
- * of pictures in memory. 800 pixels still fill the details panel on a screen at
- * 200%. The new file has a new name because the app and the site keep what they
- * downloaded, and because versions already installed get it from the catalog.
+ * The covers were 1600 pixels wide for a card of 300, and the first opening of
+ * the app downloaded 11 MB of them. 800 pixels still fill the details panel on a
+ * screen at 200%. The new file has a new name because the app and the site keep
+ * what they downloaded, and because versions already installed get it from the
+ * catalog.
  *
  *   node scripts/shrink-covers.mjs <staging folder>
  *   node scripts/upload-catalog.mjs <staging folder>
