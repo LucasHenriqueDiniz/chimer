@@ -22,13 +22,16 @@ interface Option {
 
 const fileOf = (a: PackEventAssignment) => (a.fileName ?? "").replace(/\.wav$/i, "");
 
-/** Several events of a pack can share a file; listing it once is enough. */
+/**
+ * Several events of a pack can share a file; listing it once is enough. In a pack
+ * somebody made, two files of the same name can come from different packs.
+ */
 function optionsOf(pack: SoundPack, square: Square, everything: boolean): Option[] {
   const files = new Map<string, Option>();
   for (const assignment of pack.assignments) {
     if (assignment.state !== "pack" || !assignment.fileName) continue;
     if (!everything && eventKey(assignment.eventId) !== square.key) continue;
-    const key = `${pack.id}:${assignment.filePath ?? assignment.fileName}`;
+    const key = [pack.id, assignment.sourcePackId, assignment.filePath ?? assignment.fileName].join(":");
     if (!files.has(key)) files.set(key, { key, pack, assignment });
   }
   return [...files.values()];

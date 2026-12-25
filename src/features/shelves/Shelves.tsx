@@ -23,7 +23,10 @@ export function Shelves({ hidden }: { hidden: boolean }) {
 
   // Coming back from a pack: the keyboard goes on from the one that was open.
   useEffect(() => {
-    if (!hidden) lastOpened.current?.focus({ preventScroll: true });
+    if (hidden) return;
+    lastOpened.current?.focus({ preventScroll: true });
+    // Only once: coming from another screen, the keyboard stays on its button.
+    lastOpened.current = null;
   }, [hidden]);
 
   // Read again on every way back here, which is when it can have changed.

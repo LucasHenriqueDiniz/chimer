@@ -79,12 +79,12 @@ export function listCustomPacks(): SoundPack[] {
 
 export type CustomPackInput = Pick<SoundPack, "name" | "cover" | "assignments">;
 
-function freeId(name: string, taken: Set<string>): string {
-  const base = `custom-${slugify(name)}`;
-  let id = base;
-  for (let suffix = 2; taken.has(id); suffix += 1) id = `${base}-${suffix}`;
-  return id;
-}
+/**
+ * Never the id of a pack that existed before: whatever is still written under it
+ * (what is in Windows, changes left halfway) would come back on a new one that
+ * only shares its name, and most of them are called "My pack".
+ */
+const newId = (name: string) => `custom-${slugify(name)}-${Date.now().toString(36)}`;
 
 /** Saves over the pack `id` names, or as a new one. */
 export function saveCustomPack(input: CustomPackInput, id?: string): SoundPack {
@@ -95,7 +95,7 @@ export function saveCustomPack(input: CustomPackInput, id?: string): SoundPack {
     description: "",
     ...old,
     ...input,
-    id: old?.id ?? freeId(input.name, new Set(packs.map((p) => p.id))),
+    id: old?.id ?? newId(input.name),
     origin: "custom",
   };
   writeAll(old ? packs.map((p) => (p === old ? pack : p)) : [...packs, pack]);

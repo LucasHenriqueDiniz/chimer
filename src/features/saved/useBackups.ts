@@ -3,8 +3,8 @@ import { listBackups, restoreBackup } from "../../services/tauri/backupService";
 import type { AsyncState } from "../../types/async";
 import type { BackupEntry } from "../../types/backup";
 
-/** The saved sounds, and going back to one of them. `onRestored` runs before the list is read again. */
-export function useBackups(onRestored: () => void) {
+/** The saved sounds, and going back to one of them. `onTried` runs before the list is read again. */
+export function useBackups(onTried: () => void) {
   const [backups, setBackups] = useState<AsyncState<BackupEntry[]>>({ status: "loading" });
   const [restoringId, setRestoringId] = useState<string | null>(null);
 
@@ -24,12 +24,13 @@ export function useBackups(onRestored: () => void) {
       setRestoringId(id);
       const result = await restoreBackup(id);
       setRestoringId(null);
-      if (result.ok) onRestored();
-      // Restoring saves the current sounds first, even when it then fails.
+      // Even when it fails: some sounds may be back already, and the ones from
+      // before were saved first.
+      onTried();
       reload();
       return result;
     },
-    [onRestored, reload],
+    [onTried, reload],
   );
 
   return { backups, reload, restore, restoringId };

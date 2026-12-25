@@ -28,7 +28,7 @@ const TURN_MS = 1600;
 /** Making a pack: an empty board, and the cartridge it is going into on the left. */
 export function Maker({ start }: { start: MakerStart }) {
   const t = useT();
-  const { packs, go, openPack, openMaker, reloadPacks, say } = useAppState();
+  const { packs, go, openPack, openMaker, reloadPacks, say, closeToast } = useAppState();
   const { draft, edits, soundCount, started, setName, setCover, setAssignments, forget } = useMaker(start);
   const [chosen, setChosen] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<"sounds" | "packs" | null>(null);
@@ -55,6 +55,8 @@ export function Maker({ start }: { start: MakerStart }) {
   }
 
   function leave() {
+    // It may be offering to undo something on a board that is no longer there.
+    closeToast();
     if (saved) openPack(start.key);
     else go("packs");
   }

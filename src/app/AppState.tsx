@@ -90,7 +90,13 @@ function useAppValue() {
     refreshWindows();
     reloadBackups();
   }, [refreshWindows, reloadBackups]);
-  const applyFlow = useApplyPack({ onSuccess: onApplied, onCancelled: onApplyCancelled, onEnd: onApplyEnd });
+  const applyFlow = useApplyPack({
+    // What it offers to undo is no longer the last thing that happened.
+    onStart: closeToast,
+    onSuccess: onApplied,
+    onCancelled: onApplyCancelled,
+    onEnd: onApplyEnd,
+  });
 
   const appliedId = windows?.appliedId ?? null;
   const live = windows?.live ?? null;

@@ -42,13 +42,14 @@ function overall(phase: ApplyPhase, within: number): number {
 }
 
 interface Outcomes {
+  onStart: () => void;
   onSuccess: (pack: SoundPack, backupId: string) => void;
   onCancelled: () => void;
   /** Failed or not, a backup may have been saved. */
   onEnd: () => void;
 }
 
-export function useApplyPack({ onSuccess, onCancelled, onEnd }: Outcomes) {
+export function useApplyPack({ onStart, onSuccess, onCancelled, onEnd }: Outcomes) {
   const [applying, setApplying] = useState<Applying | null>(null);
   const [failure, setFailure] = useState<ApplyFailure | null>(null);
   const running = useRef<ApplyPackHandle | null>(null);
@@ -57,6 +58,7 @@ export function useApplyPack({ onSuccess, onCancelled, onEnd }: Outcomes) {
     async (pack: SoundPack) => {
       if (running.current) return;
       stopSound();
+      onStart();
       setFailure(null);
       setApplying({ pack, phase: "validating", progress: 0, canCancel: true });
 
@@ -84,7 +86,7 @@ export function useApplyPack({ onSuccess, onCancelled, onEnd }: Outcomes) {
         });
       }
     },
-    [onSuccess, onCancelled, onEnd],
+    [onStart, onSuccess, onCancelled, onEnd],
   );
 
   return {

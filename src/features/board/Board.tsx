@@ -19,7 +19,7 @@ import styles from "./Board.module.css";
 /** A pack open: its 28 squares to press, to swap, and to put in Windows. */
 export function Board({ pack }: { pack: SoundPack }) {
   const t = useT();
-  const { editor, openPack, openMaker, reloadPacks, say, apply, applying, isInWindows } = useAppState();
+  const { editor, openPack, openMaker, reloadPacks, say, apply, applying, restoringId, isInWindows } = useAppState();
   const [chosen, setChosen] = useState<string | null>(null);
   const [swapping, setSwapping] = useState(false);
   const [about, setAbout] = useState(false);
@@ -100,7 +100,7 @@ export function Board({ pack }: { pack: SoundPack }) {
           <Button
             look="go"
             className={inWindows ? styles.inWindows : ""}
-            disabled={(inWindows && !canPutAgain) || applying !== null || changesNothing}
+            disabled={(inWindows && !canPutAgain) || applying !== null || restoringId !== null || changesNothing}
             title={canPutAgain ? t("deck.putAgain") : undefined}
             onClick={() => void apply(pack)}
           >
