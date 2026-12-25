@@ -1,29 +1,28 @@
 import { version as currentVersion } from "../../../package.json";
+import { compareVersions, pickUpdate, readReleases, type ReleaseInfo } from "./releases";
+import { isUpdateCheckOn } from "./updatePreference";
+
+export type { ReleaseInfo } from "./releases";
 
 /**
  * Reads this project's releases from the public GitHub API — the same source
  * the landing page's changelog uses, so there is exactly one place release
  * notes are written (the release body on GitHub) and no copy to keep in sync.
  *
- * Two consumers: the "update available" indicator, and the "what's new"
- * dialog shown after an upgrade.
+ * Two consumers: the "new version" banner, and the "what's new" dialog shown
+ * after an upgrade. Nothing is ever downloaded or installed from here.
  */
 
-const REPO = "LucasHenriqueDiniz/chimer";
-const RELEASES_URL = `https://api.github.com/repos/${REPO}/releases`;
+const RELEASES_URL = "https://api.github.com/repos/LucasHenriqueDiniz/chimer/releases?per_page=10";
 const CACHE_KEY = "sounddeck.releaseCheck";
-/** GitHub rate-limits unauthenticated calls; once every 6h is plenty. */
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-
-export interface ReleaseInfo {
-  version: string;
-  url: string;
-  /** Release body, one entry per non-empty line. */
-  notes: string[];
-}
+/** GitHub is asked at most once a day, whatever it answers. */
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const TIMEOUT_MS = 8000;
 
 interface CachedCheck {
   fetchedAt: number;
+  /** An upgraded app asks again: the list it had can't include its own notes. */
+  askedBy: string;
   releases: ReleaseInfo[];
 }
 
@@ -31,83 +30,49 @@ export function getCurrentVersion(): string {
   return currentVersion;
 }
 
-/** Strips a leading "v" and any pre-release suffix. */
-function parseVersion(tag: string): number[] {
-  return tag
-    .replace(/^v/i, "")
-    .split("-")[0]
-    .split(".")
-    .map((part) => Number.parseInt(part, 10) || 0);
-}
-
-/** Returns > 0 when `a` is newer than `b`. */
-export function compareVersions(a: string, b: string): number {
-  const left = parseVersion(a);
-  const right = parseVersion(b);
-  const length = Math.max(left.length, right.length);
-  for (let i = 0; i < length; i += 1) {
-    const diff = (left[i] ?? 0) - (right[i] ?? 0);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
 function readCache(): CachedCheck | null {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as CachedCheck;
-    if (Date.now() - parsed.fetchedAt > CACHE_TTL_MS) return null;
-    return parsed;
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null") as Partial<CachedCheck> | null;
+    if (!cached || !Array.isArray(cached.releases) || cached.askedBy !== currentVersion) return null;
+    const age = Date.now() - (cached.fetchedAt ?? 0);
+    // A negative age is a clock that was set back; without this it would never ask again.
+    return age >= 0 && age < CACHE_TTL_MS ? (cached as CachedCheck) : null;
   } catch {
     return null;
   }
 }
 
-interface GitHubRelease {
-  tag_name: string;
-  html_url: string;
-  body: string | null;
-  draft: boolean;
-  prerelease: boolean;
-}
-
-export async function fetchReleases(): Promise<ReleaseInfo[]> {
-  const cached = readCache();
-  if (cached) return cached.releases;
-
-  const response = await fetch(RELEASES_URL);
-  if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
-  const raw = (await response.json()) as GitHubRelease[];
-
-  const releases: ReleaseInfo[] = raw
-    .filter((r) => !r.draft && !r.prerelease)
-    .map((r) => ({
-      version: r.tag_name,
-      url: r.html_url,
-      notes: (r.body ?? "")
-        .split("\n")
-        .map((line) => line.trim().replace(/^[-*]\s*/, ""))
-        .filter(Boolean),
-    }));
-
+async function ask(): Promise<ReleaseInfo[]> {
+  const response = await fetch(RELEASES_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const releases = response.ok ? readReleases(await response.json().catch(() => null)) : [];
   try {
     localStorage.setItem(
       CACHE_KEY,
-      JSON.stringify({ fetchedAt: Date.now(), releases } satisfies CachedCheck),
+      JSON.stringify({ fetchedAt: Date.now(), askedBy: currentVersion, releases } satisfies CachedCheck),
     );
   } catch {
-    // Cache is an optimisation; a failure here just means we refetch later.
+    // Without storage there is no once a day, but there is still an answer.
   }
   return releases;
 }
 
+let asking: Promise<ReleaseInfo[]> | null = null;
+
+/** Rejects only when GitHub could not be reached; that isn't remembered, so the next launch tries again. */
+function fetchReleases(): Promise<ReleaseInfo[]> {
+  if (!isUpdateCheckOn()) return Promise.resolve([]);
+  const cached = readCache();
+  if (cached) return Promise.resolve(cached.releases);
+  // The banner and the "what's new" dialog can both want this on the same launch.
+  asking ??= ask().finally(() => {
+    asking = null;
+  });
+  return asking;
+}
+
 /** The newest published release, or null if it isn't newer than this build. */
 export async function checkForUpdate(): Promise<ReleaseInfo | null> {
-  const releases = await fetchReleases();
-  const latest = releases[0];
-  if (!latest) return null;
-  return compareVersions(latest.version, currentVersion) > 0 ? latest : null;
+  return pickUpdate(await fetchReleases(), currentVersion);
 }
 
 /** Notes for the running build, used by the "what's new" dialog. */

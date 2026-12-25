@@ -280,12 +280,18 @@ pub fn put_back_own_sounds(backups_dir: &Path, packs_dir: &Path) -> Vec<String> 
     let chimers = backups::put_there_by_chimer(backups_dir, packs_dir, &now);
     let own = backups::own_sounds(backups_dir, packs_dir).unwrap_or_default();
     let (_, mut failures) = put_back(own.iter().filter(|s| {
+        let now = windows_sound::snapshot_event(&s.app, &s.event);
+        // Sounding the same is not being the same: an event with no Windows
+        // sound goes from an empty value to no value at all when a pack leaves
+        // it alone. Whoever chose it, the exact old form can't be wrong.
+        if now.same_sound(s) {
+            return !s.is_current();
+        }
         // The second half is for what 0.5.0 left behind, where a file of the
         // person's own could be either a custom pack or a later choice. The
         // file is theirs in both cases, so it can stay.
         chimers.contains(&s.key())
-            && (windows_sound::snapshot_event(&s.app, &s.event).uses(packs_dir)
-                || windows_sound::is_silent_or_default(&s.app, &s.event))
+            && (now.uses(packs_dir) || windows_sound::is_silent_or_default(&s.app, &s.event))
     }));
 
     // Whatever no backup could answer for goes to the Windows sound.
@@ -534,6 +540,29 @@ mod apply_tests {
         assert!(put_back_own_sounds(&sandbox.backups(), &sandbox.packs()).is_empty());
         assert!(!sandbox.in_use());
         assert_same_scheme(&original);
+    }
+
+    /// Many events have an empty value and no Windows sound to go back to. A
+    /// pack that leaves one alone removes the value: just as silent, not the same.
+    #[test]
+    #[ignore = "writes to the live HKCU sound scheme"]
+    fn uninstalling_puts_back_an_empty_value_as_an_empty_value() {
+        const QUIET: &str = "ChimerTestQuiet";
+        let sandbox = Sandbox::new("uninstall-empty");
+        windows_sound::disable_sound(".Default", QUIET).expect("quiet event");
+        let original = snapshot_event(".Default", QUIET);
+        let a = sandbox.pack_file("a.wav");
+        sandbox.apply("XP", &[(ASTERISK, &a), (QUIET, "default")]);
+        let applied = original.is_current();
+
+        let failures = put_back_own_sounds(&sandbox.backups(), &sandbox.packs());
+        let back = original.is_current();
+        windows_registry::CURRENT_USER
+            .remove_tree(format!(r"AppEvents\Schemes\Apps\.Default\{QUIET}"))
+            .expect("clean up");
+        assert!(!applied, "the pack should have removed the value");
+        assert!(failures.is_empty());
+        assert!(back, "still without the empty value it had");
     }
 
     #[test]
