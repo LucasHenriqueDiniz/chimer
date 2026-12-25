@@ -165,6 +165,17 @@ Two things here are non-obvious and already solved — don't regress on them:
    they stay in the catalog with `unheard` set, and the interface says so in the
    sound list, the editor and the apply dialog. Don't promise them anywhere.
 
+<<<<<<< HEAD
+=======
+6. **A notification can't read a file in the user's folder.** Windows plays
+   notifications from inside an app container, which needs the file to allow
+   "All application packages". Without that the registry is right, the file is
+   fine and nothing is heard. `file_access.rs` adds that read permission to the
+   `packs` folder at every launch, and files created there inherit it. A sound
+   Windows should play has to live in that folder, never be moved into it: a
+   moved file keeps the permissions it had.
+
+>>>>>>> origin/fix/tls-advisories
 Security boundaries the app promises on the landing page and in the
 README — **don't break any of them**: nothing outside `HKCU`, no system
 file touched, no privilege elevation, and a backup before every write.
@@ -420,9 +431,19 @@ environment, so build and check `dist/` first.
 ## Release
 
 Pushing a `v*.*.*` tag triggers [.github/workflows/release.yml](.github/workflows/release.yml):
+<<<<<<< HEAD
 GitHub Actions builds on `windows-latest` via `tauri-action` and creates a
 **draft** release — you need to publish it by hand on GitHub. It stops right
 away if the tag and the version numbers below disagree.
+=======
+GitHub Actions builds on `windows-latest` and creates a **draft** release — you
+need to publish it by hand on GitHub. It stops right away if the tag and the
+version numbers below disagree, and before anything is uploaded if Microsoft
+Defender reports an installer ([defender.ps1](.github/scripts/defender.ps1)).
+That scan passing isn't a promise: Defender's guesses about unsigned files
+change by the hour and from PC to PC. Never change the program only to make a
+report go away, and never tell anyone to turn their antivirus off.
+>>>>>>> origin/fix/tls-advisories
 
 Every release also carries **`Chimer-setup.exe`**, the same bytes as the
 numbered installer. The site's download button is a plain link to

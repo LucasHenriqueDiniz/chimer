@@ -18,7 +18,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Setup Rust
@@ -46,6 +46,7 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+<<<<<<< HEAD
       - name: Build and release
         id: tauri
         uses: tauri-apps/tauri-action@v0
@@ -81,6 +82,42 @@ jobs:
           $hash = 'sha256:' + (Get-FileHash Chimer-setup.exe -Algorithm SHA256).Hash.ToLower()
           $size = (Get-Item Chimer-setup.exe).Length
           $assets = gh api "repos/$env:GITHUB_REPOSITORY/releases/$env:RELEASE_ID/assets" | ConvertFrom-Json
+=======
+      - name: Build the installers
+        run: npm run tauri build
+
+      # Before anything is uploaded: a release Defender reports must not exist, not
+      # even as a draft someone could publish by mistake.
+      - name: Scan with Microsoft Defender
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe, src-tauri/target/release/bundle/msi/*.msi, src-tauri/target/release/chimer.exe
+          ./.github/scripts/defender.ps1 @($files.FullName)
+
+      # The site's download button points at releases/latest/download/Chimer-setup.exe,
+      # so a release without that file would break it the moment it is published.
+      # That is why this fails instead of warning.
+      - name: Draft the release, with the installer also under the name that never changes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tag = $env:GITHUB_REF_NAME
+          $numbered = "Chimer_$($tag.TrimStart('v'))_x64-setup.exe"
+          $msi = Get-Item src-tauri/target/release/bundle/msi/*.msi
+          Copy-Item "src-tauri/target/release/bundle/nsis/$numbered" .
+          Copy-Item $numbered Chimer-setup.exe
+
+          # Always a draft, and the notes are a placeholder: the site's changelog and
+          # the app show each line of them as a bullet, so write them before publishing.
+          gh release create $tag $numbered Chimer-setup.exe $msi.FullName --draft --verify-tag --title "Chimer $tag" --notes 'Replace this with the release notes before publishing.'
+
+          $hash = 'sha256:' + (Get-FileHash $numbered -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item $numbered).Length
+          $assets = (gh release view $tag --json assets | ConvertFrom-Json).assets
+>>>>>>> origin/fix/tls-advisories
           foreach ($name in $numbered, 'Chimer-setup.exe') {
             $asset = $assets | Where-Object name -eq $name
             if (!$asset) { throw "$name is not in the release" }
