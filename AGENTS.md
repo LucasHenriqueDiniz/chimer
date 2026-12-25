@@ -21,6 +21,7 @@ npm install
 npm run tauri dev          # full app (Rust + webview) — the normal path
 npm run dev                # frontend only, in the browser, no IPC (uses src/mocks)
 npm run build               # tsc + vite build
+npm test                    # frontend tests (Node 22.18+, no extra packages)
 npm run tauri build         # installers under src-tauri/target/release/bundle
 npm run build --prefix site  # builds the website into site/dist
 ```
@@ -327,14 +328,26 @@ the code into a translated sentence.
   to show.
 - **After an upgrade** — the same hook shows "what's new" when the marker is
   older than the running build.
-- **Update available** — `useUpdateCheck` compares the running version
-  against the newest GitHub release and shows a header link when it's behind.
+- **New version** — `useUpdateCheck` compares the running version against the
+  newest GitHub release and shows a banner (`UpdateNotice`) with what changed
+  and a link to the site's download page. Closing it is remembered for that
+  version and leaves a small icon in the header. Settings can turn the check
+  off, and then the app never talks to GitHub at all.
 
-Release notes are **not** duplicated in the app. Both the dialog and the
+**The app never downloads or installs an update**, and there is no update
+signing key. That is a decision waiting for the author, not an oversight.
+
+GitHub is asked **at most once a day** (`releaseService.ts`), whatever it
+answers; only a failure to reach it is forgotten, so the next launch tries
+again. An upgraded app asks once more, because the list it had can't include
+its own notes. What an answer means — drafts, pre-releases, garbage, versions
+out of order — is decided in `releases.ts`, which imports nothing and is
+covered by `npm test`.
+
+Release notes are **not** duplicated in the app. The banner, the dialog and the
 landing page read the GitHub release body, so the notes are written once,
 when publishing the release. They're English-only for that reason, even
-though the rest of the UI is translated. `releaseService.ts` caches the API
-response for 6h — GitHub rate-limits unauthenticated calls.
+though the rest of the UI is translated.
 
 ## Site (`site/`)
 

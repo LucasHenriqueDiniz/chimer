@@ -1,9 +1,15 @@
+import { useSyncExternalStore } from "react";
 import { Button, ButtonLink } from "../../components/Button";
 import { StatusBanner } from "../../components/StatusBanner";
 import { Tabs, type TabItem } from "../../components/Tabs";
 import { HeartIcon, MoonIcon, RefreshIcon, SettingsIcon, SunIcon } from "../../components/icons/icons";
 import { useAppState } from "../AppState";
 import { useI18n, useT, LANGUAGES, type LangPreference } from "../../i18n";
+import {
+  isUpdateCheckOn,
+  setUpdateCheck,
+  subscribeToUpdatePreference,
+} from "../../services/releases/updatePreference";
 import styles from "./SettingsView.module.css";
 import { version as appVersion } from "../../../package.json";
 
@@ -20,6 +26,7 @@ export function SettingsView() {
   } = useAppState();
   const t = useT();
   const { preference, setPreference } = useI18n();
+  const updateCheck = useSyncExternalStore(subscribeToUpdatePreference, isUpdateCheckOn);
 
   const langItems: TabItem<LangPreference>[] = [
     { id: "system", label: t("settings.language.system"), icon: <SettingsIcon size={14} /> },
@@ -54,6 +61,22 @@ export function SettingsView() {
               <span className={styles.rowDescription}>{t("settings.languageDesc")}</span>
             </div>
             <Tabs aria-label={t("settings.language")} value={preference} onChange={setPreference} items={langItems} />
+          </div>
+
+          <div className={styles.row}>
+            <div className={styles.rowInfo}>
+              <span className={styles.rowTitle}>{t("settings.updates")}</span>
+              <span className={styles.rowDescription}>{t("settings.updatesDesc")}</span>
+            </div>
+            <Tabs
+              aria-label={t("settings.updates")}
+              value={updateCheck ? "on" : "off"}
+              onChange={(value) => setUpdateCheck(value === "on")}
+              items={[
+                { id: "on", label: t("settings.on") },
+                { id: "off", label: t("settings.off") },
+              ]}
+            />
           </div>
         </section>
 

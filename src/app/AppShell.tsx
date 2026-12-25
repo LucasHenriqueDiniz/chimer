@@ -12,9 +12,10 @@ import { SettingsView } from "./views/SettingsView";
 import { CreateCustomPackView } from "../features/custom-pack/CreateCustomPackView";
 import { WelcomeTour } from "../features/onboarding/WelcomeTour";
 import { WhatsNewDialog } from "../features/onboarding/WhatsNewDialog";
+import { UpdateNotice, downloadPageUrl } from "../features/onboarding/UpdateNotice";
 import { useUpdateCheck } from "../features/onboarding/useUpdateCheck";
 import styles from "./AppShell.module.css";
-import { useT } from "../i18n";
+import { useI18n } from "../i18n";
 /*
  * Imported rather than referenced as /favicon.png so Vite emits it with a
  * content hash in the filename. The webview caches by URL and the bucket-style
@@ -26,8 +27,8 @@ import brandIcon from "../assets/brand-icon.png";
 const SUPPORT_URL = "https://lucashdo.com/donate?project=SoundDeck";
 
 export function AppShell() {
-  const t = useT();
-  const update = useUpdateCheck();
+  const { t, lang } = useI18n();
+  const { update, noticeOpen, closeNotice } = useUpdateCheck();
   const {
     onboarding,
     dismissOnboarding,
@@ -66,12 +67,13 @@ export function AppShell() {
               variant="ghost"
             />
           )}
-          {update && (
+          {/* What is left of the notice once it is closed. */}
+          {update && !noticeOpen && (
             <IconButton
-              label={t("shell.updateAvailable", { version: update.version })}
+              label={t("shell.updateAvailable", { version: update.version.replace(/^v/i, "") })}
               icon={<DownloadIcon />}
               variant="accent"
-              href={update.url}
+              href={downloadPageUrl(lang)}
             />
           )}
           <IconButton label={t("shell.support")} icon={<HeartIcon />} variant="ghost" href={SUPPORT_URL} />
@@ -80,6 +82,7 @@ export function AppShell() {
       </header>
 
       <div className={styles.banners}>
+        {update && noticeOpen && <UpdateNotice release={update} onClose={closeNotice} />}
         {externallyChanged && (
           <StatusBanner
             severity="warning"
