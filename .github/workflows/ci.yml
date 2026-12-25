@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows checks
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      # Also produces dist/, which the Rust build embeds.
+      - name: Typecheck and build the frontend
+        run: npm run build
+
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+
+      # The ignored tests write to the live sound scheme, which is why they are
+      # opt-in on a real machine. The runner is thrown away afterwards, so this
+      # is the one place they can always run.
+      - name: Rust tests, including the ones that write to the registry
+        working-directory: src-tauri
+        run: cargo test -- --include-ignored --test-threads=1
+
+  site:
+    name: Site build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        run: npm ci --prefix site
+
+      - name: Build and prerender every language
+        run: npm run build --prefix site
+
+      # The served file has to carry the translated copy; an empty root would
+      # still look fine in a browser and lose the page to search engines.
+      - name: The served HTML has its content
+        run: |
+          for page in index.html pt/index.html es/index.html de/index.html fr/index.html; do
+            grep -q '<h1' "site/dist/$page" || { echo "no heading in $page"; exit 1; }
+          done
