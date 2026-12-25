@@ -476,6 +476,10 @@ routing or the entry points, verify the built HTML still contains the copy —
   answer. No version number is hardcoded.
 - **The installer isn't signed**, and every download button says so, along with
   what to do about the warning Windows shows. Remove `dl.unsigned` only when it is.
+- **Cloudflare adds a visit counter to every page** on the live domain (Web
+  Analytics, switched on in its dashboard). It is in no file here and doesn't
+  show up locally. The privacy page says what it keeps, from Cloudflare's own
+  documentation: change both together.
 - `prerender.mjs` also emits `sitemap.xml`, `robots.txt` and a root `404.html`,
   plus the per-page `<title>`, description, canonical, hreflang, Open Graph and
   Twitter tags, and a `SoftwareApplication` JSON-LD block on each language's
