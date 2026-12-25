@@ -28,10 +28,9 @@ if (!$h) { 'the Sound window did not open' } else {
     $x = $combo.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern); $x.Expand(); Start-Sleep 1
     $items = $combo.FindAll('Descendants', $all) | Where-Object { $_.Current.ControlType.ProgrammaticName -match 'ListItem' }; $items | ForEach-Object { "  scheme '$($_.Current.Name)'" }
     if ($Fix) {
-      # The choice opens a question that holds the caller, so it is posted, as the mouse would.
-      $x.Collapse(); $n = [int][P.W]::SendMessage($ch, 0x158, [IntPtr](-1), 'Windows Default'); "Windows Default is number $n"; [P.W]::SendMessage($ch, 0x14E, [IntPtr]$n, [IntPtr]0) | Out-Null
-      $parent = [P.W]::GetParent($ch); $id = [P.W]::GetDlgCtrlID($ch); $tops = Tops
-      [P.W]::PostMessage($parent, 0x111, [IntPtr]((1 -shl 16) -bor $id), $ch) | Out-Null; Start-Sleep 2
+      # The choice opens a question that holds the caller until it times out.
+      $pick = $items | Where-Object { $_.Current.Name -eq 'Windows Default' } | Select-Object -First 1
+      try { $pick.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select() } catch { "(select: $($_.Exception.InnerException.Message))" }
       $asks = [Same]::Others($h); "windows it opened: $($asks.Count)"
       foreach ($a in $asks | Select-Object -Unique) { $q = [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$a); "question: '$($q.Current.Name)'"; Shot $a 'painel-som-pergunta'; $q.FindAll('Descendants', $all) | Where-Object { $_.Current.Name } | ForEach-Object { "  $($_.Current.ControlType.ProgrammaticName -replace 'ControlType\.','') '$($_.Current.Name)'" }
         $no = $q.FindAll('Descendants', $all) | Where-Object { $_.Current.Name -match '^&?No$' } | Select-Object -First 1; if ($no) { [P.W]::PostMessage([IntPtr]$no.Current.NativeWindowHandle, 0xF5, [IntPtr]0, [IntPtr]0) | Out-Null; Start-Sleep 2 } }
