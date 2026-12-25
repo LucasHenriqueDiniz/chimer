@@ -1,59 +1,35 @@
 .notice {
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--info-soft);
-  color: var(--text-primary);
+  grid-area: notice;
+  margin: 0 22px 14px 26px;
+  padding: 12px 14px 12px 22px;
+  border-radius: 22px;
+  background: var(--deck);
+  color: var(--on-deck);
+  --hollow: var(--deck-hollow);
+  --hollow-hover: var(--deck-hover);
 }
 
 .line {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 12px;
 }
 
-.icon {
-  display: grid;
-  color: var(--info);
-}
-
-.title {
+.line h2 {
   flex: 1;
-  min-width: 0;
-  font: var(--text-sm);
-  font-weight: 600;
+  font-size: 20px;
 }
 
-.close {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  color: inherit;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.close:hover {
-  background: var(--surface-hover);
-}
-
-.details {
-  font: var(--text-sm);
-}
-
-.details summary {
+.notice summary {
   width: fit-content;
-  padding: var(--space-1) 0;
-  color: var(--text-secondary);
+  padding: 4px 0;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.details ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  max-height: 168px;
-  margin: 0;
-  padding: var(--space-1) var(--space-3) var(--space-2) var(--space-5);
+.notice ul {
+  max-height: 220px;
+  margin-top: 6px;
   overflow-y: auto;
-  list-style: disc;
 }

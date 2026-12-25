@@ -1,0 +1,47 @@
+.maker {
+  grid-area: main;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 22px 14px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+}
+
+.header h1 {
+  flex: 1;
+  min-width: 0;
+  padding-left: 6px;
+  font-size: 33px;
+}
+
+.header h1:focus {
+  outline: 0;
+}
+
+.idle {
+  padding-left: 12px;
+}
+
+.idle b,
+.idle span {
+  display: block;
+}
+
+.idle b {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+@media (max-width: 1150px) {
+  .header h1 {
+    font-size: 25px;
+  }
+}

@@ -1,0 +1,23 @@
+.state {
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+.detail {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.detail summary {
+  padding: 6px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail code {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.35);
+  overflow-wrap: anywhere;
+}

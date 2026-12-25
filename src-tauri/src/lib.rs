@@ -40,6 +40,14 @@ fn import_sound(path: String) -> Result<String, AppError> {
     sound_file::import(&packs, Path::new(&path)).map(|copy| copy.to_string_lossy().into_owned())
 }
 
+/// Lets the person hear a file of their own before it goes into Windows. The
+/// webview can't open files, and this gives it nothing but sounds.
+#[tauri::command(async)]
+fn read_sound(path: String) -> Result<tauri::ipc::Response, AppError> {
+    let packs = data_dirs().map_err(storage)?.packs;
+    sound_file::read(&packs, Path::new(&path)).map(tauri::ipc::Response::new)
+}
+
 fn storage(detail: String) -> AppError {
     AppError::new("disk", detail)
 }
@@ -360,6 +368,7 @@ pub fn run() {
             download_pack_asset,
             check_sound,
             import_sound,
+            read_sound,
             apply_sound_pack,
             list_backups,
             restore_backup

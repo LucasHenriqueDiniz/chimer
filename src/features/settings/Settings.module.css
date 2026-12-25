@@ -1,0 +1,85 @@
+.settings {
+  grid-area: main;
+  min-height: 0;
+  padding: 6px 26px 100px;
+  overflow-y: auto;
+}
+
+.settings h1 {
+  margin-bottom: 20px;
+  font-size: 40px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--panel);
+}
+
+.card h2,
+.card legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.card p {
+  font-size: 15px;
+}
+
+.card > button,
+.card > a {
+  margin-top: auto;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.options button {
+  min-height: var(--touch);
+  padding: 0 17px;
+  border-radius: var(--radius-md);
+  background: var(--hollow);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.options button:hover {
+  background: var(--hollow-hover);
+}
+
+.options button[aria-pressed="true"] {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+
+.about {
+  max-width: 720px;
+  margin-top: 26px;
+  font-size: 15px;
+}
+
+.about p + p {
+  margin-top: 4px;
+}
+
+.about a {
+  color: inherit;
+  font-weight: 700;
+}

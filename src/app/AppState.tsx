@@ -1,270 +1,180 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import type { AsyncState, NativeCapabilityStatus } from "../types/async";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useApplyPack } from "../features/apply-pack/useApplyPack";
+import { usePackEditor } from "../features/board/usePackEditor";
+import type { MakerStart } from "../features/maker/useMaker";
+import { useFirstRun } from "../features/onboarding/useFirstRun";
+import { useBackups } from "../features/saved/useBackups";
+import { useTheme } from "../hooks/useTheme";
+import { useT, type TranslationKey } from "../i18n";
+import { sortPacks } from "../lib/packFamilies";
+import { isPlaying } from "../lib/schemeMatch";
+import { applyOverrides, listOverrides } from "../services/tauri/eventOverrideService";
+import { listPacks, readWindows, type WindowsNow } from "../services/tauri/packService";
+import type { AsyncState } from "../types/async";
 import type { SoundPack } from "../types/pack";
-import { checkNativeCapability } from "../services/tauri/nativeCapability";
-import { useFirstRun, type FirstRunKind } from "../features/onboarding/useFirstRun";
-import {
-  getAppliedPackId,
-  isExternallyChanged,
-  listPacks,
-  resyncAppliedState,
-  simulateExternalChange,
-} from "../services/tauri/packService";
-import { useTheme, type ThemeMode } from "../hooks/useTheme";
-import { usePackEditor } from "../features/sound-events/usePackEditor";
-import type { PackEventAssignment, WindowsEventId } from "../types/soundEvent";
-import type { PickWavResult } from "../services/tauri/fileDialogService";
+import { useToast } from "./useToast";
 
-export type ViewId = "library" | "editor" | "backups" | "settings" | "createCustomPack";
+export type ViewId = "packs" | "saved" | "settings" | "maker";
 
-interface PackEditorHandle {
-  assignments: PackEventAssignment[];
-  dirty: boolean;
-  useDefault: (id: WindowsEventId) => void;
-  disable: (id: WindowsEventId) => void;
-  replaceFile: (id: WindowsEventId) => Promise<PickWavResult>;
-  /** Borrows a sound from another pack in the library. */
-  useLibrarySound: (
-    id: WindowsEventId,
-    sound: { packId: string; packName: string; fileName: string; durationMs?: number },
-  ) => void;
-  reset: () => void;
+/**
+ * Everything more than one screen needs. The parts live in hooks of their own;
+ * this is where one thing happening somewhere (a pack going into Windows)
+ * reaches the others (the list of saved sounds, the message at the bottom).
+ */
+function useAppValue() {
+  const t = useT();
+  const { theme, setTheme } = useTheme();
+  const { toast, say, closeToast } = useToast();
+  const { kind: onboarding, dismiss: dismissOnboarding, showTour } = useFirstRun();
+
+  // ---- the library
+  const [packsState, setPacksState] = useState<AsyncState<SoundPack[]>>({ status: "loading" });
+  const reloadPacks = useCallback(() => {
+    // The shelves stay up while a new pack is being added to them.
+    setPacksState((prev) => (prev.status === "success" ? prev : { status: "loading" }));
+    listPacks()
+      .then((packs) => setPacksState({ status: "success", data: sortPacks(packs) }))
+      .catch((error: unknown) => setPacksState({ status: "error", message: String(error) }));
+  }, []);
+  const packs = useMemo(() => (packsState.status === "success" ? packsState.data : []), [packsState]);
+
+  // ---- where the person is
+  const [view, setView] = useState<ViewId>("packs");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [makerStart, setMakerStart] = useState<MakerStart>({ key: "new" });
+  const openPack = useCallback((id: string | null) => {
+    setOpenId(id);
+    setView("packs");
+  }, []);
+  const openMaker = useCallback((start: MakerStart = { key: "new" }) => {
+    setMakerStart(start);
+    setView("maker");
+  }, []);
+  const go = useCallback((to: ViewId) => {
+    setOpenId(null);
+    setView(to);
+  }, []);
+
+  // One editor for the open pack, shared by whatever shows it.
+  const published = packs.find((p) => p.id === openId) ?? null;
+  const editor = usePackEditor(published);
+  const pack: SoundPack | null = published && { ...published, assignments: editor.assignments };
+
+  // ---- Windows
+  const [windows, setWindows] = useState<WindowsNow | null>(null);
+  const refreshWindows = useCallback(() => void readWindows().then(setWindows), []);
+
+  const { backups, reload: reloadBackups, restore, restoringId } = useBackups(refreshWindows);
+  const ownBackup = backups.status === "success" ? backups.data.find((b) => b.ownSounds) : undefined;
+
+  const goBack = useCallback(
+    async (backupId: string) => {
+      const result = await restore(backupId);
+      if (result.ok) say({ title: t("restore.done"), text: t("restore.done.text") });
+      else say({ title: t("restore.failed"), text: t(result.message as TranslationKey), bad: true });
+    },
+    [restore, say, t],
+  );
+
+  const onApplied = useCallback(
+    (applied: SoundPack, backupId: string) =>
+      say({
+        title: t("apply.done", { name: applied.name }),
+        text: t("apply.done.text"),
+        action: { label: t("common.undo"), run: () => void goBack(backupId) },
+      }),
+    [say, t, goBack],
+  );
+  const onApplyCancelled = useCallback(() => say({ title: t("apply.cancelled") }), [say, t]);
+  const onApplyEnd = useCallback(() => {
+    refreshWindows();
+    reloadBackups();
+  }, [refreshWindows, reloadBackups]);
+  const applyFlow = useApplyPack({ onSuccess: onApplied, onCancelled: onApplyCancelled, onEnd: onApplyEnd });
+
+  const appliedId = windows?.appliedId ?? null;
+  const live = windows?.live ?? null;
+  const applied = useMemo<SoundPack | null>(() => {
+    const found = packs.find((p) => p.id === appliedId);
+    if (!found) return null;
+    const assignments =
+      found.id === openId ? editor.assignments : applyOverrides(found.assignments, listOverrides(found.id));
+    return { ...found, assignments };
+  }, [packs, appliedId, openId, editor.assignments]);
+
+  /** Whether Windows plays exactly this, square by square. */
+  const isInWindows = (candidate: SoundPack) =>
+    candidate.id === appliedId && (!live || isPlaying(candidate.id, candidate.assignments, live));
+
+  useEffect(() => {
+    reloadPacks();
+    refreshWindows();
+  }, [reloadPacks, refreshWindows]);
+
+  // The sounds can also be changed in the Windows Sound panel. Coming back to
+  // this window is the moment to notice.
+  useEffect(() => {
+    window.addEventListener("focus", refreshWindows);
+    return () => window.removeEventListener("focus", refreshWindows);
+  }, [refreshWindows]);
+
+  const failedToLoad = packsState.status === "error";
+  useEffect(() => {
+    if (!failedToLoad) return;
+    window.addEventListener("online", reloadPacks);
+    return () => window.removeEventListener("online", reloadPacks);
+  }, [failedToLoad, reloadPacks]);
+
+  return {
+    theme,
+    setTheme,
+    toast,
+    say,
+    closeToast,
+    onboarding,
+    dismissOnboarding,
+    showTour,
+
+    packsState,
+    packs,
+    reloadPacks,
+
+    view,
+    go,
+    pack,
+    openPack,
+    editor,
+    makerStart,
+    openMaker,
+
+    /** Null until Windows has answered for the first time. */
+    windows,
+    /** Something of ours is there, even when it isn't on the shelves any more. */
+    appliedId,
+    applied,
+    changedSince: applied !== null && !isInWindows(applied),
+    isInWindows,
+    refreshWindows,
+    ...applyFlow,
+
+    backups,
+    reloadBackups,
+    ownBackup,
+    goBack,
+    restoringId,
+  };
 }
 
-interface AppStateValue {
-  view: ViewId;
-  setView: (view: ViewId) => void;
-
-  theme: ThemeMode;
-  setTheme: (theme: ThemeMode) => void;
-
-  packsState: AsyncState<SoundPack[]>;
-  reloadPacks: () => void;
-
-  appliedPackId: string | null;
-  externallyChanged: boolean;
-  refreshAppliedState: () => void;
-  acknowledgeExternalChange: () => void;
-  triggerExternalChangeDemo: () => void;
-
-  onboarding: FirstRunKind;
-  dismissOnboarding: () => void;
-  showTour: () => void;
-
-  selectedPackId: string | null;
-  selectPack: (id: string | null) => void;
-  goToEditor: (id: string) => void;
-  goToCreateCustomPack: () => void;
-  onCustomPackCreated: (pack: SoundPack) => void;
-
-  /** Selected pack with any in-session edits from the Editor already merged in. */
-  selectedPack: SoundPack | null;
-  editor: PackEditorHandle;
-
-  nativeCapability: AsyncState<NativeCapabilityStatus>;
-  recheckNativeCapability: () => void;
-
-  applyDialogOpen: boolean;
-  openApplyDialog: () => void;
-  closeApplyDialog: () => void;
-  onApplySuccess: () => void;
-  onRestoreSuccess: () => void;
-
-  /** Bumped whenever the backup set changes elsewhere (e.g. a pack apply creates one). */
-  backupsVersion: number;
-}
+export type AppStateValue = ReturnType<typeof useAppValue>;
 
 const AppStateContext = createContext<AppStateValue | null>(null);
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const { kind: onboarding, dismiss: dismissOnboarding, showTour } = useFirstRun();
-  const [view, setView] = useState<ViewId>("library");
-  const { theme, setTheme } = useTheme();
-
-  const [packsState, setPacksState] = useState<AsyncState<SoundPack[]>>({ status: "idle" });
-  const [appliedPackId, setAppliedPackId] = useState<string | null>(null);
-  const [externallyChanged, setExternallyChanged] = useState(false);
-  const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
-  const [nativeCapability, setNativeCapability] = useState<AsyncState<NativeCapabilityStatus>>({
-    status: "idle",
-  });
-  const [applyDialogOpen, setApplyDialogOpen] = useState(false);
-  const [backupsVersion, setBackupsVersion] = useState(0);
-
-  const reloadPacks = useCallback(() => {
-    setPacksState({ status: "loading" });
-    listPacks()
-      .then((packs) => setPacksState({ status: "success", data: packs }))
-      .catch((error: unknown) => setPacksState({ status: "error", message: String(error) }));
-  }, []);
-
-  const refreshAppliedState = useCallback(() => {
-    getAppliedPackId().then((id) => {
-      setAppliedPackId(id);
-      setExternallyChanged(isExternallyChanged());
-    });
-  }, []);
-
-  /** Resolves drift by accepting the last-known applied pack as authoritative again. */
-  const acknowledgeExternalChange = useCallback(() => {
-    resyncAppliedState();
-    refreshAppliedState();
-  }, [refreshAppliedState]);
-
-  const triggerExternalChangeDemo = useCallback(() => {
-    simulateExternalChange();
-    refreshAppliedState();
-  }, [refreshAppliedState]);
-
-  const recheckNativeCapability = useCallback(() => {
-    setNativeCapability({ status: "loading" });
-    checkNativeCapability()
-      .then((status) => setNativeCapability({ status: "success", data: status }))
-      .catch((error: unknown) => setNativeCapability({ status: "error", message: String(error) }));
-  }, []);
-
-  useEffect(() => {
-    reloadPacks();
-    refreshAppliedState();
-    recheckNativeCapability();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const selectPack = useCallback((id: string | null) => {
-    setSelectedPackId(id);
-  }, []);
-
-  const goToEditor = useCallback((id: string) => {
-    setSelectedPackId(id);
-    setView("editor");
-  }, []);
-
-  const goToCreateCustomPack = useCallback(() => {
-    setView("createCustomPack");
-  }, []);
-
-  const onCustomPackCreated = useCallback(
-    (pack: SoundPack) => {
-      reloadPacks();
-      setSelectedPackId(pack.id);
-      setView("library");
-    },
-    [reloadPacks],
-  );
-
-  const openApplyDialog = useCallback(() => setApplyDialogOpen(true), []);
-  const closeApplyDialog = useCallback(() => {
-    setApplyDialogOpen(false);
-    // An apply that failed still saved a backup first.
-    setBackupsVersion((v) => v + 1);
-  }, []);
-
-  const onApplySuccess = useCallback(() => {
-    acknowledgeExternalChange();
-    setBackupsVersion((v) => v + 1);
-  }, [acknowledgeExternalChange]);
-
-  /** A restore ends whatever pack was applied, and saves a backup of it. */
-  const onRestoreSuccess = useCallback(() => {
-    refreshAppliedState();
-    setBackupsVersion((v) => v + 1);
-  }, [refreshAppliedState]);
-
-  // The scheme can also be changed in the Windows Sound panel. Coming back to
-  // this window is the moment to notice.
-  useEffect(() => {
-    window.addEventListener("focus", refreshAppliedState);
-    return () => window.removeEventListener("focus", refreshAppliedState);
-  }, [refreshAppliedState]);
-
-  const rawSelectedPack =
-    (packsState.status === "success" && packsState.data.find((p) => p.id === selectedPackId)) || null;
-
-  // Single editor instance, keyed on the selected pack, shared by every view
-  // and the one ApplyPackDialog instance — avoids each view owning its own
-  // copy of in-session edits (or, worse, its own dialog).
-  const editorState = usePackEditor(rawSelectedPack);
-  const selectedPack: SoundPack | null = rawSelectedPack
-    ? { ...rawSelectedPack, assignments: editorState.assignments }
-    : null;
-
-  const value = useMemo<AppStateValue>(
-    () => ({
-      view,
-      setView,
-      theme,
-      setTheme,
-      packsState,
-      reloadPacks,
-      appliedPackId,
-      externallyChanged,
-      refreshAppliedState,
-      acknowledgeExternalChange,
-      triggerExternalChangeDemo,
-      onboarding,
-      dismissOnboarding,
-      showTour,
-      selectedPackId,
-      selectPack,
-      goToEditor,
-      goToCreateCustomPack,
-      onCustomPackCreated,
-      selectedPack,
-      editor: editorState,
-      nativeCapability,
-      recheckNativeCapability,
-      applyDialogOpen,
-      openApplyDialog,
-      closeApplyDialog,
-      onApplySuccess,
-      onRestoreSuccess,
-      backupsVersion,
-    }),
-    [
-      view,
-      theme,
-      setTheme,
-      packsState,
-      reloadPacks,
-      appliedPackId,
-      externallyChanged,
-      refreshAppliedState,
-      acknowledgeExternalChange,
-      triggerExternalChangeDemo,
-      onboarding,
-      dismissOnboarding,
-      showTour,
-      selectedPackId,
-      selectPack,
-      goToEditor,
-      goToCreateCustomPack,
-      onCustomPackCreated,
-      selectedPack,
-      editorState,
-      nativeCapability,
-      recheckNativeCapability,
-      applyDialogOpen,
-      openApplyDialog,
-      closeApplyDialog,
-      onApplySuccess,
-      onRestoreSuccess,
-      backupsVersion,
-    ],
-  );
-
-  return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
+  return <AppStateContext.Provider value={useAppValue()}>{children}</AppStateContext.Provider>;
 }
 
 export function useAppState(): AppStateValue {
-  const ctx = useContext(AppStateContext);
-  if (!ctx) throw new Error("useAppState must be used within AppStateProvider");
-  return ctx;
+  const value = useContext(AppStateContext);
+  if (!value) throw new Error("useAppState must be used within AppStateProvider");
+  return value;
 }

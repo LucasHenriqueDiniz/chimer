@@ -1,79 +1,41 @@
 .shell {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  min-width: 0;
-}
-
-.titlebar {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  height: 52px;
-  /* No right padding: WindowControls sits flush against the window edge,
-     matching the native Windows caption-button convention. */
-  padding: 0 0 0 var(--space-4);
-  background: var(--surface-panel);
-  border-bottom: 1px solid var(--border-subtle);
-  user-select: none;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
-}
-
-.brandMark {
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-}
-
-.brandName {
-  font: var(--text-md);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.titlebarSpacer {
-  flex: 1;
-}
-
-.titlebarStatus {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.banners {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4) 0;
-}
-
-.content {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  display: flex;
+  display: grid;
+  grid-template: "bar bar" 48px "deck notice" auto "deck main" minmax(0, 1fr) / 284px minmax(0, 1fr);
+  height: 100%;
   overflow: hidden;
 }
 
-.panel {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: none;
-  flex-direction: column;
-  overflow: hidden;
+.bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 16px;
 }
 
-.panel:not([hidden]) {
-  display: flex;
+.bar img {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+.space {
+  flex: 1;
+}
+
+.bar > a {
+  min-width: 40px;
+  width: 40px;
+  min-height: 36px;
+  border-radius: 11px;
+  background: none;
+}
+
+.bar > a:hover {
+  background: var(--hollow);
+}
+
+.bar .newVersion {
+  background: var(--strong);
+  color: var(--on-strong);
 }

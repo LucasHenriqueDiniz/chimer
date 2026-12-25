@@ -1,15 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
-import { BACKUPS } from "../../mocks/backups";
 import type { BackupEntry } from "../../types/backup";
-import { clearAppliedPackId } from "./packService";
+import { forgetApplied } from "./packService";
 import { isRunningInTauri } from "./windowsSoundService";
 
 /**
  * Backups of the Windows sound scheme. Inside Tauri these are real: one JSON
  * file per backup under the app data dir, holding the raw registry value of
  * every event a pack apply touched (src-tauri/src/backups.rs). Outside Tauri
- * (`npm run dev` in a browser) there is no registry to snapshot, so the demo
- * list from src/mocks stands in.
+ * (`npm run dev` in a browser) there is no registry to snapshot, so a list in
+ * memory stands in.
  */
 
 interface BackupSummaryDto {
@@ -42,7 +41,7 @@ function labelFor(row: BackupSummaryDto): Pick<BackupEntry, "labelKey" | "labelV
   return {};
 }
 
-let mockBackups: BackupEntry[] = [...BACKUPS];
+let mockBackups: BackupEntry[] = [];
 
 export async function listBackups(): Promise<BackupEntry[]> {
   if (!isRunningInTauri()) return delay([...mockBackups]);
@@ -67,8 +66,8 @@ export async function restoreBackup(
     await delay(undefined, 900);
     const entry = mockBackups.find((b) => b.id === id);
     if (!entry) return { ok: false, message: "error.backupNotFound" };
-    if (!entry.restorable) return { ok: false, message: "error.backupNotRestorable" };
-    clearAppliedPackId();
+    pushBackup({ labelKey: "backups.beforeRestore" });
+    forgetApplied();
     return { ok: true };
   }
 
@@ -78,7 +77,7 @@ export async function restoreBackup(
       label: "Before restoring",
       createdAt: new Date().toISOString(),
     });
-    clearAppliedPackId();
+    forgetApplied();
     return { ok: true };
   } catch (error) {
     return { ok: false, message: String(error) };
@@ -86,6 +85,17 @@ export async function restoreBackup(
 }
 
 /** Demo-only: real backups are written by the Rust side during apply. */
-export function pushBackup(entry: BackupEntry): void {
+export function pushBackup(label: Pick<BackupEntry, "labelKey" | "labelVars">): string {
+  const id = `backup-${mockBackups.length + 1}`;
+  const entry: BackupEntry = {
+    id,
+    createdAt: new Date().toISOString(),
+    ...label,
+    ownSounds: mockBackups.length === 0,
+    eventCount: 71,
+    sizeLabel: "18.4 KB",
+    restorable: true,
+  };
   mockBackups = [entry, ...mockBackups];
+  return id;
 }

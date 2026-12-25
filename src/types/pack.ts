@@ -16,6 +16,8 @@ export interface PackCoverArt {
    * see DESIGN.md.
    */
   imageUrl?: string;
+  /** Drawing on the label of a pack somebody made, by name. See `Sticker`. */
+  sticker?: string;
 }
 
 export interface SoundPack {
@@ -63,12 +65,6 @@ export interface SoundPack {
    * minimising doesn't look like one with a file missing.
    */
   silent?: string[];
-}
-
-export interface PackSummary {
-  pack: SoundPack;
-  soundCount: number;
-  isApplied: boolean;
 }
 
 /**

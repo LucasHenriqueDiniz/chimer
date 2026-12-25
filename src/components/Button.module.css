@@ -2,97 +2,80 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: 9px;
+  flex: none;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 18px;
   border-radius: var(--radius-md);
-  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
   text-decoration: none;
-  font: var(--text-sm);
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background-color var(--motion-fast) var(--ease-standard),
-    border-color var(--motion-fast) var(--ease-standard),
-    color var(--motion-fast) var(--ease-standard);
+  transition: transform 0.1s, box-shadow 0.1s, background-color 0.12s;
+}
+
+.square {
+  width: var(--touch);
+  padding: 0;
 }
 
 .button:disabled {
   opacity: 0.5;
 }
 
-.sm {
-  height: var(--control-sm);
-  padding: 0 var(--space-3);
+.soft {
+  background: var(--hollow);
+  color: inherit;
 }
 
-.md {
-  height: var(--control-md);
-  padding: 0 var(--space-4);
+.soft:hover:not(:disabled) {
+  background: var(--hollow-hover);
 }
 
-.lg {
-  height: var(--control-lg);
-  padding: 0 var(--space-5);
-  font: var(--text-md);
-  font-weight: 500;
+.strong {
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
-.primary {
-  background: var(--accent);
-  color: var(--text-on-accent);
+.strong:hover:not(:disabled) {
+  filter: brightness(1.25);
 }
 
-.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+.go,
+.sun {
+  border-radius: var(--radius-lg);
+  font-weight: 800;
 }
 
-.primary:active:not(:disabled) {
-  background: var(--accent-active);
+.go {
+  min-height: 58px;
+  padding: 0 26px;
+  background: var(--red);
+  color: #fff;
+  font-size: 18px;
+  box-shadow: 0 6px 0 var(--red-deep);
 }
 
-.secondary {
-  background: var(--surface-panel);
-  border-color: var(--border-default);
-  color: var(--text-primary);
+.sun {
+  min-height: 50px;
+  background: var(--sun);
+  color: var(--ink);
+  font-size: 16px;
+  box-shadow: 0 5px 0 var(--sun-deep);
 }
 
-.secondary:hover:not(:disabled) {
-  background: var(--surface-hover);
-  border-color: var(--border-strong);
+.go:hover:not(:disabled),
+.sun:hover:not(:disabled) {
+  filter: brightness(1.08);
 }
 
-.secondary:active:not(:disabled) {
-  background: var(--surface-pressed);
+.go:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--red-deep);
 }
 
-.ghost {
-  background: transparent;
-  color: var(--text-secondary);
-}
-
-.ghost:hover:not(:disabled) {
-  background: var(--surface-hover);
-  color: var(--text-primary);
-}
-
-.ghost:active:not(:disabled) {
-  background: var(--surface-pressed);
-}
-
-.danger {
-  background: var(--danger-soft);
-  color: var(--danger);
-  border-color: transparent;
-}
-
-.danger:hover:not(:disabled) {
-  filter: brightness(0.96);
-}
-
-.spinnerIcon {
-  animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.sun:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--sun-deep);
 }

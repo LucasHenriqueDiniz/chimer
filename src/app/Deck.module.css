@@ -1,0 +1,175 @@
+.deck {
+  grid-area: deck;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 0 14px 14px;
+  padding: 18px 20px 16px;
+  border-radius: var(--radius-xl);
+  background: var(--deck);
+  color: var(--on-deck);
+  box-shadow: inset 0 -10px 0 rgb(0 0 0 / 0.3);
+  --hollow: var(--deck-hollow);
+  --hollow-hover: var(--deck-hover);
+}
+
+.tag {
+  color: var(--sun);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.slot {
+  flex: none;
+  position: relative;
+  width: 214px;
+  margin: 14px auto 0;
+}
+
+.inside {
+  height: 160px;
+  padding: 0 6px;
+  overflow: hidden;
+}
+
+.inside > * {
+  animation: insert 0.5s cubic-bezier(0.5, 0, 0.3, 1.25);
+}
+
+@keyframes insert {
+  0% {
+    transform: translateY(-120%);
+  }
+  70% {
+    transform: translateY(6px);
+  }
+}
+
+.lip {
+  position: relative;
+  height: 30px;
+  margin: 0 -14px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0f0818;
+  box-shadow: inset 0 5px 0 #000, 0 5px 0 rgb(255 255 255 / 0.12);
+}
+
+.lip i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 6px;
+  background: var(--glow);
+  box-shadow: 0 0 14px 2px var(--glow);
+  transition: width 0.2s;
+}
+
+.loading .lip i {
+  background: var(--sun);
+  box-shadow: 0 0 14px 2px var(--sun);
+}
+
+.deck h2 {
+  display: -webkit-box;
+  flex: none;
+  margin-top: 18px;
+  overflow: hidden;
+  font-size: 25px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.about {
+  min-height: 22px;
+  margin-top: 3px;
+  font-size: 15px;
+  line-height: 1.3;
+  opacity: 0.88;
+}
+
+.meter {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  flex: 0 1 62px;
+  min-height: 0;
+  margin: 12px 0 18px;
+}
+
+.meter i {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: #5b4684;
+}
+
+.loud .meter i {
+  background: linear-gradient(#f0452f, #ffc94d 40%, #7dff8f) 0 100% / 100% 62px;
+  animation: dance 0.5s ease-in-out infinite alternate;
+}
+
+.loud .meter i:nth-child(odd) {
+  animation-delay: -0.33s;
+}
+
+.loud .meter i:nth-child(3n) {
+  animation-duration: 0.37s;
+}
+
+.loud .meter i:nth-child(4n + 1) {
+  animation-duration: 0.61s;
+  animation-delay: -0.2s;
+}
+
+@keyframes dance {
+  to {
+    height: 100%;
+  }
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.places {
+  display: grid;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.places button {
+  min-height: var(--touch);
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  background: var(--deck-hollow);
+  font-weight: 700;
+  text-align: left;
+}
+
+.places button:hover {
+  background: var(--deck-hover);
+}
+
+.places button[aria-current] {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+@media (max-height: 730px) {
+  .meter {
+    visibility: hidden;
+    flex-basis: 0;
+    margin: 6px 0;
+  }
+
+  .slot {
+    width: 146px;
+  }
+
+  .inside {
+    height: 106px;
+  }
+}

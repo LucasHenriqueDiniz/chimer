@@ -28,14 +28,6 @@ export const APPLY_PHASE_KEY: Record<ApplyPhase, string> = {
   complete: "apply.phase.complete",
 };
 
-export interface ApplySummary {
-  packName: string;
-  totalEvents: number;
-  usingPackSound: number;
-  usingWindowsDefault: number;
-  disabled: number;
-}
-
 export interface ApplyProgressState {
   phase: ApplyPhase;
   /** 0-1 progress within the current phase. */
@@ -43,7 +35,8 @@ export interface ApplyProgressState {
 }
 
 export type ApplyOutcome =
-  | { status: "success"; appliedCount: number }
+  /** `backupId`: what was there before, for taking it back. */
+  | { status: "success"; appliedCount: number; backupId: string }
   | { status: "recoverable-error"; message: string; detail?: string }
   /** `changed`: the sounds were written, so "nothing changed" would be a lie. */
   | { status: "unrecoverable-error"; message: string; detail?: string; changed?: boolean };

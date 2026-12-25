@@ -171,6 +171,23 @@ pub fn import(packs_dir: &Path, source: &Path) -> Result<PathBuf, AppError> {
     Ok(dest)
 }
 
+/// What is in a sound the person picked, or in the last copy made of it when
+/// the original is gone: a square that still plays in Windows should still be
+/// heard here.
+pub fn read(packs_dir: &Path, source: &Path) -> Result<Vec<u8>, AppError> {
+    let copy = || {
+        let origin = tag(source.to_string_lossy().to_lowercase().bytes());
+        last_copy(&packs_dir.join("custom"), &origin, source.file_name()?)
+    };
+    let path = if source.exists() {
+        source.to_path_buf()
+    } else {
+        copy().ok_or_else(|| AppError::file_missing(source))?
+    };
+    check(&path)?;
+    std::fs::read(&path).map_err(|e| AppError::disk(&e))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -249,6 +266,21 @@ mod tests {
         std::fs::remove_file(&source).expect("remove");
         assert_eq!(import(&packs, &source).expect("still there"), copy);
         assert_eq!(std::fs::read(&copy).expect("read"), wav());
+        assert_eq!(read(&packs, &source), Ok(wav()));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn only_sounds_are_read() {
+        let dir = folder("read");
+        let packs = dir.join("packs");
+        let (sound, letter) = (dir.join("som.wav"), dir.join("carta.wav"));
+        std::fs::write(&sound, wav()).expect("write");
+        std::fs::write(&letter, b"RIFF, but only a letter that starts like a sound").expect("write");
+        assert_eq!(read(&packs, &sound), Ok(wav()));
+        let refused = |path: &Path| read(&packs, path).expect_err("should be refused").code;
+        assert_eq!(refused(&letter), "not-wav");
+        assert_eq!(refused(&dir.join("nada.wav")), "file-missing");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

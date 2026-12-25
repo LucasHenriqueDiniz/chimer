@@ -1,98 +1,52 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useT } from "../i18n";
+import { Button } from "./Button";
+import { CloseIcon } from "./icons/icons";
 import styles from "./Dialog.module.css";
 
 interface DialogProps {
-  open: boolean;
   title: string;
-  description?: string;
   onClose: () => void;
-  children: ReactNode;
+  /** A picture across the top, behind nothing. */
+  scene?: ReactNode;
   footer?: ReactNode;
-  /** Prevents Esc/backdrop dismissal while a native operation is in flight. */
-  preventDismiss?: boolean;
-  size?: "md" | "lg";
+  children?: ReactNode;
 }
 
 /**
- * Uses the native <dialog> element: free focus trap, native Esc handling
- * (via the "cancel" event) and correct accessibility semantics.
+ * Render it only while it is open. The native element brings what is hard to get
+ * right by hand: focus stays inside, Esc closes, and it goes back to where it was.
  */
-export function Dialog({
-  open,
-  title,
-  description,
-  onClose,
-  children,
-  footer,
-  preventDismiss = false,
-  size = "md",
-}: DialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const lastFocused = useRef<HTMLElement | null>(null);
-  // Several dialogs stay in the page while closed. With one fixed id a screen
-  // reader announced "Apply Windows XP" as "Restore this backup?".
+export function Dialog({ title, onClose, scene, footer, children }: DialogProps) {
+  const t = useT();
   const id = useId();
+  const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const dialog = ref.current;
-    if (!dialog) return;
-
-    if (open && !dialog.open) {
-      lastFocused.current = document.activeElement as HTMLElement | null;
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-
-    const handleCancel = (event: Event) => {
-      if (preventDismiss) {
-        event.preventDefault();
-        return;
-      }
-      onClose();
-    };
-    const handleClose = () => {
-      lastFocused.current?.focus();
-    };
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (preventDismiss) return;
-      if (event.target === dialog) onClose();
-    };
-
-    dialog.addEventListener("cancel", handleCancel);
-    dialog.addEventListener("close", handleClose);
-    dialog.addEventListener("click", handleBackdropClick);
-    return () => {
-      dialog.removeEventListener("cancel", handleCancel);
-      dialog.removeEventListener("close", handleClose);
-      dialog.removeEventListener("click", handleBackdropClick);
-    };
-  }, [onClose, preventDismiss]);
+    dialog?.showModal();
+    // Closing it, rather than only dropping it, is what gives the focus back.
+    return () => dialog?.close();
+  }, []);
 
   return (
     <dialog
       ref={ref}
-      className={[styles.dialog, styles[size]].join(" ")}
-      aria-labelledby={`${id}-title`}
-      aria-describedby={description ? `${id}-description` : undefined}
+      className={styles.dialog}
+      aria-labelledby={id}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => event.target === ref.current && onClose()}
     >
-      <div className={styles.content}>
+      <div className={styles.sheet}>
+        {scene && <div className={styles.scene}>{scene}</div>}
         <header className={styles.header}>
-          <h2 id={`${id}-title`} className={styles.title}>
-            {title}
-          </h2>
-          {description && (
-            <p id={`${id}-description`} className={styles.description}>
-              {description}
-            </p>
-          )}
+          <h2 id={id}>{title}</h2>
+          <Button icon={<CloseIcon />} aria-label={t("common.close")} onClick={onClose} />
         </header>
-        <div className={styles.body}>{children}</div>
+        {children && <div className={styles.body}>{children}</div>}
         {footer && <footer className={styles.footer}>{footer}</footer>}
       </div>
     </dialog>

@@ -1,0 +1,62 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 92px;
+  padding: 10px 14px 10px 12px;
+  border-radius: 24px;
+  background: var(--panel);
+}
+
+.chip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: var(--face);
+  --hole: var(--face);
+  color: #fff;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+.words h2 {
+  font-size: 19px;
+}
+
+.words p {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.words p:first-of-type {
+  margin-top: 3px;
+}
+
+.holds {
+  font-weight: 700;
+}
+
+.failed {
+  color: var(--red);
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .failed {
+  color: #ff9d8c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .failed {
+    color: #ff9d8c;
+  }
+}
