@@ -1,0 +1,4370 @@
+{
+  "generatedAt": "2026-12-25T15:04:08.864Z",
+  "packs": [
+    {
+      "id": "win10",
+      "name": "Windows 10",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2015,
+      "description": "Esquema de sons original do Windows 10.",
+      "cover": {
+        "gradientFrom": "#41adc8",
+        "gradientTo": "#1c365f",
+        "glyph": "W1",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Gráfico de marca oficial do Windows 10 (Microsoft) — uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Windows Background.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.IM"
+          },
+          "fileName": "Windows Notify Messaging.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Reminder"
+          },
+          "fileName": "Windows Notify Calendar.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Mail"
+          },
+          "fileName": "Windows Notify Email.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Background.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Background.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Foreground.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Background.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Foreground.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify System Generic.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.SMS"
+          },
+          "fileName": "Windows Notify Messaging.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.systemDefault",
+      "descriptionVars": {
+        "system": "Windows 10"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.msBrandGraphic",
+      "imageCreditVars": {
+        "system": "Windows 10"
+      }
+    },
+    {
+      "id": "win98",
+      "name": "Windows 98",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 1998,
+      "description": "Esquema de sons original do Windows 98.",
+      "cover": {
+        "gradientFrom": "#4173c8",
+        "gradientTo": "#1e1c5f",
+        "glyph": "W9",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som reais extraídos de uma instalação do Windows 98, via archive.org (item \"microsoft-windows-98-second-edition-oem-x05-29232\") · Tela de logo oficial do Windows 98 (Microsoft) — uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows 98 Logoff.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Windows 98 Chord.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows 98 Chord.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows 98 Ding.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows 98 Chord.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "Windows 98 Chord.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Windows 98 Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Mail"
+          },
+          "fileName": "notify.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows 98 Navigation Start.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.systemDefault",
+      "descriptionVars": {
+        "system": "Windows 98"
+      },
+      "audioCreditKey": "credit.audio.realInstall",
+      "audioCreditVars": {
+        "system": "Windows 98",
+        "item": "microsoft-windows-98-second-edition-oem-x05-29232"
+      },
+      "imageCreditKey": "credit.image.msLogoScreen",
+      "imageCreditVars": {
+        "system": "Windows 98"
+      },
+      "silent": [
+        "MenuCommand",
+        "Open",
+        "Close",
+        "Minimize",
+        "Maximize",
+        "RestoreUp",
+        "RestoreDown"
+      ]
+    },
+    {
+      "id": "win98-plus",
+      "name": "Windows 98 Plus!",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 1998,
+      "description": "Esquema oficial \"Windows 98\", um dos temas de som incluídos no Windows 98.",
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Windows 98",
+        "system": "Windows 98"
+      },
+      "cover": {
+        "gradientFrom": "#6a2f86",
+        "gradientTo": "#3a1f63",
+        "glyph": "9+",
+        "imageUrl": "cover.jpg"
+      },
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "exit.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "ding.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "chimes.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "chord.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "question.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "AppGPFault"
+          },
+          "fileName": "error.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "menu.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuPopup"
+          },
+          "fileName": "popup.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Maximize"
+          },
+          "fileName": "maximize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "restore-down.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "restore-up.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "notify.wav"
+        }
+      ],
+      "audioCreditKey": "credit.audio.realInstall",
+      "audioCreditVars": {
+        "system": "Windows 98",
+        "item": "Microsoft_Windows-98-System-Sounds"
+      },
+      "sourceCredit": "Arquivos de som reais extraídos de uma instalação do Windows 98, via archive.org (item \"Microsoft_Windows-98-System-Sounds\")"
+    },
+    {
+      "id": "win95",
+      "name": "Windows 95",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 1995,
+      "description": "Esquema de sons original do Windows 95.",
+      "descriptionKey": "packDesc.systemDefault",
+      "descriptionVars": {
+        "system": "Windows 95"
+      },
+      "cover": {
+        "gradientFrom": "#2f8f8a",
+        "gradientTo": "#12403e",
+        "glyph": "W9",
+        "imageUrl": "cover.jpg"
+      },
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "The Microsoft Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Tada.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Ding.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Chord.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Chord.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Chord.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "Chord.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Ding.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Mail"
+          },
+          "fileName": "Ding.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Ding.wav"
+        }
+      ],
+      "audioCreditKey": "credit.audio.realInstall",
+      "audioCreditVars": {
+        "system": "Windows 95",
+        "item": "win-95-osr-2"
+      },
+      "sourceCredit": "Arquivos de som reais extraídos de uma instalação do Windows 95, via archive.org (item \"win-95-osr-2\")",
+      "silent": [
+        "MenuCommand",
+        "Open",
+        "Close",
+        "Minimize",
+        "Maximize",
+        "RestoreUp",
+        "RestoreDown"
+      ]
+    },
+    {
+      "id": "xp-real",
+      "name": "Windows XP",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2001,
+      "description": "Esquema de sons original do Windows XP.",
+      "cover": {
+        "gradientFrom": "#4180c8",
+        "gradientTo": "#1c205f",
+        "glyph": "WX",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Papel de parede e logo oficiais do Windows XP (Microsoft) — uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows XP Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows XP Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows XP Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows XP Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows XP Ding.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows XP Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows XP Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows XP Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows XP Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows XP Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows XP Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Windows XP Menu Command.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Windows XP Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows XP Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Windows XP Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Windows XP Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Windows XP Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Windows XP Error.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Mail"
+          },
+          "fileName": "Windows XP Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows XP Start.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.systemDefault",
+      "descriptionVars": {
+        "system": "Windows XP"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.msWallpaperLogo",
+      "imageCreditVars": {
+        "system": "Windows XP"
+      }
+    },
+    {
+      "id": "win8",
+      "name": "Windows 8",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2012,
+      "description": "Esquema de sons original do Windows 8.",
+      "cover": {
+        "gradientFrom": "#41c8c3",
+        "gradientTo": "#1c465f",
+        "glyph": "W8",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Tela de marca oficial do Windows 8 (Microsoft) — uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Windows Background.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.IM"
+          },
+          "fileName": "Windows Notify Messaging.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Reminder"
+          },
+          "fileName": "Windows Notify Calendar.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Mail"
+          },
+          "fileName": "Windows Notify Email.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Background.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Background.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Foreground.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Background.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Foreground.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify System Generic.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.SMS"
+          },
+          "fileName": "Windows Notify Messaging.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.systemDefault",
+      "descriptionVars": {
+        "system": "Windows 8"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.msBrandScreen",
+      "imageCreditVars": {
+        "system": "Windows 8"
+      }
+    },
+    {
+      "id": "win7",
+      "name": "Windows 7",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema de sons original do Windows 7.",
+      "cover": {
+        "gradientFrom": "#4190c8",
+        "gradientTo": "#1c285f",
+        "glyph": "W7",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som reais extraídos de uma instalação do Windows 7 Professional x64 SP1, via archive.org (item \"windows-7-windows-media-Default-Sound\"). · Tela de marca oficial do Windows 7 (Microsoft) — uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Ding.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Windows Menu Command.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Windows Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Windows Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Windows Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Windows Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Windows Error.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Mail"
+          },
+          "fileName": "Windows Notify.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.systemDefault",
+      "descriptionVars": {
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.realInstall",
+      "audioCreditVars": {
+        "system": "Windows 7 Professional x64 SP1",
+        "item": "windows-7-windows-media-Default-Sound"
+      },
+      "imageCreditKey": "credit.image.msBrandScreen",
+      "imageCreditVars": {
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "vista",
+      "name": "Windows Vista",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2006,
+      "description": "Esquema de sons original do Windows Vista.",
+      "cover": {
+        "gradientFrom": "#416ec8",
+        "gradientTo": "#201c5f",
+        "glyph": "Vi",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som reais extraídos de uma instalação do Windows Vista (item archive.org \"WindowsVista.InboxMedium.SoundScheme\") · Tela de marca oficial do Windows Vista (Microsoft) — uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Ding.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Windows Menu Command.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Windows Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Windows Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Windows Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Windows Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Windows Error.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Mail"
+          },
+          "fileName": "Windows Notify.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.systemDefault",
+      "descriptionVars": {
+        "system": "Windows Vista"
+      },
+      "audioCreditKey": "credit.audio.realInstall",
+      "audioCreditVars": {
+        "system": "Windows Vista",
+        "item": "WindowsVista.InboxMedium.SoundScheme"
+      },
+      "imageCreditKey": "credit.image.msBrandScreen",
+      "imageCreditVars": {
+        "system": "Windows Vista"
+      }
+    },
+    {
+      "id": "win7-afternoon",
+      "name": "Afternoon",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Afternoon\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#4190c8",
+        "gradientTo": "#1c285f",
+        "glyph": "A",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Rui Marinho via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Afternoon",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplashLogo",
+      "imageCreditVars": {
+        "author": "Rui Marinho",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-calligraphy",
+      "name": "Calligraphy",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Calligraphy\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41afc8",
+        "gradientTo": "#1c385f",
+        "glyph": "C",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Yifeng Lu via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Calligraphy",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplashLogo",
+      "imageCreditVars": {
+        "author": "Yifeng Lu",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-characters",
+      "name": "Characters",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Characters\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#4194c8",
+        "gradientTo": "#1c2a5f",
+        "glyph": "C",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Render 3D de origem não identificada, via Reddit — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Characters",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.renderUnidentifiedLogo",
+      "imageCreditVars": {
+        "via": "Reddit",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-cityscape",
+      "name": "Cityscape",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Cityscape\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41a4c8",
+        "gradientTo": "#1c325f",
+        "glyph": "C",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Julien Maculan via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Cityscape",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplashLogo",
+      "imageCreditVars": {
+        "author": "Julien Maculan",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-delta",
+      "name": "Delta",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Delta\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41bdc8",
+        "gradientTo": "#1c3e5f",
+        "glyph": "D",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Arte oficial da embalagem do Windows 7 Delta Extras Pack (Microsoft) — uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Delta",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.msPackaging",
+      "imageCreditVars": {
+        "name": "Windows 7 Delta Extras Pack"
+      }
+    },
+    {
+      "id": "win7-festival",
+      "name": "Festival",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Festival\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41bdc8",
+        "gradientTo": "#1c3e5f",
+        "glyph": "F",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de origem não identificada, via TechTudo/Globo — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Festival",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.photoUnidentifiedLogo",
+      "imageCreditVars": {
+        "via": "TechTudo/Globo",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-garden",
+      "name": "Garden",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Garden\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41a0c8",
+        "gradientTo": "#1c305f",
+        "glyph": "G",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Annie Spratt via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Garden",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplashLogo",
+      "imageCreditVars": {
+        "author": "Annie Spratt",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-heritage",
+      "name": "Heritage",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Heritage\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41adc8",
+        "gradientTo": "#1c365f",
+        "glyph": "H",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto pessoal do autor do projeto (ponte de dezessete arcos, Palácio de Verão) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Heritage",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.authorPhotoLogo",
+      "imageCreditVars": {
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-landscape",
+      "name": "Landscape",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Landscape\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41a4c8",
+        "gradientTo": "#1c325f",
+        "glyph": "L",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Mohammed Shonar via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Landscape",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplashLogo",
+      "imageCreditVars": {
+        "author": "Mohammed Shonar",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-quirky",
+      "name": "Quirky",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Quirky\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#416ec8",
+        "gradientTo": "#201c5f",
+        "glyph": "Q",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Karla Vidal via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Quirky",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplashLogo",
+      "imageCreditVars": {
+        "author": "Karla Vidal",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-raga",
+      "name": "Raga",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Raga\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41a9c8",
+        "gradientTo": "#1c345f",
+        "glyph": "R",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Gowtham AGM via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Raga",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplashLogo",
+      "imageCreditVars": {
+        "author": "Gowtham AGM",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-savanna",
+      "name": "Savanna",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Savanna\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41bdc8",
+        "gradientTo": "#1c3e5f",
+        "glyph": "S",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Justin Lane via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Savanna",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplashLogo",
+      "imageCreditVars": {
+        "author": "Justin Lane",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "win7-sonata",
+      "name": "Sonata",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2009,
+      "description": "Esquema oficial \"Sonata\", um dos temas de som incluídos no Windows 7.",
+      "cover": {
+        "gradientFrom": "#41b4c8",
+        "gradientTo": "#1c3a5f",
+        "glyph": "S",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Johannes Plenio via Unsplash (Unsplash License, uso livre) — logo do Windows 7 adicionada por composição, uso da marca não coberto por licença livre.",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Sonata",
+        "system": "Windows 7"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplashLogo",
+      "imageCreditVars": {
+        "author": "Johannes Plenio",
+        "system": "Windows 7"
+      }
+    },
+    {
+      "id": "plus95-jungle",
+      "name": "Jungle",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 1995,
+      "description": "Tema \"Jungle\" do Microsoft Plus! para Windows 95.",
+      "cover": {
+        "gradientFrom": "#c87541",
+        "gradientTo": "#5f501c",
+        "glyph": "J",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Geio Tischler via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Jungle Asterisk.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Close"
+          },
+          "fileName": "Jungle Close.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Jungle Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Jungle Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Jungle Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Maximize"
+          },
+          "fileName": "Jungle Maximize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Jungle Menu Command.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Jungle Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Open"
+          },
+          "fileName": "Jungle Open.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "Jungle Question.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Jungle Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Jungle Restore Down.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Jungle Restore Up.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Jungle Windows Exit.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Jungle Windows Start.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.plusTheme",
+      "descriptionVars": {
+        "theme": "Jungle",
+        "system": "Windows 95"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "Geio Tischler"
+      }
+    },
+    {
+      "id": "plus95-musica",
+      "name": "Musica",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 1995,
+      "description": "Tema \"Musica\" do Microsoft Plus! para Windows 95.",
+      "cover": {
+        "gradientFrom": "#c88541",
+        "gradientTo": "#5f581c",
+        "glyph": "M",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Gabriel Lerner via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Musica Asterisk.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Close"
+          },
+          "fileName": "Musica Close.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Musica Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Musica Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Musica Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Maximize"
+          },
+          "fileName": "Musica Maximize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Musica Menu Command.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Musica Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Open"
+          },
+          "fileName": "Musica Open.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "Musica Question.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Musica Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Musica Restore Down.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Musica Restore Up.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Musica Windows Exit.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Musica Windows Start.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.plusTheme",
+      "descriptionVars": {
+        "theme": "Musica",
+        "system": "Windows 95"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "Gabriel Lerner"
+      }
+    },
+    {
+      "id": "plus95-robotz",
+      "name": "Robotz",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 1995,
+      "description": "Tema \"Robotz\" do Microsoft Plus! para Windows 95.",
+      "cover": {
+        "gradientFrom": "#c85841",
+        "gradientTo": "#5f421c",
+        "glyph": "R",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Emilipothèse via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Robotz Asterisk.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Close"
+          },
+          "fileName": "Robotz Close.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Robotz Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Robotz Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Robotz Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Maximize"
+          },
+          "fileName": "Robotz Maximize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Robotz Menu Command.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Robotz Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Open"
+          },
+          "fileName": "Robotz Open.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "Robotz Question.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Robotz Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Robotz Restore Down.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Robotz Restore Up.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Robotz Windows Exit.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Robotz Windows Start.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.plusTheme",
+      "descriptionVars": {
+        "theme": "Robotz",
+        "system": "Windows 95"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "Emilipothèse"
+      }
+    },
+    {
+      "id": "plus95-utopia",
+      "name": "Utopia",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 1995,
+      "description": "Tema \"Utopia\" do Microsoft Plus! para Windows 95.",
+      "cover": {
+        "gradientFrom": "#c87c41",
+        "gradientTo": "#5f541c",
+        "glyph": "U",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Jivan Garcha via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Utopia Asterisk.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Close"
+          },
+          "fileName": "Utopia Close.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Utopia Critical Stop.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Utopia Default.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Utopia Exclamation.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Maximize"
+          },
+          "fileName": "Utopia Maximize.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Utopia Menu Command.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Utopia Minimize.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Open"
+          },
+          "fileName": "Utopia Open.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "Utopia Question.WAV"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Utopia Recycle.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Utopia Restore Down.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Utopia Restore Up.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Utopia Windows Exit.WAV"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Utopia Windows Start.WAV"
+        }
+      ],
+      "descriptionKey": "packDesc.plusTheme",
+      "descriptionVars": {
+        "theme": "Utopia",
+        "system": "Windows 95"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "Jivan Garcha"
+      }
+    },
+    {
+      "id": "vista-glass",
+      "name": "Glass",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2006,
+      "description": "Esquema oficial \"Glass\", um dos temas de som incluídos no Windows Vista.",
+      "cover": {
+        "gradientFrom": "#414ac8",
+        "gradientTo": "#321c5f",
+        "glyph": "G",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de A. C. via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "chimes.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "chord.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "ding.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "start.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Windows Menu Command.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Windows Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Glass",
+        "system": "Windows Vista"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "A. C."
+      }
+    },
+    {
+      "id": "vista-pearl",
+      "name": "Pearl",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2006,
+      "description": "Esquema oficial \"Pearl\", um dos temas de som incluídos no Windows Vista.",
+      "cover": {
+        "gradientFrom": "#4158c8",
+        "gradientTo": "#2b1c5f",
+        "glyph": "P",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Rick Rothenberg via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon Sound.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Windows Menu Command.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Windows Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Windows Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Windows Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Windows Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Pearl",
+        "system": "Windows Vista"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "Rick Rothenberg"
+      }
+    },
+    {
+      "id": "vista-tinker",
+      "name": "Tinker",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2006,
+      "description": "Esquema oficial \"Tinker\", um dos temas de som incluídos no Windows Vista.",
+      "cover": {
+        "gradientFrom": "#4155c8",
+        "gradientTo": "#2c1c5f",
+        "glyph": "T",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Tim Mossholder via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "BlockedPopup"
+          },
+          "fileName": "Windows Balloon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "CriticalBatteryAlarm"
+          },
+          "fileName": "Windows Battery Critical.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "LowBatteryAlarm"
+          },
+          "fileName": "Windows Battery Low.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Windows Critical Stop.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Windows Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Windows Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceFail"
+          },
+          "fileName": "Windows Hardware Fail.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceConnect"
+          },
+          "fileName": "Windows Hardware Insert.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "DeviceDisconnect"
+          },
+          "fileName": "Windows Hardware Remove.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Windows Logoff.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Windows Logon.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Windows Menu Command.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Windows Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "Navigating"
+          },
+          "fileName": "Windows Navigation Start.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Notification.Default"
+          },
+          "fileName": "Windows Notify.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Windows Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Windows Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Windows Restore.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsUAC"
+          },
+          "fileName": "Windows User Account Control.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.bundledTheme",
+      "descriptionVars": {
+        "theme": "Tinker",
+        "system": "Windows Vista"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "Tim Mossholder"
+      }
+    },
+    {
+      "id": "plusxp-aquarium",
+      "name": "Aquarium",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2001,
+      "description": "Tema \"Aquarium\" do Microsoft Plus! para Windows XP.",
+      "cover": {
+        "gradientFrom": "#c8ab41",
+        "gradientTo": "#535f1c",
+        "glyph": "A",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de J Cruikshank via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Aquarium Asterisk.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Close"
+          },
+          "fileName": "Aquarium Close.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Aquarium Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Aquarium Error.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Aquarium Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Maximize"
+          },
+          "fileName": "Aquarium Maximize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Aquarium MenuCMD.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Aquarium Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Open"
+          },
+          "fileName": "Aquarium Open.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "Aquarium Question.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Aquarium Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Aquarium RestoreDown.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Aquarium RestoreUp.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Aquarium SysExit.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Aquarium SysStart.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.plusTheme",
+      "descriptionVars": {
+        "theme": "Aquarium",
+        "system": "Windows XP"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "J Cruikshank"
+      }
+    },
+    {
+      "id": "plusxp-davinci",
+      "name": "daVinci",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2001,
+      "description": "Tema \"daVinci\" do Microsoft Plus! para Windows XP.",
+      "cover": {
+        "gradientFrom": "#c8bf41",
+        "gradientTo": "#485f1c",
+        "glyph": "D",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Reprodução do Art Institute of Chicago via Unsplash (domínio público)",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "daVinci Asterisk.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Close"
+          },
+          "fileName": "daVinci Close.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "daVinci Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "daVinci Error.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "daVinci Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Maximize"
+          },
+          "fileName": "daVinci Maximize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "daVinci MenuCMD.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "daVinci Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Open"
+          },
+          "fileName": "daVinci Open.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "daVinci Question.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "daVinci Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "daVinci RestoreDown.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "daVinci RestoreUp.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "daVinci SysExit.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "daVinci SysStart.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.plusTheme",
+      "descriptionVars": {
+        "theme": "daVinci",
+        "system": "Windows XP"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.museumPublicDomain",
+      "imageCreditVars": {}
+    },
+    {
+      "id": "plusxp-nature",
+      "name": "Nature",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2001,
+      "description": "Tema \"Nature\" do Microsoft Plus! para Windows XP.",
+      "cover": {
+        "gradientFrom": "#c8a241",
+        "gradientTo": "#575f1c",
+        "glyph": "N",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Geranimo via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Nature Asterisk.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Close"
+          },
+          "fileName": "Nature Close.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Nature Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Nature Error.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Nature Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Maximize"
+          },
+          "fileName": "Nature Maximize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Nature MenuCMD.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Nature Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Open"
+          },
+          "fileName": "Nature Open.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "Nature Question.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Nature Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Nature RestoreDown.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Nature RestoreUp.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Nature SysExit.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Nature SysStart.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.plusTheme",
+      "descriptionVars": {
+        "theme": "Nature",
+        "system": "Windows XP"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "Geranimo"
+      }
+    },
+    {
+      "id": "plusxp-space",
+      "name": "Space",
+      "author": "Microsoft",
+      "origin": "microsoft",
+      "releaseYear": 2001,
+      "description": "Tema \"Space\" do Microsoft Plus! para Windows XP.",
+      "cover": {
+        "gradientFrom": "#c8a041",
+        "gradientTo": "#585f1c",
+        "glyph": "S",
+        "imageUrl": "cover.jpg"
+      },
+      "sourceCredit": "Arquivos de som via https://lelegofrog.github.io/wav.html · Foto de Aron Visuals via Unsplash (Unsplash License, uso livre)",
+      "files": [
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemAsterisk"
+          },
+          "fileName": "Space Asterisk.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Close"
+          },
+          "fileName": "Space Close.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": ".Default"
+          },
+          "fileName": "Space Default.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemHand"
+          },
+          "fileName": "Space Error.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemExclamation"
+          },
+          "fileName": "Space Exclamation.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Maximize"
+          },
+          "fileName": "Space Maximize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "MenuCommand"
+          },
+          "fileName": "Space MenuCMD.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Minimize"
+          },
+          "fileName": "Space Minimize.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "Open"
+          },
+          "fileName": "Space Open.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "SystemQuestion"
+          },
+          "fileName": "Space Question.wav"
+        },
+        {
+          "eventId": {
+            "app": "Explorer",
+            "event": "EmptyRecycleBin"
+          },
+          "fileName": "Space Recycle.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreDown"
+          },
+          "fileName": "Space RestoreDown.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "RestoreUp"
+          },
+          "fileName": "Space RestoreUp.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogoff"
+          },
+          "fileName": "Space SysExit.wav"
+        },
+        {
+          "eventId": {
+            "app": ".Default",
+            "event": "WindowsLogon"
+          },
+          "fileName": "Space SysStart.wav"
+        }
+      ],
+      "descriptionKey": "packDesc.plusTheme",
+      "descriptionVars": {
+        "theme": "Space",
+        "system": "Windows XP"
+      },
+      "audioCreditKey": "credit.audio.fanArchive",
+      "audioCreditVars": {
+        "url": "https://lelegofrog.github.io/wav.html"
+      },
+      "imageCreditKey": "credit.image.unsplash",
+      "imageCreditVars": {
+        "author": "Aron Visuals"
+      }
+    }
+  ]
+}

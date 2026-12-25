@@ -215,6 +215,26 @@ const run = {
     putBack(); console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO PASSOU'}`);
   },
 
+  // The catalog about to be published, on a version already out: every changed pack is heard, applied and taken back.
+  async catalog(setup) {
+    if (!fs.existsSync(STATE)) stop('rode "before" primeiro'); say('catalogo novo'); await install(setup); const start = currents(); await launch();
+    const next = fs.readFileSync(process.env.CHIMER_CATALOG, 'utf8'), packs = JSON.parse(next).packs;
+    await p.route('**/catalog.json*', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: next })); await p.reload(); await p.waitForTimeout(4000);
+    want('pacotes na tela', (await p.locator('[aria-label*=" sounds"]').count()) >= packs.length, [await p.locator('[aria-label*=" sounds"]').count(), packs.length]); await shot('catalogo-1');
+    for (const id of ['win95', 'win98', 'win98-plus', 'xp-real', 'vista', 'win7', 'win8', 'win10']) {
+      const pack = packs.find((x) => x.id === id); say(pack.name);
+      const mute = await p.evaluate(async ([base, files]) => { const c = new AudioContext(), bad = []; for (const f of files) try { const r = await fetch(base + encodeURIComponent(f)); const a = await c.decodeAudioData(await r.arrayBuffer()); if (!a.getChannelData(0).some((v) => Math.abs(v) > 0.003)) bad.push(f + ' mudo'); } catch (e) { bad.push(f + ' ' + e); } return bad; }, [`https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/${id}/`, [...new Set(pack.files.map((f) => f.fileName))]]);
+      want('todos os sons tocam no programa', mute.length === 0, mute);
+      await p.locator('#panel-library input').first().fill(pack.name).catch(() => {}); await p.waitForTimeout(300); fact('tela', await applyPack(pack.name)); const now = currents();
+      const wrong = pack.files.filter((f) => { const k = `${f.eventId.app}\\${f.eventId.event}`; return k in now && !now[k].endsWith(`\\packs\\${id}\\${f.fileName}`); }).map((f) => [f.eventId.event, now[`${f.eventId.app}\\${f.eventId.event}`]]);
+      want('cada evento com o som da lista', using(now).length > 5 && wrong.length === 0, wrong.length ? wrong : using(now).length); want('todo arquivo existe e e WAV', using(now).every(([, v]) => wavOk(v)));
+      if (id === 'win98') await shot('catalogo-2-98'); await p.locator('#panel-library input').first().fill('').catch(() => {});
+      await p.getByRole('tab', { name: 'Backups' }).click(); await p.waitForTimeout(900); const own = p.locator('#panel-backups').getByRole('button', { name: 'Bring them back' }); const any = p.locator('#panel-backups').getByRole('button', { name: 'Restore' });
+      await ((await own.count()) ? own.first() : any.first()).click(); await p.locator('dialog[open]').getByRole('button', { name: 'Restore' }).click(); await p.waitForTimeout(2500); want('voltou aos sons de antes', changed(start, currents()).length === 0, changed(start, currents()));
+    }
+    await quit(); await remove(); wipe(); putBack(); console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO PASSOU'}`);
+  },
+
   // One sound changed by hand in the editor, on top of a pack, and the way back.
   async one(setup) {
     if (!fs.existsSync(STATE)) stop('rode "before" primeiro'); say('trocar um som so'); await install(setup); const start = currents(); await launch();
