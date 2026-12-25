@@ -65,6 +65,29 @@ export const DEFAULT_SCHEMES = {
       Navigating: "Windows 98 Navigation Start.wav",
     },
   },
+  // The sounds the pack above had by mistake: the desktop theme that came with
+  // Windows 98. People have been using them since August, so they keep a home.
+  "win98-plus": {
+    only: true,
+    events: {
+      WindowsLogon: "start.wav",
+      WindowsLogoff: "exit.wav",
+      ".Default": "ding.wav",
+      SystemAsterisk: "chimes.wav",
+      SystemExclamation: "exclamation.wav",
+      SystemHand: "chord.wav",
+      SystemQuestion: "question.wav",
+      AppGPFault: "error.wav",
+      MenuCommand: "menu.wav",
+      MenuPopup: "popup.wav",
+      Maximize: "maximize.wav",
+      Minimize: "minimize.wav",
+      RestoreDown: "restore-down.wav",
+      RestoreUp: "restore-up.wav",
+      EmptyRecycleBin: "recycle.wav",
+      "Notification.Default": "notify.wav",
+    },
+  },
   "xp-real": {
     events: {
       ".Default": "Windows XP Ding.wav",
@@ -127,12 +150,38 @@ export const DEFAULT_SCHEMES = {
   },
 };
 
+/**
+ * Moments these two went through in silence, so that the app can say it instead
+ * of looking like a pack with holes. Applying leaves them as Windows has them.
+ */
+const SILENT_THEN = ["MenuCommand", "Open", "Close", "Minimize", "Maximize", "RestoreUp", "RestoreDown"];
+const SILENT = { win95: SILENT_THEN, win98: SILENT_THEN };
+
 /** Files that came from the original CD, with where, so the credit says so. */
-const FROM_THE_CD = { win95: "win-95-osr-2", win98: "microsoft-windows-98-second-edition-oem-x05-29232" };
+const FROM_THE_CD = {
+  win95: "win-95-osr-2",
+  win98: "microsoft-windows-98-second-edition-oem-x05-29232",
+  "win98-plus": "Microsoft_Windows-98-System-Sounds",
+};
 
 const NEW_PACKS = {
-  win95: {
+  "win98-plus": {
     after: "win98",
+    pack: {
+      id: "win98-plus",
+      name: "Windows 98 Plus!",
+      author: "Microsoft",
+      origin: "microsoft",
+      releaseYear: 1998,
+      description: 'Esquema oficial "Windows 98", um dos temas de som incluídos no Windows 98.',
+      descriptionKey: "packDesc.bundledTheme",
+      descriptionVars: { theme: "Windows 98", system: "Windows 98" },
+      cover: { gradientFrom: "#6a2f86", gradientTo: "#3a1f63", glyph: "9+", imageUrl: "cover.jpg" },
+      files: [],
+    },
+  },
+  win95: {
+    after: "win98-plus",
     pack: {
       id: "win95",
       name: "Windows 95",
@@ -185,15 +234,17 @@ async function main() {
     const pack = applyScheme(catalog.packs[at], scheme);
     if (FROM_THE_CD[id]) {
       pack.audioCreditKey = "credit.audio.realInstall";
-      pack.audioCreditVars = { system: pack.name, item: FROM_THE_CD[id] };
+      const system = pack.descriptionVars.system;
+      pack.audioCreditVars = { system, item: FROM_THE_CD[id] };
       const image = pack.sourceCredit?.split(" · ")[1];
       pack.sourceCredit = [
-        `Arquivos de som reais extraídos de uma instalação do ${pack.name}, via archive.org (item "${FROM_THE_CD[id]}")`,
+        `Arquivos de som reais extraídos de uma instalação do ${system}, via archive.org (item "${FROM_THE_CD[id]}")`,
         image,
       ]
         .filter(Boolean)
         .join(" · ");
     }
+    if (SILENT[id]) pack.silent = SILENT[id];
     catalog.packs[at] = pack;
 
     const names = new Set(pack.files.map((file) => file.fileName));
