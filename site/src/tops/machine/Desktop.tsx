@@ -91,7 +91,7 @@ export function Desktop({ era, words, play, warm, playing }: DesktopProps) {
         <Bar title={words.notepad} onDown={drag(note, (to) => setNote((old) => ({ ...old, ...to })))}>
           <button type="button" className="mini" aria-label={words.minimize} onPointerEnter={() => warm(era.id, 'minimize')} onClick={() => { if (era.sounds.minimize) play('minimize'); setNote((old) => ({ ...old, small: true })); }}><i /></button>
         </Bar>
-        <p className="page">{say.note}</p>
+        <p className="scrawl">{say.note}</p>
       </div>
 
       {trail.map((spot, i) => <div key={i} className="win error is-ghost" style={{ '--x': spot.x, '--y': spot.y } as CSSProperties} aria-hidden="true">{errorBody}</div>)}

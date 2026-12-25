@@ -36,7 +36,7 @@
 .dim { position: absolute; inset: 0; background: #221436; opacity: 0; transition: opacity .2s; }
 .is-busy .dim { opacity: .38; } .is-all .dim { opacity: 0; }
 
-.players { position: absolute; inset: 0; box-sizing: border-box; padding: 0 5.5% 14px 4%; display: grid; grid-template: 'permission minimize usb notify' 57.500% 'conductor bin error warn' 1fr / 1fr 1fr 1fr 1fr; }
+.players { position: absolute; inset: 0; box-sizing: border-box; padding: 0 8% 14px 4%; display: grid; grid-template: 'permission minimize usb notify' 57.500% 'conductor bin error warn' 1fr / 1fr 1fr 1fr 1fr; }
 .player { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; min-height: 0; cursor: pointer; }
 .player svg { display: block; width: auto; height: auto; max-width: 112%; max-height: 100%; aspect-ratio: 200/240; overflow: visible; margin: 0 -6%; transition: transform .18s; transform-origin: 50% 100%; }
 .is-permission svg, .is-minimize svg, .is-usb svg, .is-notify svg { max-height: 62%; }
@@ -135,7 +135,7 @@
   .backdrop { height: 50%; }
   .riser { top: 37%; background: linear-gradient(#b4572a 0 12px, #7c3416 12px 36%, #b4572a 36% calc(36% + 12px), #7c3416 calc(36% + 12px) 78%, #d98149 78%); } .riser::before { display: none; }
   .boards { height: 14%; }
-  .players { padding: 0 5% 12px 3%; grid-template: 'permission permission minimize minimize usb usb' 38.500% 'error error notify notify warn warn' 27% 'conductor conductor conductor bin bin bin' 1fr / repeat(6, 1fr); }
+  .players { padding: 0 5% 12px 3%; grid-template: 'permission permission minimize minimize usb usb' 38.500% 'error error notify notify warn warn' 27% 'conductor conductor conductor bin bin bin' 1fr / 1fr 1fr 1fr 1fr 1fr 1fr; }
   .is-permission svg, .is-minimize svg, .is-usb svg { max-height: 66%; } .is-notify svg { max-height: 100%; } .player svg { max-width: 118%; margin: 0 -9%; } .is-error svg, .is-notify svg, .is-warn svg { max-height: 94%; }
   .is-notify .tunes, .is-notify .zzz { bottom: 62%; }
   .lip { position: relative; bottom: 0; height: auto; padding: 20px 14px 16px; flex-direction: column; align-items: stretch; gap: 10px; }
