@@ -1,0 +1,219 @@
+// Proves the installer on a person's own Windows 11, silently, and puts everything back.
+//   node pc.mjs before               checks, mutes, copies what exists, moves the app's data aside
+//   node pc.mjs test <setup.exe>     installs, applies, swaps, goes back, reopens, uninstalls
+//   node pc.mjs after                puts everything back and compares with "before"
+// Needs playwright-core in <work>\pw. Work folder: CHIMER_WORK, or %TEMP%\chimer-teste.
+import { createRequire } from 'node:module';
+import { spawn, execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+
+const WORK = process.env.CHIMER_WORK ?? path.join(process.env.TEMP, 'chimer-teste');
+const CI = process.env.CHIMER_CI === '1';
+const HOME = { roaming: process.env.APPDATA, local: process.env.LOCALAPPDATA };
+const DATA = `${HOME.roaming}\\com.sounddeck.app`, WEB = `${HOME.local}\\com.sounddeck.app`, PROG = `${HOME.local}\\Chimer`;
+const APP = `${PROG}\\chimer.exe`, UNINST = `${PROG}\\uninstall.exe`;
+const UNINST_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Chimer';
+const LINKS = [`${HOME.roaming}\\Microsoft\\Windows\\Start Menu\\Programs\\Chimer.lnk`, `${process.env.USERPROFILE}\\Desktop\\Chimer.lnk`];
+const STATE = `${WORK}\\estado.json`, SAFE = `${WORK}\\copia`, SHOTS = `${WORK}\\fotos`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sha = (f) => createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const quiet = { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' };
+const ps = (s) => execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', `[Console]::OutputEncoding=[Text.Encoding]::UTF8; ${s}`], { ...quiet, maxBuffer: 1e8 }).trim();
+const reg = (...a) => { try { return execFileSync('reg', a, quiet); } catch { return null; } };
+let bad = 0;
+const say = (t) => console.log('\n=== ' + t);
+const fact = (k, v) => console.log(`  ${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
+const want = (k, ok, v = '') => { if (!ok) bad++; console.log(`  ${ok ? 'PASSOU ' : 'FALHOU '} ${k}${v === '' ? '' : ': ' + (typeof v === 'string' ? v : JSON.stringify(v))}`); return ok; };
+const stop = (why) => { console.log(`\nPARE: ${why}`); process.exit(2); };
+
+// ---- Core Audio: mute every active output, and see what the system sounds are doing. The meter reads
+// what Windows sends to the mixer, so it moves with the output muted and nothing is heard.
+const AUDIO = `
+Add-Type -TypeDefinition @'
+using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Threading;
+[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enumerator {}
+[Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IEnum { int EnumAudioEndpoints(int flow, int mask, out IColl c); int GetDefaultAudioEndpoint(int flow, int role, out IDev d); }
+[Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IColl { int GetCount(out int n); int Item(int i, out IDev d); }
+[Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IDev { int Activate(ref Guid iid, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); int OpenPropertyStore(int a, out IntPtr p); int GetId([MarshalAs(UnmanagedType.LPWStr)] out string id); int GetState(out int s); }
+[Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IVol { int a(IntPtr p); int b(IntPtr p); int c(out int n); int d(float f, ref Guid g); int e(float f, ref Guid g); int f(out float v); int g(out float v); int h(int i, float f, ref Guid g); int i(int i, float f, ref Guid g); int j(int i, out float f); int k(int i, out float f); int SetMute([MarshalAs(UnmanagedType.Bool)] bool m, ref Guid g); int GetMute([MarshalAs(UnmanagedType.Bool)] out bool m); }
+[Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IMeter { int GetPeakValue(out float p); }
+[Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IMgr { int a(IntPtr g, int f, out IntPtr c); int b(IntPtr g, int f, out IntPtr v); int GetSessionEnumerator(out ISessEnum e); }
+[Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISessEnum { int GetCount(out int n); int GetSession(int i, [MarshalAs(UnmanagedType.IUnknown)] out object s); }
+[Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISess2 { int a(out int s); int b(out IntPtr n); int c(IntPtr n, IntPtr g); int d(out IntPtr n); int e(IntPtr n, IntPtr g); int f(out Guid g); int g(ref Guid g, IntPtr c); int h(IntPtr p); int i(IntPtr p); int j(out IntPtr s); int k(out IntPtr s); int l(out uint pid); [PreserveSig] int IsSystemSoundsSession(); int m(bool b); }
+public static class Snd {
+  [DllImport("user32.dll")] public static extern bool MessageBeep(uint t);
+  static object Act(IDev d, string iid) { var g = new Guid(iid); object o; d.Activate(ref g, 23, IntPtr.Zero, out o); return o; }
+  static List<IDev> Outs() { var l = new List<IDev>(); IColl c; int n; ((IEnum)new Enumerator()).EnumAudioEndpoints(0, 1, out c); c.GetCount(out n); for (int i = 0; i < n; i++) { IDev d; c.Item(i, out d); l.Add(d); } return l; }
+  static string Id(IDev d) { string s; d.GetId(out s); return s; }
+  public static string State() { var r = new List<string>(); foreach (var d in Outs()) { bool m; ((IVol)Act(d, "5CDF2C82-841E-4546-9722-0CF74078229A")).GetMute(out m); r.Add(Id(d) + "=" + (m ? "mudo" : "aberto")); } return string.Join(";", r); }
+  public static void Mute(string id, bool on) { var g = Guid.Empty; foreach (var d in Outs()) if (id == "*" || Id(d) == id) ((IVol)Act(d, "5CDF2C82-841E-4546-9722-0CF74078229A")).SetMute(on, ref g); }
+  public static float Loudest() { float x = 0; foreach (var d in Outs()) { float p; ((IMeter)Act(d, "C02216F6-8C67-4B5B-9D00-D008E73E0064")).GetPeakValue(out p); x = Math.Max(x, p); } return x; }
+  static List<IMeter> Sys() { var l = new List<IMeter>(); foreach (var d in Outs()) { ISessEnum e; int n; ((IMgr)Act(d, "77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F")).GetSessionEnumerator(out e); e.GetCount(out n); for (int i = 0; i < n; i++) { object s; e.GetSession(i, out s); if (((ISess2)s).IsSystemSoundsSession() == 0) l.Add((IMeter)s); } } return l; }
+  // Milliseconds with signal and the highest level, in the system sounds only, for one MessageBeep.
+  public static string Beep(uint kind, int ms) { var m = Sys(); MessageBeep(kind); return Watch(m, ms); }
+  public static string Wait(int ms) { return Watch(Sys(), ms); }
+  static string Watch(List<IMeter> m, int ms) { int first = -1, last = 0; float top = 0; int t0 = Environment.TickCount; while (Environment.TickCount - t0 < ms) { foreach (var x in m) { float p; x.GetPeakValue(out p); if (p > 0.0005) { int t = Environment.TickCount - t0; if (first < 0) first = t; last = t; top = Math.Max(top, p); } } Thread.Sleep(8); } return first < 0 ? "silencio" : (last - first) + " ms, nivel " + top.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture); }
+}
+'@
+`;
+const audio = (s) => ps(AUDIO + s);
+const outputs = () => audio('[Snd]::State()').split(';').filter(Boolean);
+function mustBeMuted() {
+  if (CI) return;
+  const now = outputs();
+  if (!now.length || now.some((x) => !x.endsWith('=mudo'))) stop(`saida de som fora do mudo: ${JSON.stringify(now)}`);
+}
+
+// ---- the registry
+const exportTo = (f) => { execFileSync('reg', ['export', 'HKCU\\AppEvents', f, '/y'], quiet); return sha(f); };
+function parse(f) {
+  const out = {}; let key = '';
+  for (const line of fs.readFileSync(f, 'utf16le').replace(/^\uFEFF/, '').replace(/\\\r?\n\s*/g, '').split(/\r?\n/)) {
+    const k = line.match(/^\[(.*)\]$/); if (k) { key = k[1]; out[key] = {}; continue; }
+    const v = line.match(/^(@|"(?:[^"\\]|\\.)*")=(.*)$/); if (v && key) out[key][v[1]] = v[2];
+  }
+  return out;
+}
+const text = (v) => (v === undefined ? '(nada)' : /^hex\(2\):/.test(v) ? Buffer.from(v.slice(7).split(',').map((x) => parseInt(x, 16))).toString('utf16le').replace(/\0/g, '') : v.replace(/^"|"$/g, '').replace(/\\\\/g, '\\'));
+function currents() {
+  const f = `${WORK}\\agora.reg`; exportTo(f); const out = {};
+  for (const [k, v] of Object.entries(parse(f))) if (/\\\.current$/i.test(k)) out[k.split('\\Apps\\')[1].slice(0, -9)] = text(v['@']);
+  return out;
+}
+const using = (c = currents()) => Object.entries(c).filter(([, v]) => /com\.sounddeck\.app/i.test(v));
+const changed = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => (a[k] ?? '(nada)') !== (b[k] ?? '(nada)')).map((k) => `${k}: ${a[k]} -> ${b[k]}`);
+
+// ---- the app, driven from inside
+let app, browser, p, PORT;
+const freePort = () => new Promise((ok) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+async function launch() {
+  mustBeMuted(); PORT = CI ? 9222 : await freePort();
+  app = spawn(APP, [], { stdio: 'ignore', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --mute-audio` } });
+  const { chromium } = createRequire(`${WORK}\\pw\\`)('playwright-core');
+  for (let i = 0; i < 80; i++) {
+    try { browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`); p = browser.contexts().flatMap((c) => c.pages())[0]; if (p) break; await browser.close(); } catch { /* not up yet */ }
+    await sleep(500);
+  }
+  if (!p) throw new Error('a janela nao respondeu');
+  await p.waitForTimeout(2500);
+  if ((await p.evaluate(() => localStorage.getItem('sounddeck.lang'))) !== 'en') { await p.evaluate(() => localStorage.setItem('sounddeck.lang', 'en')); await p.reload(); await p.waitForTimeout(2500); }
+  const d = p.locator('dialog[open]'); if (await d.count()) { await d.getByRole('button', { name: /Skip|Close|Done/ }).first().click().catch(() => {}); await sleep(400); }
+}
+async function quit() {
+  const pid = app?.pid; try { await p.locator('header button').last().click({ timeout: 3000 }); } catch { /* closing */ }
+  for (let i = 0; i < 20 && app.exitCode === null; i++) await sleep(300);
+  const alone = app.exitCode !== null; if (!alone) { try { execFileSync('taskkill', ['/F', '/T', '/PID', String(pid)], quiet); } catch { /* gone */ } }
+  p = null; await sleep(1200); return alone;
+}
+const shot = (n) => p.screenshot({ path: `${SHOTS}\\${n}.png` });
+const card = (name) => p.locator(`[aria-label^="${name},"]`).first();
+async function applyPack(name) {
+  await p.getByRole('tab', { name: 'Library' }).click(); await card(name).click(); await p.waitForTimeout(400);
+  await card(name).getByRole('button', { name: /^Apply/ }).click(); const d = p.locator('dialog[open]');
+  await d.getByRole('button', { name: 'Apply pack' }).click();
+  await d.getByRole('button', { name: /^(Done|Close)$/ }).waitFor({ timeout: 120000 });
+  const said = (await d.innerText()).replace(/\n+/g, ' | '); await d.getByRole('button', { name: /^(Done|Close)$/ }).click(); await p.waitForTimeout(500);
+  return said;
+}
+const wavOk = (f) => { try { const h = Buffer.alloc(12); const fd = fs.openSync(f, 'r'); fs.readSync(fd, h, 0, 12, 0); fs.closeSync(fd); return h.toString('latin1', 0, 4) === 'RIFF' && h.toString('latin1', 8, 12) === 'WAVE'; } catch { return false; } };
+const BEEPS = { SystemHand: 0x10, SystemQuestion: 0x20, SystemExclamation: 0x30, SystemAsterisk: 0x40, '.Default': 0 };
+function played() { if (CI) return {}; mustBeMuted(); return Object.fromEntries(audio(Object.entries(BEEPS).map(([k, v]) => `'${k}=' + [Snd]::Beep(${v}, 3500)`).join('; ')).split(/\r?\n/).map((l) => l.split('='))); }
+
+const run = {
+  async audio() { say('som'); fact('saidas', audio('[Snd]::State()')); fact('mais alto agora', audio('[Snd]::Loudest()')); fact('sons do sistema, 300 ms', audio('[Snd]::Wait(300)')); },
+
+  async before() {
+    say('antes');
+    if (fs.existsSync(STATE)) stop(`ja existe ${STATE}: rode "after" primeiro`);
+    const admin = ps('([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(544)') === 'True';
+    fact('Windows', ps('$o = Get-CimInstance Win32_OperatingSystem; $v = Get-ItemProperty "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion"; "$($o.Caption) $($v.DisplayVersion) $($o.BuildNumber).$($v.UBR) $env:PROCESSOR_ARCHITECTURE"')); fact('administrador', admin);
+    if (admin && !CI) stop('este terminal esta como administrador; o teste tem de ser como usuario comum');
+    const open = ps('Get-Process chimer -EA SilentlyContinue | ForEach-Object Id'); if (open) stop(`o Chimer dele esta aberto (processo ${open})`);
+    const machine = ps(`Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall','HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall' -EA SilentlyContinue | Where-Object { $_.GetValue('DisplayName') -eq 'Chimer' } | ForEach-Object Name`);
+    if (machine) stop(`Chimer instalado para o PC inteiro (MSI): ${machine}`);
+    for (const d of [WORK, SAFE, SHOTS]) fs.mkdirSync(d, { recursive: true });
+    const state = { outputs: CI ? [] : outputs(), installed: fs.existsSync(PROG), data: fs.existsSync(DATA), web: fs.existsSync(WEB), links: LINKS.map((l) => fs.existsSync(l)) };
+    if (!CI && !state.outputs.length) stop('nenhuma saida de som encontrada, nao da para provar o mudo');
+    if (!CI) fact('volume tocando agora (0 = nada)', audio('[Snd]::Loudest()'));
+    state.version = state.installed ? (reg('query', UNINST_KEY, '/v', 'DisplayVersion')?.match(/REG_SZ\s+(\S+)/)?.[1] ?? '?') : null;
+    state.maker = reg('query', UNINST_KEY, '/v', 'Publisher')?.match(/REG_SZ\s+(.+)/)?.[1].trim() ?? null;
+    state.sha = exportTo(`${WORK}\\antes.reg`);
+    fact('saidas de som', state.outputs); fact('Chimer ja instalado', state.version ?? 'nao'); fact('dados dele', [state.data, state.web]); fact('HKCU\\AppEvents SHA-256', state.sha); fact('eventos usando arquivos do Chimer', using().length);
+    fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
+    if (!CI) { audio(`[Snd]::Mute('*', $true)`); mustBeMuted(); fact('agora', outputs()); }
+    if (state.installed) { fs.cpSync(PROG, `${SAFE}\\programa`, { recursive: true }); reg('export', UNINST_KEY, `${SAFE}\\uninstall.reg`, '/y'); if (state.maker) reg('export', `HKCU\\Software\\${state.maker}\\Chimer`, `${SAFE}\\maker.reg`, '/y'); }
+    LINKS.forEach((l, i) => { if (state.links[i]) fs.copyFileSync(l, `${SAFE}\\atalho-${i}.lnk`); });
+    // Copied first and only then moved, so the originals are never the only copy.
+    for (const [on, from, name] of [[state.data, DATA, 'roaming'], [state.web, WEB, 'local']]) if (on) { fs.cpSync(from, `${SAFE}\\${name}`, { recursive: true }); fs.renameSync(from, `${from}.guardado`); }
+    console.log('\nPRONTO: pode testar');
+  },
+
+  async test(setup) {
+    if (!fs.existsSync(STATE)) stop('rode "before" primeiro');
+    const label = path.basename(setup).replace(/[^\w.]+/g, '-').slice(0, 24); const start = currents();
+    const step = async (name, fn) => { say(name); try { await fn(); return true; } catch (e) { bad++; console.log('  FALHOU  parou aqui: ' + String(e).slice(0, 900)); try { await shot(`${label}-falhou`); } catch { /* no window */ } return false; } };
+    let ok = await step(`instalar ${path.basename(setup)}`, async () => {
+      fact('tamanho e SHA-256', [fs.statSync(setup).size, sha(setup)]); execFileSync(setup, ['/S'], { timeout: 180000 }); await sleep(1500);
+      want('programa instalado', fs.existsSync(APP), fs.readdirSync(PROG)); fact('versao', ps(`(Get-Item '${APP}').VersionInfo.ProductVersion`));
+    });
+    ok &&= await step('abrir', async () => { await launch(); await shot(`${label}-1-abriu`); want('pacotes na tela', (await p.locator('[aria-label*=" sounds"]').count()) > 20, await p.locator('[aria-label*=" sounds"]').count()); const n = await p.evaluate(() => window.__TAURI_INTERNALS__.invoke('scan_events').then((e) => e.length)); want('le os eventos deste Windows', n > 20, n); });
+    const silence = played(); if (!CI) fact('avisos do Windows antes', silence);
+    let first;
+    ok &&= await step('aplicar Windows XP', async () => {
+      fact('tela', await applyPack('Windows XP')); await shot(`${label}-2-xp`); first = currents(); const u = using(first);
+      want('registro mudou', u.length > 5, u.length); want('todo arquivo existe e e WAV', u.every(([, v]) => wavOk(v)), u.filter(([, v]) => !wavOk(v)));
+      if (!CI) { const now = played(); fact('avisos do Windows com o XP', now); want('o Windows toca os sons novos (medido no mudo)', JSON.stringify(now) !== JSON.stringify(silence) && now.SystemHand !== 'silencio'); }
+    });
+    ok &&= await step('trocar por Windows 98', async () => { fact('tela', await applyPack('Windows 98')); await shot(`${label}-3-98`); const u = using(); want('registro mudou de novo', u.length > 5 && changed(first, currents()).length > 5, u.length); want('todo arquivo existe e e WAV', u.every(([, v]) => wavOk(v)), u.filter(([, v]) => !wavOk(v))); });
+    ok &&= await step('fechar e abrir', async () => { want('fechou sozinho', await quit()); await launch(); const l = await card('Windows 98').getAttribute('aria-label'); want('ainda sabe o que esta aplicado', /applied/i.test(l), l); });
+    ok &&= await step('voltar aos sons de antes', async () => {
+      await p.getByRole('tab', { name: 'Backups' }).click(); await p.waitForTimeout(900); await shot(`${label}-4-backups`);
+      const own = p.locator('#panel-backups').getByRole('button', { name: 'Bring them back' }); const any = p.locator('#panel-backups').getByRole('button', { name: 'Restore' });
+      await ((await own.count()) ? own.first() : any.last()).click(); await p.locator('dialog[open]').getByRole('button', { name: 'Restore' }).click(); await p.waitForTimeout(2500); await shot(`${label}-5-voltou`);
+      want('sons iguais aos de antes', changed(start, currents()).length === 0, changed(start, currents()));
+    });
+    ok &&= await step('aplicar de novo, para desinstalar com um pacote no lugar', async () => { fact('tela', await applyPack('Windows Vista')); want('aplicado', using().length > 5, using().length); });
+    if (p) await quit();
+    await step('desinstalar com o pacote aplicado', async () => {
+      if (!fs.existsSync(UNINST)) return; mustBeMuted(); execFileSync(UNINST, ['/S'], { timeout: 120000 }); for (let i = 0; i < 60 && fs.existsSync(APP); i++) await sleep(500); await sleep(2500);
+      want('programa removido', !fs.existsSync(APP)); want('nenhum som ficou preso no Chimer', using().length === using(start).length, using().map(([k]) => k)); want('sons iguais aos de antes', changed(start, currents()).length === 0, changed(start, currents()));
+    });
+    // Clean ground for the next installer, with the scheme from "before".
+    for (const d of [DATA, WEB]) if (fs.existsSync(`${d}.guardado`) || !JSON.parse(fs.readFileSync(STATE)).data) fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+    putBack(); console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO PASSOU'}`);
+  },
+
+  async after() {
+    say('depois'); if (!fs.existsSync(STATE)) stop('nao ha o que devolver'); const s = JSON.parse(fs.readFileSync(STATE));
+    if (fs.existsSync(UNINST)) { execFileSync(UNINST, ['/S'], { timeout: 120000 }); for (let i = 0; i < 60 && fs.existsSync(APP); i++) await sleep(500); await sleep(2000); }
+    for (const [had, d, name] of [[s.data, DATA, 'roaming'], [s.web, WEB, 'local']]) {
+      if (had && !fs.existsSync(`${d}.guardado`)) { fact('ja no lugar', d); continue; }
+      fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); if (had) fs.renameSync(`${d}.guardado`, d);
+      const files = (x) => (fs.existsSync(x) ? fs.readdirSync(x, { recursive: true }).length : 0); want(`dados dele de volta (${name})`, files(d) === files(`${SAFE}\\${name}`), files(d));
+    }
+    fs.rmSync(PROG, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+    if (s.installed) { fs.cpSync(`${SAFE}\\programa`, PROG, { recursive: true }); for (const f of ['uninstall.reg', 'maker.reg']) if (fs.existsSync(`${SAFE}\\${f}`)) reg('import', `${SAFE}\\${f}`); }
+    else reg('delete', UNINST_KEY, '/f');
+    LINKS.forEach((l, i) => { if (s.links[i]) fs.copyFileSync(`${SAFE}\\atalho-${i}.lnk`, l); else fs.rmSync(l, { force: true }); });
+    putBack(); const now = exportTo(`${WORK}\\depois.reg`);
+    want('HKCU\\AppEvents igual ao de antes, por SHA-256', now === s.sha, [s.sha, now]); want('versao dele', fs.existsSync(APP) === s.installed, s.version ?? 'nao tinha');
+    if (!CI) { for (const o of s.outputs) { const [id, how] = o.split('='); if (how === 'aberto') audio(`[Snd]::Mute('${id}', $false)`); } want('som como estava', JSON.stringify(outputs()) === JSON.stringify(s.outputs), outputs()); }
+    if (!bad) fs.renameSync(STATE, `${WORK}\\estado-devolvido.json`);
+    console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO DE VOLTA'}`);
+  },
+};
+
+/** Import adds and changes but never removes, so whatever is new is deleted first. */
+function putBack() {
+  const f = `${WORK}\\agora.reg`; exportTo(f); const was = parse(`${WORK}\\antes.reg`), now = parse(f); let removed = 0;
+  for (const k of Object.keys(now).sort((a, b) => b.length - a.length)) if (!(k in was)) { reg('delete', k, '/f'); removed++; }
+  for (const [k, vals] of Object.entries(now)) if (k in was) for (const v of Object.keys(vals)) if (!(v in was[k])) { v === '@' ? reg('delete', k, '/ve', '/f') : reg('delete', k, '/v', v.slice(1, -1), '/f'); removed++; }
+  const differs = Object.keys(was).some((k) => JSON.stringify(was[k]) !== JSON.stringify(now[k])); if (differs || removed) { reg('import', `${WORK}\\antes.reg`); fact('registro devolvido pela copia', { removidos: removed }); } else fact('registro', 'ja estava igual, nada a devolver');
+}
+
+const [cmd, arg] = process.argv.slice(2);
+if (!run[cmd]) stop('use audio, before, test <setup.exe> ou after');
+await run[cmd](arg); process.exit(bad ? 1 : 0);

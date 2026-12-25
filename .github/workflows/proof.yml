@@ -17,3 +17,39 @@ jobs:
       - name: Which events are played
         shell: powershell
         run: ./scripts/proof/events.ps1
+  pc:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env: { CHIMER_CI: "1", CHIMER_WORK: "${{ github.workspace }}\\w" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: installers, path: "${{ runner.temp }}/new", github-token: "${{ github.token }}", run-id: "51732239091" }
+      - name: The script for the PC
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          New-Item -ItemType Directory -Force "$env:CHIMER_WORK\pw", "$env:RUNNER_TEMP\rel" | Out-Null
+          Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
+          gh release download v0.5.0 -R LucasHenriqueDiniz/chimer -p "*setup.exe" -D "$env:RUNNER_TEMP\rel"
+          foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
+          $s = "scripts/proof/pc.mjs"
+          node $s audio
+          node $s before
+          node $s test (Get-Item "$env:RUNNER_TEMP\rel\*setup.exe").FullName
+          node $s test (Get-ChildItem "$env:RUNNER_TEMP\new" -Recurse -Filter *setup.exe).FullName
+          node $s after
+          "=== again, over an installed 0.5.0 with a pack applied and data of its own"
+          & (Get-Item "$env:RUNNER_TEMP\rel\*setup.exe").FullName /S | Out-Null; Start-Sleep 5
+          New-Item -ItemType Directory -Force "$env:APPDATA\com.sounddeck.app\packs\x" | Out-Null; Copy-Item C:\Windows\Media\tada.wav "$env:APPDATA\com.sounddeck.app\packs\x\a.wav"
+          reg add "HKCU\AppEvents\Schemes\Apps\.Default\SystemHand\.Current" /ve /d "$env:APPDATA\com.sounddeck.app\packs\x\a.wav" /f | Out-Null
+          node $s before
+          node $s test (Get-ChildItem "$env:RUNNER_TEMP\new" -Recurse -Filter *setup.exe).FullName
+          node $s after
+          "left: $(Test-Path "$env:APPDATA\com.sounddeck.app\packs\x\a.wav") $(Test-Path "$env:LOCALAPPDATA\Chimer\chimer.exe")"
