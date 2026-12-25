@@ -28,7 +28,8 @@ Requires Windows 10 version 1809 or later, or Windows 11. No administrator
 privileges needed, no extra runtime: the app uses the WebView2 already
 present on the system.
 
-Download the installer from the [releases page](https://github.com/LucasHenriqueDiniz/chimer/releases/latest).
+[Download the installer](https://github.com/LucasHenriqueDiniz/chimer/releases/latest/download/Chimer-setup.exe),
+or choose one on the [releases page](https://github.com/LucasHenriqueDiniz/chimer/releases/latest).
 It isn't signed yet, so Windows may show a blue warning: choose **More info**,
 then **Run anyway**.
 
