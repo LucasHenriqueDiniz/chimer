@@ -136,6 +136,19 @@ mod tests {
         String::from_utf16_lossy(&units)
     }
 
+    /// Who may do what, without the mark that says it came from the folder above:
+    /// Windows adds the mark when it passes a permission down.
+    fn entries(permissions: &str) -> Vec<(&str, &str)> {
+        permissions
+            .split('(')
+            .skip(1)
+            .filter_map(|entry| {
+                let (kind, rest) = entry.split(')').next()?.split_once(';')?;
+                Some((kind, rest.split_once(';')?.1))
+            })
+            .collect()
+    }
+
     #[test]
     fn old_and_new_sounds_become_readable_and_nothing_else_changes() {
         let root = std::env::temp_dir().join("chimer é ção acesso");
@@ -161,9 +174,8 @@ mod tests {
                     "{who} in {now}"
                 );
             }
-            for entry in before.split('(').skip(1) {
-                let entry = entry.split(')').next().unwrap_or_default();
-                assert!(now.contains(entry), "lost {entry} in {now}");
+            for entry in entries(&before) {
+                assert!(entries(&now).contains(&entry), "lost {entry:?} in {now}");
             }
         }
         std::fs::remove_dir_all(&root).expect("clean up");
