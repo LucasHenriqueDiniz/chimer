@@ -90,7 +90,13 @@ export function PackDetails({ pack, isApplied, onApply, onEditEvents, onDeleted 
       </div>
 
       <div className={styles.soundsSection}>
-        <PackSoundList packId={pack.id} assignments={pack.assignments} remoteBaseUrl={pack.remoteBaseUrl} />
+        <PackSoundList
+          packId={pack.id}
+          packName={pack.name}
+          assignments={pack.assignments}
+          remoteBaseUrl={pack.remoteBaseUrl}
+          silent={pack.silent}
+        />
       </div>
 
       <div className={styles.actions}>

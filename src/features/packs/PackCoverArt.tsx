@@ -18,9 +18,13 @@ export function PackCoverArt({ cover, size = "card" }: PackCoverArtProps) {
       aria-hidden="true"
     >
       {showImage ? (
+        // Only the covers on screen are opened: a library of them side by side
+        // used to take a quarter of a gigabyte.
         <img
           src={cover.imageUrl}
           alt=""
+          loading="lazy"
+          decoding="async"
           className={styles.image}
           onError={() => setImageFailed(true)}
         />

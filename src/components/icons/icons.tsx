@@ -151,6 +151,16 @@ export function VolumeIcon(props: IconProps) {
   );
 }
 
+export function MuteIcon(props: IconProps) {
+  return (
+    <svg {...iconBaseProps(props.size ?? 16, props)}>
+      <path d="M3.5 7.8h2.7L10.5 4v12L6.2 12.2H3.5z" fill="currentColor" stroke="none" />
+      <path d="M13 8l4 4" />
+      <path d="M17 8l-4 4" />
+    </svg>
+  );
+}
+
 export function PlusIcon(props: IconProps) {
   return (
     <svg {...iconBaseProps(props.size ?? 16, props)}>

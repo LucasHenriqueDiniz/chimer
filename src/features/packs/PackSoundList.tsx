@@ -1,5 +1,6 @@
 import { SOUND_EVENT_CATALOG } from "../../mocks/soundEventCatalog";
 import { AudioPreviewButton } from "../../components/AudioPreviewButton";
+import { MuteIcon } from "../../components/icons/icons";
 import { EVENT_CATEGORY_KEY, EVENT_CATEGORY_ORDER, eventKey } from "../../types/soundEvent";
 import type { PackEventAssignment } from "../../types/soundEvent";
 import { resolvePackFileUrl } from "../../services/tauri/remoteCatalogService";
@@ -8,8 +9,10 @@ import { useT, type TranslationKey } from "../../i18n";
 
 interface PackSoundListProps {
   packId: string;
+  packName: string;
   assignments: PackEventAssignment[];
   remoteBaseUrl?: string;
+  silent?: string[];
 }
 
 /**
@@ -18,7 +21,7 @@ interface PackSoundListProps {
  * actually provides a sound for; "default"/"disabled" events are covered by
  * the summary stats above, not repeated here.
  */
-export function PackSoundList({ packId, assignments, remoteBaseUrl }: PackSoundListProps) {
+export function PackSoundList({ packId, packName, assignments, remoteBaseUrl, silent }: PackSoundListProps) {
   const t = useT();
   const byKey = new Map(assignments.map((a) => [eventKey(a.eventId), a]));
   const metaByCategory = EVENT_CATEGORY_ORDER.map((category) => ({
@@ -28,6 +31,13 @@ export function PackSoundList({ packId, assignments, remoteBaseUrl }: PackSoundL
       return a?.state === "pack";
     }),
   })).filter((group) => group.items.length > 0);
+
+  // `t` echoes a key it doesn't know: a newer catalog may name an event this
+  // version has no words for.
+  const silentNames = (silent ?? [])
+    .map((event) => ({ key: `soundEvent.${event}.name`, name: t(`soundEvent.${event}.name` as TranslationKey) }))
+    .filter(({ key, name }) => key !== name)
+    .map(({ name }) => name);
 
   if (metaByCategory.length === 0) {
     return (
@@ -71,6 +81,15 @@ export function PackSoundList({ packId, assignments, remoteBaseUrl }: PackSoundL
             })}
           </div>
         ))}
+        {silentNames.length > 0 && (
+          <div className={styles.silent}>
+            <MuteIcon size={16} />
+            <div>
+              <p className={styles.silentTitle}>{t("pack.silentTitle", { name: packName })}</p>
+              <p className={styles.silentText}>{silentNames.join(" · ")}</p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -57,6 +57,12 @@ export interface SoundPack {
    * correspond to any real file).
    */
   remoteBaseUrl?: string;
+  /**
+   * Moments the original Windows went through in silence, by event name. The
+   * pack leaves them alone; they are listed so that a pack with no sound for
+   * minimising doesn't look like one with a file missing.
+   */
+  silent?: string[];
 }
 
 export interface PackSummary {
