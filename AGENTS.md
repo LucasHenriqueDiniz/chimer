@@ -146,6 +146,12 @@ src/
   hooks/ lib/ types/ mocks/ styles/
 ```
 
+A new host the app talks to has to be added to the CSP in `tauri.conf.json`,
+and a new link to the web to the `opener:allow-open-url` list in
+`src-tauri/capabilities/default.json`; anything else is blocked. Links must be
+real anchors (`IconButton href`, `ButtonLink`) — `window.open` does nothing in
+the app.
+
 CSS Modules per component (`Foo.module.css`). [DESIGN.md](DESIGN.md) is the
 design contract — typography, semantic colors, geometry, motion. Read it
 before creating a new component; it exists so the app doesn't turn into a

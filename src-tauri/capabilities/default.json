@@ -2,11 +2,26 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
-    "opener:default",
-    "dialog:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://github.com/LucasHenriqueDiniz/chimer/*"
+        },
+        {
+          "url": "https://lucashdo.com/*"
+        },
+        {
+          "url": "https://lelegofrog.github.io/*"
+        }
+      ]
+    },
+    "dialog:allow-open",
     "core:window:allow-start-dragging",
     "core:window:allow-minimize",
     "core:window:allow-toggle-maximize",

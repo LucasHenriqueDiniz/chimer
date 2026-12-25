@@ -1,4 +1,8 @@
-// Fase 0 spike validation, runnable with `cargo run --bin probe`.
+// Checks by ear that registry writes change what Windows plays:
+//   cargo run --example probe
+//
+// An example and not a binary on purpose. Tauri bundles every binary of the
+// crate, so up to 0.5.0 this shipped inside the installer.
 //
 // Exercises the exact same windows_sound module the Tauri commands call —
 // no GUI involved. It also proves the registry writes actually affect what
