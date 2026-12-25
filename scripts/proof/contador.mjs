@@ -1,0 +1,7 @@
+// What the visit counter Cloudflare adds to the page sends and leaves in the browser: names only, no values of anybody.
+import { chromium } from 'playwright';
+const b = await chromium.launch({ channel: 'chrome' }), c = await b.newContext(), p = await c.newPage(), sent = [];
+const names = (o, at = '') => (o && typeof o === 'object' ? Object.entries(o).flatMap(([k, v]) => names(v, at + (Array.isArray(o) ? '[]' : '.' + k))) : [at]);
+p.on('request', (r) => { if (/cdn-cgi\/rum|cloudflareinsights\.com\/cdn/.test(r.url())) { let d; try { d = JSON.parse(r.postData()); } catch { d = null; } sent.push([r.method(), r.url().replace(/\?.*/, ''), [...new Set(names(d))].join(' ')]); } }); p.on('response', async (r) => { if (/rum|insights/.test(r.url())) console.log('resposta', r.status(), r.url().slice(0, 70)); const s = await r.headerValue('set-cookie').catch(() => null); if (s) console.log('set-cookie', r.url().slice(0, 60), s.split('=')[0]); });
+for (const u of ['pt/', 'pt/privacy/']) { await p.goto('https://chimer.lucashdo.com/' + u); await p.waitForTimeout(4000); }
+console.log('cookies', (await c.cookies()).map((x) => x.name), 'guardado', await p.evaluate(async () => [Object.keys(localStorage), Object.keys(sessionStorage), (await indexedDB.databases()).map((d) => d.name)])); await p.goto('about:blank'); await p.waitForTimeout(1000); for (const s of sent) console.log('enviou', ...s); await b.close();

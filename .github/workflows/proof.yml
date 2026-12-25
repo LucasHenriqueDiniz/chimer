@@ -214,3 +214,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: mkdir w && cd w && npm init -y >/dev/null && npm i playwright --no-audit --no-fund >/dev/null && cp ../scripts/proof/site.mjs . && node site.mjs 0.7.0
+  # What the visit counter of the site really does in a browser.
+  contador:
+    if: ${{ contains(github.event.head_commit.message, 'contador') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir w && cd w && npm init -y >/dev/null && npm i playwright --no-audit --no-fund >/dev/null && cp ../scripts/proof/contador.mjs . && node contador.mjs
