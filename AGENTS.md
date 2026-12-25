@@ -173,6 +173,13 @@ Two things here are non-obvious and already solved — don't regress on them:
    Windows should play has to live in that folder, never be moved into it: a
    moved file keeps the permissions it had.
 
+### In the background
+
+Nothing of the app runs when its window is closed, and nothing starts with
+Windows. Keep it that way: there is no tray icon and no updater. While it is
+minimized, `rest.rs` stops the drawing and asks WebView2 to give memory back; it
+deliberately doesn't suspend the page, since a pack may be halfway applied.
+
 Security boundaries the app promises on the landing page and in the
 README — **don't break any of them**: nothing outside `HKCU`, no system
 file touched, no privilege elevation, and a backup before every write.
@@ -260,6 +267,11 @@ Bucket layout, for anyone who needs to touch it directly:
 `catalog.json` at the root; each pack under `packs/<id>/`, with the `.wav`
 files and (if present) a `cover.jpg` inside. `packService`/`remoteCatalogService.ts`
 resolve everything from those two conventions — no per-pack special-casing.
+
+**Covers are published at the size they are shown.** `scripts/shrink-covers.mjs`
+writes `cover-800.webp` next to each `cover.jpg` and points the catalog at it.
+Run it last: `build-catalog.mjs` writes the large names back. The originals stay
+in the bucket, because catalogs people have cached still name them.
 
 If only a pack's **cover** changes (not the audio) and the local folder
 isn't available, there's an equivalent shortcut without running the full
