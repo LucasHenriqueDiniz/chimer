@@ -1,6 +1,7 @@
 pub mod backups;
 pub mod file_access;
 pub mod pack_download;
+mod rest;
 pub mod sound_file;
 pub mod windows_sound;
 
@@ -353,6 +354,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .on_window_event(rest::when_minimized)
         .invoke_handler(tauri::generate_handler![
             scan_events,
             download_pack_asset,
