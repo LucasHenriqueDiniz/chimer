@@ -21,7 +21,7 @@ const STATE = `${WORK}\\estado.json`, SAFE = `${WORK}\\copia`, SHOTS = `${WORK}\
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha = (f) => createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const quiet = { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' };
-const ps = (s) => execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', `[Console]::OutputEncoding=[Text.Encoding]::UTF8; ${s}`], { ...quiet, maxBuffer: 1e8 }).trim();
+const ps = (s) => execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', `[Console]::OutputEncoding=[Text.Encoding]::UTF8; ${s}\nexit 0`], { ...quiet, maxBuffer: 1e8 }).trim();
 const reg = (...a) => { try { return execFileSync('reg', a, quiet); } catch { return null; } };
 let bad = 0;
 const say = (t) => console.log('\n=== ' + t);
