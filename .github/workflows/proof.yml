@@ -120,7 +120,11 @@ jobs:
   box:
     if: ${{ !cancelled() && (needs.next.result == 'success' || needs.draft.result == 'success') && (contains(github.event.head_commit.message, 'box') || contains(github.event.head_commit.message, 'draft')) }}
     needs: [next, draft]
-    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025, windows-11-arm] } }
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(contains(github.event.head_commit.message, 'tres-vezes') && '["windows-11-arm"]' || '["windows-2022","windows-2025","windows-11-arm"]') }}
+        vez: ${{ fromJSON(contains(github.event.head_commit.message, 'tres-vezes') && '[1,2,3]' || '[1]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env: { CHIMER_WORK: "${{ github.workspace }}\\w" }
@@ -150,7 +154,7 @@ jobs:
         shell: pwsh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "caixa-${{ matrix.os }}", path: "w/fotos" }
+        with: { name: "caixa-${{ matrix.os }}-${{ matrix.vez }}", path: "w/fotos" }
   # The next catalog on the versions people already have.
   catalog:
     if: ${{ contains(github.event.head_commit.message, 'catalog') || contains(github.event.head_commit.message, 'lista-no-ar') }}
