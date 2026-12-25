@@ -62,7 +62,7 @@
   "foot.privacy": "Privacidad",
   "h.cta": "Descargar para Windows",
   "how.intro": "Windows guarda una lista con un sonido para cada momento. Chimer solo cambia esa lista, así que no hay que reiniciar.",
-  "how.manualText": "En el Panel de control, abre Sonido y luego la pestaña Sonidos. Puedes cambiar un sonido cada vez, con un archivo .wav. Los que tenías no se guardan.",
+  "how.manualText": "En el Panel de control, abre Sonido y luego la pestaña Sonidos. Cambias un sonido cada vez, con un archivo .wav. Para poder volver, pulsa antes Guardar como.",
   "how.manualTitle": "Hacerlo sin Chimer",
   "how.oneText": "Hay 32, y todos suenan aquí y en el programa.",
   "how.oneTitle": "Elige un paquete y escucha",

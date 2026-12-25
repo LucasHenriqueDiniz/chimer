@@ -62,7 +62,7 @@
   "foot.privacy": "Datenschutz",
   "h.cta": "Für Windows herunterladen",
   "how.intro": "Windows führt eine Liste mit einem Klang für jeden Moment. Chimer ändert nur diese Liste, ein Neustart ist nicht nötig.",
-  "how.manualText": "Öffne in der Systemsteuerung Sound und dann die Registerkarte Sounds. Dort änderst du einen Klang nach dem anderen, mit einer .wav-Datei. Die alten werden nicht gesichert.",
+  "how.manualText": "Öffne in der Systemsteuerung Sound und dann die Registerkarte Sounds. Dort änderst du einen Klang nach dem anderen, mit einer .wav-Datei. Damit du zurückkannst, klicke vorher auf Speichern unter.",
   "how.manualTitle": "Das Ganze ohne Chimer",
   "how.oneText": "Es gibt 32, und alle spielen hier und im Programm.",
   "how.oneTitle": "Paket wählen und anhören",

@@ -62,7 +62,7 @@
   "foot.privacy": "Confidentialité",
   "h.cta": "Télécharger pour Windows",
   "how.intro": "Windows garde une liste avec un son pour chaque moment. Chimer ne change que cette liste : pas besoin de redémarrer.",
-  "how.manualText": "Dans le Panneau de configuration, ouvrez Son puis l'onglet Sons. On y change un son à la fois, avec un fichier .wav. Ceux que vous aviez ne sont pas gardés.",
+  "how.manualText": "Dans le Panneau de configuration, ouvrez Son puis l'onglet Sons. On y change un son à la fois, avec un fichier .wav. Pour pouvoir revenir, cliquez d'abord sur Enregistrer sous.",
   "how.manualTitle": "Le faire sans Chimer",
   "how.oneText": "Il y en a 32, et tous s'écoutent ici et dans le programme.",
   "how.oneTitle": "Choisissez un pack et écoutez",

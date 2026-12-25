@@ -62,7 +62,7 @@
   "foot.privacy": "Privacy",
   "h.cta": "Download for Windows",
   "how.intro": "Windows keeps a list with one sound for each moment. Chimer only changes that list, so there is nothing to restart.",
-  "how.manualText": "In Control Panel, open Sound and then the Sounds tab. You can change one sound at a time, with a .wav file. It doesn't keep the ones you had.",
+  "how.manualText": "In Control Panel, open Sound and then the Sounds tab. You change one sound at a time, with a .wav file. To be able to go back, press Save As first.",
   "how.manualTitle": "Doing it without Chimer",
   "how.oneText": "There are 32, and all of them play here and in the program.",
   "how.oneTitle": "Pick a pack and listen",
