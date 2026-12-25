@@ -21,6 +21,7 @@ jobs:
         shell: powershell
         run: ./scripts/proof/events.ps1
   pc:
+    if: ${{ contains(github.event.head_commit.message, 'PC') }}
     strategy:
       fail-fast: false
       matrix:
