@@ -1,6 +1,6 @@
 /**
- * Generates src/scenes/sounds.generated.ts: the sounds the scenes of the home page
- * plays, each with how loud it is along the way, read from the real file.
+ * Generates src/scenes/sounds.generated.ts: the sounds the building of the home
+ * page plays, each with how loud it is along the way, read from the real file.
  *
  * The drawing moves with that instead of with a Web Audio analyser: it costs
  * nothing at runtime, and iPhones silence analysed audio when the switch on the
@@ -32,12 +32,7 @@ const SOUNDS = {
   start: 'WindowsLogon',
   bin: 'EmptyRecycleBin',
   error: 'SystemHand',
-  warn: 'SystemExclamation',
-  notify: 'Notification.Default',
   usb: 'DeviceConnect',
-  permission: 'WindowsUAC',
-  battery: 'LowBatteryAlarm',
-  minimize: 'Minimize',
 };
 
 /**

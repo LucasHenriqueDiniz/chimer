@@ -136,7 +136,7 @@ function chair(s: Sheet) {
 }
 
 function sitter(s: Sheet, m: Mood) {
-  const alarmed = m.act === 'error' || m.act === 'warn';
+  const alarmed = m.act === 'error';
   const up = alarmed || (m.act === 'start' && Math.sin(m.t * 6) > 0.1);
   const bob = m.act === 'start' ? Math.round(m.loud * 1.4) : m.t % 2.4 < 1.2 ? 0 : 1;
   const palette = { ...PERSON, e: blink(m.t) ? PERSON.s : PERSON.e };
@@ -161,7 +161,7 @@ function desktop(s: Sheet) {
 
 function messages(s: Sheet, m: Mood) {
   const { x, y, w, h } = SCREEN;
-  if (m.act === 'error' || m.act === 'warn') {
+  if (m.act === 'error') {
     const shake = m.k < 0.5 ? Math.round(Math.sin(m.t * 40) * m.loud) : 0;
     s.pill(x + 9 + shake, y + 5, 24, 13, '#17131f', 1).pill(x + 10 + shake, y + 6, 22, 11, '#ffffff', 1).oval(x + 14 + shake, y + 11, 2, 2, '#d6331f').box(x + 19 + shake, y + 9, 10, 1, '#8a8398').box(x + 19 + shake, y + 11, 7, 1, '#8a8398').box(x + 24 + shake, y + 14, 6, 2, '#1f6fe0');
   }

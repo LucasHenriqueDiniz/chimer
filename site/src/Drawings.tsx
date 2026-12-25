@@ -36,6 +36,17 @@ const Note = ({ color = INK }: { color?: string }) => (
   <path d="M0 40a11 9 0 1 0 14 8V16l26-7v24a11 9 0 1 0 8 8V-6L6 5v34z" fill={color} />
 );
 
+/** Three somebody made: a colour and a sticker each. The stickers are the program's own. */
+export function CartridgePile() {
+  return (
+    <svg viewBox="0 0 520 300" className="drawing" aria-hidden="true">
+      <g transform="translate(26 118) rotate(-12)"><Cartridge color="#c2570c" paper={SUN}><g transform="translate(43 12) scale(1.95)"><path d="M4 30V14a12 12 0 0 1 24 0v16l-4-3.5-4 3.5-4-3.5L12 30l-4-3.5z" fill="#4a3b66" /><path d="M12 13v2M20 13v2" stroke={CREAM} strokeWidth="4" strokeLinecap="round" /></g></Cartridge></g>
+      <g transform="translate(328 82) rotate(11)"><Cartridge color="#1f6fe0" paper={SUN}><g transform="translate(43 12) scale(1.95)"><path d="M16 29C6 21 2 16 2 10.5 2 6 5.5 3 9.2 3 12 3 14.5 4.5 16 7c1.5-2.5 4-4 6.8-4C26.5 3 30 6 30 10.5 30 16 26 21 16 29z" fill="#d6331f" /></g></Cartridge></g>
+      <g className="is-lifted"><g transform="translate(152 34) scale(1.2)"><Cartridge color="#cb3676" paper={SUN}><g transform="translate(41 10) scale(2.05)"><path d="M4 3l7 5h10l7-5v16a12 11 0 0 1-24 0z" fill={INK} /><path d="M11 15v2M21 15v2" stroke={SUN} strokeWidth="4" strokeLinecap="round" /><path d="M14 22l2 1.5 2-1.5" fill="none" stroke={CREAM} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></g></Cartridge></g></g>
+    </svg>
+  );
+}
+
 /** One: a pack comes off the shelf and plays. */
 export function PickDrawing() {
   return (

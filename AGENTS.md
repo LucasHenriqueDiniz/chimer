@@ -402,15 +402,21 @@ routing or the entry points, verify the built HTML still contains the copy —
 - **Languages:** English at the root, the rest under `/pt/`, `/es/`, `/de/`,
   `/fr/`. Add one by dropping a `src/i18n/<code>.json` with the same keys and
   adding the code to `LANGS` in `src/i18n.ts`.
-- **The home page is two drawings that play.** `src/scenes/orchestra/` is the top:
-  each alert of Windows is a player, asleep when that Windows was silent there.
-  `src/scenes/building/` opens the packs: a Windows per floor, drawn in pixels on
-  a canvas, and a floor is a link to `#pack-<id>`. Its words and links are in
-  `Street.tsx`, in the served HTML; the drawing (`Building.tsx`) is a file of its
-  own, fetched when someone gets near. `layout.ts` is what both need, so the page
-  keeps the same height before and after it arrives.
+- **The home page opens with a building** (`src/scenes/tower/`), drawn in pixels
+  on a canvas. Every floor has the same person, the same PC and **today's
+  Windows** on its screen; what changes is the sound, and what is lying around
+  from that year. Never draw an old Windows on those screens: people read it as
+  a program that installs one. The words, the lift buttons and the floors are
+  real elements in the served HTML; the canvas is only the drawing.
+- **The band** (`src/band/`) are the alerts of Windows as people. They answer the
+  questions and close the page.
+- **The film** in "Make your own pack" is the program itself, one per language:
+  `public/img/build-<lang>.webm` (AV1), `.mp4` and the photo that holds its place.
+  It is fetched whole when it is about to be seen (Workers' static assets don't
+  answer range requests, and Safari won't play without them). Record it again
+  when the maker changes.
 - **One sound at a time**: anything that plays calls `takeTurn` (`oneSound.ts`).
-  Which file each scene plays comes from `npm run build:sounds`, which reads the
+  Which file each floor plays comes from `npm run build:sounds`, which reads the
   published catalog; run it after changing the sounds of a Windows.
 - **Colours, letter and cartridges are the program's** (`DESIGN.md`). The photos
   of it in `public/img/program-<lang>.*` change together with a release, and so

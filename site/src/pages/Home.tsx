@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import { Check, Laptop } from 'lucide-react';
+import { BuildFilm } from '../BuildFilm';
 import { Conductor, Player, type PlayerId } from '../band/cast';
-import { BackDrawing, ManualDrawing, PickDrawing, PutDrawing } from '../Drawings';
+import { BackDrawing, CartridgePile, ManualDrawing, PickDrawing, PutDrawing } from '../Drawings';
 import { Layout } from '../Layout';
 import { Questions } from '../Questions';
 import { SavedTape } from '../SavedTape';
@@ -44,13 +45,24 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
             <img src={`/img/program-${lang}.webp`} alt={t('a11y.shot')} width={1600} height={1000} loading="lazy" decoding="async" />
           </picture>
           <ul>
-            {(['one', 'two', 'three'] as const).map((n) => (
+            {(['one', 'two'] as const).map((n) => (
               <li key={n}>
                 <h3>{t(`f.${n}Title`)}</h3>
                 <p>{t(`f.${n}Text`)}</p>
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="make" id="make">
+        <div className="container">
+          <div>
+            <h2>{t('make.title')}</h2>
+            <p>{t('make.text')}</p>
+            <CartridgePile />
+          </div>
+          <BuildFilm lang={lang} t={t} />
         </div>
       </section>
 
@@ -72,7 +84,7 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
           <p className="how-intro">{t('how.intro')}</p>
           <ol>
             {/* The cable of a speaker, from one step to the next. */}
-            <svg className="how-cable" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><path d="M74-6C74 20 26 20 26 50S74 110 74 150 26 210 26 250 60 296 60 312" /></svg>
+            <svg className="how-cable" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><path d="M26 46C26 78 74 112 74 142S26 200 26 236 40 270 40 302" /></svg>
             {steps.map(({ title, text, drawing }, index) => (
               <li key={title}>
                 {drawing}

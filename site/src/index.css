@@ -50,7 +50,7 @@ button, a { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 4px solid var(--red); outline-offset: 3px; border-radius: 10px; }
-.nav :focus-visible, .program :focus-visible, .last-call :focus-visible, .footer :focus-visible { outline-color: #fff; }
+.nav :focus-visible, .program :focus-visible, .make :focus-visible, .last-call :focus-visible, .footer :focus-visible { outline-color: #fff; }
 .site-shell { position: relative; overflow: hidden; background: var(--cream); }
 .container { max-width: 1240px; margin: 0 auto; padding-inline: 32px; }
 h1, h2, h3, p { margin: 0; }
@@ -118,7 +118,7 @@ p { text-wrap: pretty; }
 .program h2 { max-width: 900px; margin: 0 auto 46px; text-align: center; }
 .program h2 em { color: var(--sun); }
 .program img { display: block; background: var(--sun); width: 100%; max-width: 1080px; height: auto; margin: 0 auto; border-radius: 20px; box-shadow: 0 0 0 6px #4a3180, 0 26px 0 -8px #150b24; }
-.program ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; max-width: 1080px; margin: 74px auto 0; padding: 0; list-style: none; }
+.program ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; max-width: 1080px; margin: 74px auto 0; padding: 0; list-style: none; }
 .program h3 { margin-bottom: 9px; font-size: 25px; color: var(--sun); }
 
 /* ---- what it does to the computer ---- */
@@ -131,11 +131,22 @@ p { text-wrap: pretty; }
 .safety li svg { flex: none; width: 42px; height: 42px; padding: 9px; border-radius: 13px; background: #1f7a38; color: #fff; }
 .safety strong { display: block; font-size: 20px; font-weight: 800; line-height: 1.3; }
 
+/* ---- a pack of your own ---- */
+.make { padding: 90px 0 100px; background: #0b6a62; color: var(--cream); }
+.make .container { display: grid; grid-template-columns: 1fr 2.1fr; align-items: center; gap: 60px; }
+.make h2 { font-size: clamp(38px, 4.2vw, 60px); }
+.make p { max-width: 560px; margin: 18px 0 34px; font-size: 20px; }
+.film { position: relative; aspect-ratio: 8 / 5; overflow: hidden; border-radius: 20px; background: var(--sun); box-shadow: 0 0 0 6px #08504a, 0 26px 0 -8px #053a35; }
+.film img, .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film video { opacity: 0; } .film .is-started { opacity: 1; }
+.film button { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 16px; color: #fff; background: var(--ink); box-shadow: 0 0 0 3px #ffffffb0; cursor: pointer; }
+.film button:hover { background: var(--red); }
+
 /* ---- three steps, and the cable that joins them ---- */
 .how { padding: 80px 0 90px; }
 .how-intro { max-width: 760px; margin: 20px 0 0; font-size: 19px; }
 .how ol { position: relative; margin: 0; padding: 0; list-style: none; }
-.how-cable { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.how-cable { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% + 90px); }
 .how-cable path { fill: none; stroke: var(--ink); stroke-width: 9px; vector-effect: non-scaling-stroke; }
 .how li { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 60px; padding: 26px 0; }
 .how li:nth-of-type(even) { grid-template-columns: 1fr 1.15fr; } .how li:nth-of-type(even) .drawing { order: 2; }
@@ -263,6 +274,7 @@ p { text-wrap: pretty; }
   .program ul { grid-template-columns: 1fr; }
   .program ul { gap: 28px; margin-top: 44px; }
   .safety { grid-template-columns: 1fr; gap: 40px; padding-block: 64px 40px; }
+  .make { padding: 60px 0 70px; } .make .container { grid-template-columns: 1fr; gap: 26px; } .make p { margin-bottom: 0; font-size: 18px; } .make .drawing { display: none; } .film { border-radius: 12px; box-shadow: 0 0 0 4px #08504a; } .film button { right: 8px; bottom: 8px; width: 44px; height: 44px; border-radius: 12px; }
   .how { padding: 40px 0 56px; }
   .how-cable { display: none; }
   .how li, .how li:nth-of-type(even) { grid-template-columns: 1fr; gap: 0; padding: 30px 0 14px; } .how li:nth-of-type(even) .drawing { order: 0; }
@@ -279,6 +291,7 @@ p { text-wrap: pretty; }
   .footer .brand { width: 100%; }
 }
 @media (max-width: 420px) { .nav-download svg { display: none; } .nav-download { padding: 0 14px; } }
+@media (max-width: 379px) { .nav .brand { gap: 8px; font-size: 19px; } .nav-download { padding: 0 10px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

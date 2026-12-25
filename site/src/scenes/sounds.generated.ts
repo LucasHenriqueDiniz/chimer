@@ -2,7 +2,7 @@
 // Do not edit by hand — re-run `npm run build:sounds` instead.
 
 export type EraId = '95' | '98' | 'xp' | 'vista' | '7' | '10';
-export type SoundId = 'start' | 'bin' | 'error' | 'warn' | 'notify' | 'usb' | 'permission' | 'battery' | 'minimize';
+export type SoundId = 'start' | 'bin' | 'error' | 'usb';
 
 export interface TopSound {
   url: string;
@@ -39,16 +39,6 @@ export const ERAS: Era[] = [
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win95/Chord.wav",
     "ms": 1131,
     "loud": "qzvrlhfdca9988776666660"
-   },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win95/Chord.wav",
-    "ms": 1131,
-    "loud": "qzvrlhfdca9988776666660"
-   },
-   "notify": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win95/Ding.wav",
-    "ms": 523,
-    "loud": "wzrjjhec985"
    }
   }
  },
@@ -71,16 +61,6 @@ export const ERAS: Era[] = [
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/Windows%2098%20Chord.wav",
     "ms": 1099,
     "loud": "zypiea878a966876745343"
-   },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/Windows%2098%20Chord.wav",
-    "ms": 1099,
-    "loud": "zypiea878a966876745343"
-   },
-   "notify": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/notify.wav",
-    "ms": 1353,
-    "loud": "mxzvvuwxtqoljjgda97555543210"
    }
   }
  },
@@ -104,30 +84,10 @@ export const ERAS: Era[] = [
     "ms": 892,
     "loud": "kyzzxupqkhfcba8631"
    },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Exclamation.wav",
-    "ms": 964,
-    "loud": "zuyvphc9a89996444210"
-   },
-   "notify": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Notify.wav",
-    "ms": 1110,
-    "loud": "voozvjhfcggdba986543211"
-   },
    "usb": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Hardware%20Insert.wav",
     "ms": 830,
     "loud": "qvyzzsideffda7531"
-   },
-   "battery": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Battery%20Low.wav",
-    "ms": 1220,
-    "loud": "vxzyxupqfca98886445432110"
-   },
-   "minimize": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Minimize.wav",
-    "ms": 511,
-    "loud": "hvzyusqhf94"
    }
   }
  },
@@ -151,35 +111,10 @@ export const ERAS: Era[] = [
     "ms": 903,
     "loud": "tzrqtrqnkgca6432100"
    },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Exclamation.wav",
-    "ms": 2020,
-    "loud": "ewxuzyutpkheddebbba9a86643444322111100000"
-   },
-   "notify": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Notify.wav",
-    "ms": 1289,
-    "loud": "3huzsvvqolhgfdb76654232110"
-   },
    "usb": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Hardware%20Insert.wav",
     "ms": 571,
     "loud": "klkzuib85210"
-   },
-   "permission": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20User%20Account%20Control.wav",
-    "ms": 461,
-    "loud": "wzvwog7520"
-   },
-   "battery": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Battery%20Low.wav",
-    "ms": 1017,
-    "loud": "7qzyuphdedbba76532100"
-   },
-   "minimize": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Minimize.wav",
-    "ms": 734,
-    "loud": "36agkpyzvwrg520"
    }
   }
  },
@@ -203,35 +138,10 @@ export const ERAS: Era[] = [
     "ms": 903,
     "loud": "tzrqtrqnkgca6432100"
    },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Exclamation.wav",
-    "ms": 1362,
-    "loud": "ewxuzyutpkheddebbba9a8664321"
-   },
-   "notify": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Notify.wav",
-    "ms": 1289,
-    "loud": "3huzsvvqolhgfdb76654232110"
-   },
    "usb": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Hardware%20Insert.wav",
     "ms": 571,
     "loud": "klkzuib85210"
-   },
-   "permission": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20User%20Account%20Control.wav",
-    "ms": 461,
-    "loud": "wzvwog7520"
-   },
-   "battery": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Battery%20Low.wav",
-    "ms": 1017,
-    "loud": "7qzyuphdedbba76532100"
-   },
-   "minimize": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Minimize.wav",
-    "ms": 734,
-    "loud": "36agkpyzvwrg520"
    }
   }
  },
@@ -250,30 +160,10 @@ export const ERAS: Era[] = [
     "ms": 2158,
     "loud": "jsquwvzxvtsqomlkkiiggedbba987877654433332210"
    },
-   "warn": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win10/Windows%20Background.wav",
-    "ms": 2422,
-    "loud": "9imzzvtrpnmkjhffffdbaabaa876555675454333333333211"
-   },
-   "notify": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win10/Windows%20Notify%20System%20Generic.wav",
-    "ms": 2198,
-    "loud": "uywwwwzwwywvsrpommjihgfeccbba988765554433322"
-   },
    "usb": {
     "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win10/Windows%20Hardware%20Insert.wav",
     "ms": 1678,
     "loud": "zoghexqtsvtkgeb9887765443333322111"
-   },
-   "permission": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win10/Windows%20User%20Account%20Control.wav",
-    "ms": 2139,
-    "loud": "rwszxvyvtrqonlkigeddcbaaa987765544433222111"
-   },
-   "battery": {
-    "url": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win10/Windows%20Background.wav",
-    "ms": 2422,
-    "loud": "9imzzvtrpnmkjhffffdbaabaa876555675454333333333211"
    }
   }
  }
