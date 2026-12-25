@@ -19,8 +19,7 @@
 }
 
 .shelf > * {
-  width: 92px;
-  height: 80px;
+  width: 96px;
   font-size: 24px;
   animation: drop 0.5s var(--bounce) both;
 }

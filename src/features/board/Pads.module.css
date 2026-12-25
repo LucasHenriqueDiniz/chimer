@@ -107,7 +107,15 @@
   background: var(--hollow-hover);
 }
 
-.default > svg,
+/* A hole where a square could go, in the colour it would have. */
+.default {
+  box-shadow: inset 0 6px 0 var(--hollow);
+}
+
+.default > svg {
+  color: color-mix(in srgb, var(--face) 78%, var(--text));
+}
+
 .disabled > svg {
   opacity: 0.5;
 }

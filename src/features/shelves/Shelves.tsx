@@ -66,7 +66,9 @@ export function Shelves({ hidden }: { hidden: boolean }) {
                 {t(`shelf.${family}`)}
               </button>
             ))}
-            <p aria-live="polite">{t("shelves.count", { shown: found.length, total: packs.length })}</p>
+            <p aria-live="polite">
+              {t(found.length === packs.length ? "shelves.total" : "shelves.count", { shown: found.length, total: packs.length })}
+            </p>
           </div>
         )}
       </div>

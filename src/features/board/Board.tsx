@@ -6,7 +6,7 @@ import { BackIcon, InfoIcon, PlusIcon, TrashIcon, UndoIcon } from "../../compone
 import { useT } from "../../i18n";
 import { deleteCustomPack } from "../../services/tauri/customPackService";
 import type { SoundPack } from "../../types/pack";
-import { borrow } from "../maker/randomSounds";
+import { borrow } from "../maker/borrowing";
 import { AboutPack } from "./AboutPack";
 import { Pads } from "./Pads";
 import { SoundDrawer } from "./SoundDrawer";

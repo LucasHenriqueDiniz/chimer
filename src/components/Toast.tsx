@@ -10,8 +10,8 @@ export function Toast({ toast, onClose }: { toast: ToastMessage | null; onClose:
   return (
     <div className={styles.place} role="status">
       {toast && (
-        <div key={toast.id} className={styles.toast}>
-          <span className={`${styles.sign} ${toast.bad ? styles.bad : ""}`}>{toast.bad ? <AlertIcon /> : <CheckIcon />}</span>
+        <div key={toast.id} className={`${styles.toast} ${toast.bad ? styles.bad : ""}`}>
+          <span className={styles.sign}>{toast.bad ? <AlertIcon /> : <CheckIcon />}</span>
           <p>
             <b>{toast.title}</b>
             {toast.text && <span>{toast.text}</span>}

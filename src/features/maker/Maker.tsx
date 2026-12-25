@@ -15,7 +15,7 @@ import { SquareBar } from "../board/SquareBar";
 import { padSoundKey, useSquares } from "../board/squares";
 import { useSquareFiles } from "../board/useSquareFiles";
 import { PackDrawer } from "./PackDrawer";
-import { borrow, shuffle } from "./randomSounds";
+import { borrow, isHeard, randomSound } from "./borrowing";
 import { useMaker, type MakerStart } from "./useMaker";
 import { Workbench } from "./Workbench";
 import styles from "./Maker.module.css";
@@ -34,6 +34,7 @@ export function Maker({ start }: { start: MakerStart }) {
   const [drawer, setDrawer] = useState<"sounds" | "packs" | null>(null);
   const [playingAll, setPlayingAll] = useState(false);
   const row = useRef(false);
+  const [rolled, setRolled] = useState<ReadonlySet<PackEventAssignment>>(new Set());
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.focus();
@@ -65,9 +66,13 @@ export function Maker({ start }: { start: MakerStart }) {
     say({ title: message, action: { label: t("common.undo"), run: () => setAssignments(before) } });
   }
 
+  const forTheDice = (a: PackEventAssignment) => (isEmpty(a) && isHeard(a.eventId)) || rolled.has(a);
+
+  /** Rolling again changes what the dice put, never what the person chose. */
   function roll() {
-    const some = draft.assignments.some(isEmpty) && soundCount < squares.filter((s) => !s.meta.unheard).length;
-    changeAll(shuffle(draft.assignments, packs, some ? isEmpty : (a) => a.state === "pack"), t("maker.rolled"));
+    const next = draft.assignments.map((a) => (forTheDice(a) ? (randomSound(a, packs) ?? a) : a));
+    setRolled(new Set([...rolled, ...next.filter((a, i) => a !== draft.assignments[i])]));
+    changeAll(next, t("maker.rolled"));
   }
 
   async function playAll() {
@@ -114,7 +119,7 @@ export function Maker({ start }: { start: MakerStart }) {
           <Button icon={<PlusIcon />} onClick={() => setDrawer("packs")}>
             {t("maker.fill")}
           </Button>
-          <Button icon={<DiceIcon />} onClick={roll} disabled={packs.length === 0}>
+          <Button icon={<DiceIcon />} onClick={roll} disabled={packs.length === 0 || !draft.assignments.some(forTheDice)}>
             {t("maker.roll")}
           </Button>
           <Button icon={playingAll ? <PauseIcon /> : <PlayIcon />} disabled={soundCount === 0} onClick={() => void playAll()}>

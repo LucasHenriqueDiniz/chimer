@@ -2,7 +2,7 @@
   grid-area: main;
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
   min-height: 0;
@@ -19,10 +19,7 @@
 .cartridge {
   flex: none;
   width: 92px;
-  height: 78px;
   margin: 0 4px 0 2px;
-  padding: 15px 8px 11px;
-  border-radius: 9px;
 }
 
 .name {

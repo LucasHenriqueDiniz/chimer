@@ -25,6 +25,8 @@ export function Dialog({ title, onClose, scene, footer, children }: DialogProps)
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // The way forward, rather than the cross in the corner.
+    dialog?.querySelector<HTMLElement>("footer button:last-of-type")?.focus();
     // Closing it, rather than only dropping it, is what gives the focus back.
     return () => dialog?.close();
   }, []);
