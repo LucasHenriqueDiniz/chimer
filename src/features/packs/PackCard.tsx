@@ -4,18 +4,11 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { CheckIcon } from "../../components/icons/icons";
 import type { SoundPack } from "../../types/pack";
-import { resolvePackFileUrl } from "../../services/tauri/remoteCatalogService";
+import { signatureSoundUrl } from "../../services/audio/signatureSound";
 import { derivePackTags, resolveTagLabel } from "../../lib/packTags";
 import { useT } from "../../i18n";
 import { PackCoverArt } from "./PackCoverArt";
 import styles from "./PackCard.module.css";
-
-/** First real file this pack provides, if any — used as the card's representative preview. */
-function representativePreviewUrl(pack: SoundPack): string | undefined {
-  if (!pack.remoteBaseUrl) return undefined;
-  const first = pack.assignments.find((a) => a.state === "pack" && a.fileName);
-  return first?.fileName ? resolvePackFileUrl(pack.remoteBaseUrl, pack.id, first.fileName) : undefined;
-}
 
 interface PackCardProps {
   pack: SoundPack;
@@ -81,7 +74,7 @@ export function PackCard({ pack, soundCount, isApplied, isSelected, onSelect, on
           seed={pack.id}
           label={pack.name}
           size="sm"
-          audioUrl={representativePreviewUrl(pack)}
+          audioUrl={signatureSoundUrl(pack) ?? undefined}
         />
         <Button
           size="sm"

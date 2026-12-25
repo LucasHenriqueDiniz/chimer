@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { ApplyOutcome, ApplyPhase } from "../../types/applyPack";
 import type { SoundPack } from "../../types/pack";
-import { playPackConfirmation } from "../../services/audio/packConfirmation";
+import { playPackConfirmation } from "../../services/audio/signatureSound";
 import { runApplyPack, type ApplyPackHandle } from "../../services/tauri/applyPackService";
 
 export type ApplyFlowPhase = "summary" | "running" | "success" | "recoverable-error" | "unrecoverable-error";

@@ -19,6 +19,7 @@ const ERA_PREFIXES: Array<{ prefix: string; label: string }> = [
   { prefix: "vista", label: "Windows Vista" },
   { prefix: "plusxp", label: "Windows XP" },
   { prefix: "xp", label: "Windows XP" },
+  { prefix: "win95", label: "Windows 95" },
   { prefix: "plus95", label: "Windows 95" },
 ];
 
