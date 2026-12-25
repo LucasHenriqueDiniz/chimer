@@ -441,6 +441,25 @@ routing or the entry points, verify the built HTML still contains the copy —
 - **Languages:** English at the root, the rest under `/pt/`, `/es/`, `/de/`,
   `/fr/`. Add one by dropping a `src/i18n/<code>.json` with the same keys and
   adding the code to `LANGS` in `src/i18n.ts`.
+- **The home page opens with a building** (`src/scenes/tower/`), drawn in pixels
+  on a canvas. Every floor has the same person, the same PC and **today's
+  Windows** on its screen; what changes is the sound, and what is lying around
+  from that year. Never draw an old Windows on those screens: people read it as
+  a program that installs one. The words, the lift buttons and the floors are
+  real elements in the served HTML; the canvas is only the drawing.
+- **The band** (`src/band/`) are the alerts of Windows as people. They answer the
+  questions and close the page.
+- **The film** in "Make your own pack" is the program itself, one per language:
+  `public/img/build-<lang>.webm` (AV1), `.mp4` and the photo that holds its place.
+  It is fetched whole when it is about to be seen (Workers' static assets don't
+  answer range requests, and Safari won't play without them). Record it again
+  when the maker changes.
+- **One sound at a time**: anything that plays calls `takeTurn` (`oneSound.ts`).
+  Which file each floor plays comes from `npm run build:sounds`, which reads the
+  published catalog; run it after changing the sounds of a Windows.
+- **Colours, letter and cartridges are the program's** (`DESIGN.md`). The photos
+  of it in `public/img/program-<lang>.*` change together with a release, and so
+  do the cards a pasted link shows, `public/img/card-<lang>.jpg`.
 - **Strings** live in `site/src/i18n/*.json`. English is the source of truth —
   `TranslationKey` derives from it, so an unknown key is a type error. The
   privacy, download, changelog and 404 copy was reused verbatim from
@@ -449,6 +468,7 @@ routing or the entry points, verify the built HTML still contains the copy —
   the published catalog, never fetched at runtime: the pack list belongs in the
   served HTML, and the bucket sends no `Cache-Control`. Re-run `build:packs`
   after publishing catalog changes.
+  It also writes the covers the page serves, small, into `public/img/covers/`.
 - **The download button** is a plain link to a file name that never changes
   (see "Release"), so it works without JavaScript and without the GitHub API.
 - **Release data** (version, date, notes, the `.msi`) is fetched client-side,
@@ -468,9 +488,8 @@ routing or the entry points, verify the built HTML still contains the copy —
   live under `img/` with stable names and a one-week TTL. Putting an
   unhashed file back into `assets/` would make it uncacheable-forever by
   mistake.
-- The hero screenshot ships as AVIF/WebP/PNG through a `<picture>`; the PNG is
-  a fallback modern browsers never fetch. Keep the `width`/`height` on the
-  `<img>` — it is the LCP element and they are what reserve its box.
+- `prerender.mjs` puts the stylesheet inside each page: a phone had to ask the
+  server once more before it could paint anything.
 
 `wrangler deploy` publishes straight to the live domain — there is no staging
 environment, so build and check `dist/` first.

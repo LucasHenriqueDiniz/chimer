@@ -88,11 +88,12 @@ export function ChangelogPage({ lang, t, downloadHref }: PageProps) {
 
         {loading && <p className="page-note">{t('dl.loading')}</p>}
 
+        {/* There are versions: an empty list means GitHub didn't answer, or answered "too many requests". */}
         {!loading && releases.length === 0 && (
           <div className="page-card">
             <h2>{t('cl.none.h')}</h2>
             <p>{t('cl.none.p')}</p>
-            <a className="primary-button" href={REPO_URL} target="_blank" rel="noreferrer">{t('cl.none.cta')}</a>
+            <a className="primary-button" href={`${REPO_URL}/releases`} target="_blank" rel="noreferrer">{t('cl.none.cta')}</a>
           </div>
         )}
 
@@ -155,7 +156,7 @@ export function NotFoundPage({ lang, t, downloadHref }: PageProps) {
   return (
     <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/404">
       <section className="page container page-404">
-        <p className="eyebrow">{t('nf.code')}</p>
+        <p className="page-code">{t('nf.code')}</p>
         <h1>{t('nf.h')}</h1>
         <p className="page-sub">{t('nf.p')}</p>
         <div className="hero-actions">

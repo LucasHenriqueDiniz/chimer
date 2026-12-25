@@ -1,0 +1,16 @@
+/* The band: people of the page, not a toy of their own. They breathe, blink and tap a foot. */
+.player { position: relative; }
+.player svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 100%; animation: breathe 2.6s ease-in-out infinite calc(var(--i, 0) * -.41s); }
+.player g, .player path, .player circle { transform-box: fill-box; }
+.eyes-shut, .crossed, .waves, .palm { display: none; }
+.eyes-open { transform-origin: center; animation: blink 4.7s infinite calc(var(--i, 0) * -1.3s); }
+.foot { transform-origin: 100% 100%; animation: tap .62s ease-in-out infinite; }
+.propeller { transform-origin: center; animation: whirl 1.6s linear infinite; }
+.sand-line { stroke-dasharray: 7 4; animation: pour .5s linear infinite; }
+.arm-baton { transform-origin: 0 100%; animation: conduct 1.24s ease-in-out infinite; }
+@keyframes breathe { 50% { scale: 1.015 .982; } }
+@keyframes blink { 0%, 95%, 100% { scale: 1; } 97% { scale: 1 .08; } }
+@keyframes tap { 50% { rotate: 14deg; } }
+@keyframes whirl { 50% { scale: .1 1; } }
+@keyframes pour { to { stroke-dashoffset: -11; } }
+@keyframes conduct { 50% { transform: rotate(-24deg); } }
