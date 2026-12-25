@@ -21,3 +21,52 @@ jobs:
           Get-ChildItem HKCU:\AppEvents\Schemes\Apps -Recurse | Where-Object PSChildName -in '.Default', '.Current' | Where-Object { $_.PSParentPath -notlike '*Apps' } | ForEach-Object {
             "EV`t$($_.Name -replace '.*Schemes\\Apps\\', '')`t$($_.GetValue(''))" }
           Get-ChildItem C:\Windows\Media -Filter *.wav | ForEach-Object { "WAV`t$($_.Name)`t$($_.Length)`t$((Get-FileHash $_.FullName).Hash.Substring(0, 10).ToLower())" }
+  # The published installer on the Windows that looks like Windows 10: install, open, apply, swap, go back, uninstall.
+  win10:
+    if: ${{ contains(github.event.head_commit.message, 'win10') }}
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env: { CHIMER_CI: "1", CHIMER_WORK: "${{ github.workspace }}\\w" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Installer and tools
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download v0.6.1 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\new"
+          New-Item -ItemType Directory -Force "$env:CHIMER_WORK\pw" | Out-Null
+          Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
+          foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
+          (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -EA SilentlyContinue).pv
+      - name: The whole way
+        shell: pwsh
+        run: |
+          $s = "scripts/proof/pc.mjs"; $exe = "$env:RUNNER_TEMP\new\Chimer-setup.exe"
+          Copy-Item C:\Windows\Media\tada.wav C:\meu.wav; reg add "HKCU\AppEvents\Schemes\Apps\.Default\SystemAsterisk\.Current" /ve /d C:\meu.wav /f | Out-Null
+          node $s before; node $s test $exe; node $s one $exe; node $s after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "fotos-${{ matrix.os }}", path: "w/fotos" }
+  perf:
+    if: ${{ contains(github.event.head_commit.message, 'perf') }}
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env: { CHIMER_CI: "1", CHIMER_WORK: "${{ github.workspace }}\\w" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Installer and tools
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download v0.6.1 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\new"
+          New-Item -ItemType Directory -Force "$env:CHIMER_WORK\pw" | Out-Null
+          Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
+          foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
+      - run: node scripts/proof/perf.mjs "$env:RUNNER_TEMP\new\Chimer-setup.exe" perf.json
+        shell: pwsh
