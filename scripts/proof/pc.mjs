@@ -95,7 +95,7 @@ const changed = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].f
 // ---- the app, driven from inside
 let app, browser, p, PORT;
 const freePort = () => new Promise((ok) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
-async function launch() {
+async function launch(asIs = false) {
   mustBeMuted(); PORT = CI ? 9222 : await freePort();
   app = spawn(APP, [], { stdio: 'ignore', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} --mute-audio` } });
   const { chromium } = createRequire(`${WORK}\\pw\\`)('playwright-core');
@@ -105,6 +105,7 @@ async function launch() {
   }
   if (!p) throw new Error('a janela nao respondeu');
   await p.waitForTimeout(2500);
+  if (asIs) return;
   if ((await p.evaluate(() => localStorage.getItem('sounddeck.lang'))) !== 'en') { await p.evaluate(() => localStorage.setItem('sounddeck.lang', 'en')); await p.reload(); await p.waitForTimeout(2500); }
   const d = p.locator('dialog[open]'); if (await d.count()) { await d.getByRole('button', { name: /Skip|Close|Done/ }).first().click().catch(() => {}); await sleep(400); }
 }
@@ -210,6 +211,14 @@ const run = {
     // Clean ground for the next installer, with the scheme from "before".
     wipe();
     putBack(); console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO PASSOU'}`);
+  },
+
+  async idioma(setup) {
+    if (!fs.existsSync(STATE)) stop('rode "before" primeiro'); wipe(); say('primeira vez que abre, sem escolher idioma'); await install(setup); await launch(true);
+    const seen = await p.evaluate(() => ({ tela: document.documentElement.lang, navegador: navigator.languages, ajuste: localStorage.getItem('sounddeck.lang') })); fact('idiomas', seen); const windows = ps('(Get-UICulture).Name'); fact('Windows', windows);
+    want('abre no idioma do Windows', seen.tela === (['pt', 'es', 'de', 'fr'].find((l) => windows.startsWith(l)) ?? 'en'), seen.tela); await shot('idioma-1-boas-vindas');
+    await p.keyboard.press('Escape'); await sleep(500); await shot('idioma-2-biblioteca'); await p.locator('[role=tab]').last().click(); await sleep(500); await shot('idioma-3-ajustes');
+    await quit(); await remove(); wipe(); putBack(); console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO PASSOU'}`);
   },
 
   async upgrade(old, setup) {
