@@ -1,4 +1,5 @@
-import type { PackEventAssignment } from "../../types/soundEvent";
+import { SOUND_EVENT_CATALOG } from "../../mocks/soundEventCatalog";
+import { eventKey, type PackEventAssignment } from "../../types/soundEvent";
 import type { SoundPack } from "../../types/pack";
 import { migrateEventId } from "../eventIdCompat";
 
@@ -63,8 +64,17 @@ function writeAll(packs: SoundPack[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(packs));
 }
 
+/**
+ * A pack saved by an older version knows only the events that version had, and a
+ * square that isn't in the list could never be given a sound.
+ */
+function withEverySquare(assignments: PackEventAssignment[]): PackEventAssignment[] {
+  const byKey = new Map(assignments.map((a) => [eventKey(a.eventId), a]));
+  return SOUND_EVENT_CATALOG.map(({ id }) => byKey.get(eventKey(id)) ?? { eventId: id, state: "default" });
+}
+
 export function listCustomPacks(): SoundPack[] {
-  return readAll();
+  return readAll().map((pack) => ({ ...pack, assignments: withEverySquare(pack.assignments) }));
 }
 
 export type CustomPackInput = Pick<SoundPack, "name" | "cover" | "assignments">;

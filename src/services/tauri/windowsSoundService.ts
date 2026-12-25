@@ -7,8 +7,8 @@ import type { SoundEvent } from "../../types/windowsSound";
  * applyPackService.ts) so a pack is applied atomically, behind a backup,
  * instead of one event at a time.
  *
- * `scanEvents` powers native-capability detection
- * (services/tauri/nativeCapability.ts) and the post-apply verification pass.
+ * `scanEvents` answers what is in Windows now, and checks a pack after it was
+ * written.
  */
 
 export function isRunningInTauri(): boolean {

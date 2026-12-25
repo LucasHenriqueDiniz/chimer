@@ -7,8 +7,8 @@ Read this before touching anything.
 
 A desktop app for **Windows 10/11** that swaps the system sound scheme.
 The user picks a pack, previews it, applies it — and the previous scheme is
-saved so it can be restored. An editor swaps sounds event by event for
-finer control.
+saved so it can be restored. Any sound can be swapped event by event, and people
+can make packs of their own.
 
 Tauri 2 (Rust) + React 19 + TypeScript + Vite. **Windows-only**: the entire
 backend depends on the Windows registry. There is no code path for Linux or
@@ -45,7 +45,7 @@ thrown away. Everything else is verified manually by running the app.
 
 ### The Rust ↔ TypeScript boundary
 
-All communication goes through **7 Tauri commands**, declared in
+All communication goes through **8 Tauri commands**, declared in
 [src-tauri/src/lib.rs](src-tauri/src/lib.rs):
 
 | Command | Does |
@@ -53,7 +53,8 @@ All communication goes through **7 Tauri commands**, declared in
 | `scan_events` | reads every sound event from the registry |
 | `download_pack_asset` | downloads a `.wav` from the remote catalog (skips if already cached) |
 | `check_sound` | says whether a file the user picked is a `.wav` Windows can play |
-| `import_sound` | copies that file into the app's folder, at apply time |
+| `import_sound` | copies that file into the app's folder, when its pack is saved or applied |
+| `read_sound` | hands over the bytes of that file, so the person can hear it here |
 | `apply_sound_pack` | backs up the whole scheme, then writes a pack in one pass |
 | `list_backups` | lists saved backups |
 | `restore_backup` | backs up the current scheme, then writes a backup's snapshots back |
@@ -67,9 +68,13 @@ flow, which is exactly what this command exists to prevent.
 
 On the TS side, each command has a wrapper under `src/services/tauri/`.
 **Components never call `invoke` directly** — always through those services.
-`nativeCapability.ts` detects whether the app is running inside Tauri;
-outside of it the app falls back to `src/mocks/`, which is what makes
-`npm run dev` work in the browser.
+`isRunningInTauri()` says whether there is a Windows underneath; without one the
+services answer from memory, which is what makes `npm run dev` work in a
+browser, applying and going back included.
+
+`read_sound` only opens what passes `sound_file::check`: the webview gets sounds,
+never files. The page plays them from a `blob:` address, which is why the CSP
+allows that for media and nothing else.
 
 ### The way back
 
@@ -162,8 +167,8 @@ Two things here are non-obvious and already solved — don't regress on them:
    stopped playing `WindowsLogon` and `WindowsLogoff`, and a clean Windows 11
    marks both `ExcludeFromCPL` to hide them from its own Sounds window;
    `BlockedPopup` belonged to Internet Explorer. Packs carry sounds for them, so
-   they stay in the catalog with `unheard` set, and the interface says so in the
-   sound list, the editor and the apply dialog. Don't promise them anywhere.
+   they stay in the catalog with `unheard` set, and the square says so when it is
+   pressed. Don't promise them anywhere.
 
 6. **A notification can't read a file in the user's folder.** Windows plays
    notifications from inside an app container, which needs the file to allow
@@ -188,15 +193,31 @@ file touched, no privilege elevation, and a backup before every write.
 
 ```
 src/
-  app/          AppShell, AppState (global state), navigation, views/
-  features/     packs/ apply-pack/ sound-events/ backups/ custom-pack/ — one directory per flow
-  components/   shared UI + icons/
+  app/          AppShell, AppState (what more than one screen needs), Deck, notices
+  features/
+    shelves/      the library
+    board/        a pack open: its 28 squares, and swapping their sounds
+    maker/        making a pack
+    saved/        backups
+    settings/  apply-pack/  onboarding/
+  components/   Button, Cartridge, Dialog, Scene… + icons/
   services/
     tauri/      wrappers around the commands (the only door into Rust)
-    audio/      tonePreview.ts — synthesized preview, no file needed
+    audio/      player.ts — the one place a sound is played from
+  lib/          rules with no React in them; the ones that matter are tested
   i18n/         useT() + locales/*.json — 5 languages (en/pt/es/de/fr), see below
-  hooks/ lib/ types/ mocks/ styles/
+  hooks/ types/ mocks/ styles/
 ```
+
+**The machine on the left (`Deck`) is Windows.** Which pack is in it can't be read
+from the registry, which holds paths, so its id is remembered; whether it is still
+all there is asked every time the window gets focus. `isPlaying`
+([schemeMatch.ts](src/lib/schemeMatch.ts)) compares the paths square by square,
+and that one answer covers a sound changed in the Windows Sound panel, a square
+swapped here and not put in Windows yet, and a pack corrected in the catalog.
+
+**One sound at a time.** Every play button goes through `playSound`, which stops
+whatever was playing. Never create an `Audio` anywhere else.
 
 A new host the app talks to has to be added to the CSP in `tauri.conf.json`,
 and a new link to the web to the `opener:allow-open-url` list in
@@ -205,9 +226,8 @@ real anchors (`IconButton href`, `ButtonLink`) — `window.open` does nothing in
 the app.
 
 CSS Modules per component (`Foo.module.css`). [DESIGN.md](DESIGN.md) is the
-design contract — typography, semantic colors, geometry, motion. Read it
-before creating a new component; it exists so the app doesn't turn into a
-patchwork.
+design contract. Read it before creating a component or a screen; it exists so
+the app doesn't turn into a patchwork.
 
 ### App i18n
 
@@ -330,19 +350,26 @@ Microsoft material. Don't generalize this exception to the named Vista
 themes, to Plus!, or to new packs without confirming again — there's no
 logo asset for those sub-brands today.
 
-## Custom pack (local-only)
+## Making a pack (local-only)
 
-`src/features/custom-pack/` lets the user create their own pack: a name +
-a `.wav` per event via the same native dialog as the Editor. Saved to
-`localStorage` (`customPackService.ts`) — **no upload, no new Tauri
-command**. `packService.listPacks()` merges these local packs with the
-remote/mock catalog. Preview falls back to the synthesized tone like any
-pack without a `remoteBaseUrl` (the app has no filesystem permission to
-play an arbitrary local `.wav` — see `tonePreview.ts`).
+`src/features/maker/` is the same board as an open pack, starting empty, with the
+cartridge being made in the place of the machine: a name, a colour and a sticker
+(`cover.sticker`). A square takes a sound from any pack, or a `.wav` from the PC,
+picked or dropped on it. Saved to `localStorage` (`customPackService.ts`), nothing
+is uploaded. `packService.listPacks()` puts these packs before the catalog.
+
+- **Everything is a draft until it is saved.** `useMaker` writes each change to
+  `sounddeck.makerDrafts`, so closing the window loses nothing, and the shelves
+  show the pack left halfway.
+- **A sound borrowed from another pack** keeps `sourcePackId`, and is downloaded
+  from that pack's folder when the new one is applied.
+- **The dice and "fill with a pack" never touch a square the person chose.**
+- Packs saved by versions up to 0.6.1 have no sticker and may lack squares; both
+  have to keep working.
 
 An assignment keeps **both** `fileName` (for display) and `filePath` (the
 absolute path the native dialog returned). `filePath` is what makes a custom
-pack appliable at all: applying copies that file to `packs\custom\` and points
+pack appliable at all: saving and applying copy that file to `packs\custom\` and point
 Windows at the copy, so tidying up the Downloads folder doesn't silence an event
 weeks later. Every sound we write living under `packs\` is also what lets
 backups and the uninstallers tell our sounds from the person's own. Catalog

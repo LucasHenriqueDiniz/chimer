@@ -59,14 +59,14 @@ export interface PackEventAssignment {
   fileName?: string;
   /**
    * Absolute path to the .wav on this machine. Only set for files the user
-   * picked themselves (custom packs, editor replacements); catalog packs
+   * picked themselves or dropped on a square; catalog packs
    * resolve their path by downloading at apply time instead. Applying needs a
    * real path, so dropping this on save would make a custom pack unappliable.
    */
   filePath?: string;
   /**
    * Set when the sound was borrowed from a *different* pack in the library —
-   * the Editor lets any event take its sound from any pack that has one.
+   * any square can take its sound from any pack that has one.
    * Apply resolves the download against this id instead of the pack being
    * applied; without it the file would be looked up under the wrong pack and
    * 404. `sourcePackName` is carried alongside so the row can name the origin
