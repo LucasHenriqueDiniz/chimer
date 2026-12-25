@@ -76,7 +76,8 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
     { title: t('how.threeTitle'), text: t('how.threeText') },
   ];
 
-  const faqs = ([1, 2, 3, 4, 5] as const).map((n) => ({
+  // The sixth one sits next to the question it follows from.
+  const faqs = ([1, 2, 6, 3, 4, 5] as const).map((n) => ({
     question: t(`faq.q${n}` as TranslationKey),
     answer: t(`faq.a${n}` as TranslationKey),
   }));
