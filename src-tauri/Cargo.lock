@@ -472,7 +472,7 @@ dependencies = [
 
 [[package]]
 name = "chimer"
-version = "0.6.1"
+version = "0.7.0"
 dependencies = [
  "dirs",
  "reqwest 0.12.28",
