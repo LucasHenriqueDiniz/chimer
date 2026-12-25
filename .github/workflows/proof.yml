@@ -65,12 +65,19 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env: { CHIMER_CI: "1", CHIMER_WORK: "${{ github.workspace }}\\w" }
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
-        with: { name: installers, path: "${{ runner.temp }}/new", github-token: "${{ github.token }}", run-id: "51747138297" }
+      # The draft that will be published, byte by byte. Only a token that may write sees drafts.
+      - name: The installer of the draft
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download v0.6.1 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\new"
+          $h = (Get-FileHash "$env:RUNNER_TEMP\new\Chimer-setup.exe").Hash; $h
+          if ($h -ne "280CDCCACE72865999791B442C6396B01E13525A0F28241A439A40E3A06FFB67") { throw "another file" }
       - name: The script for the PC
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
