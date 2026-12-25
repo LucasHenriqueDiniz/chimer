@@ -104,10 +104,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "perf-${{ matrix.os }}-${{ matrix.version }}", path: "perf.*" }
+  # The files of the release that is still a draft: the same ones people will download. Only this step may see a draft.
+  draft:
+    if: ${{ contains(github.event.head_commit.message, 'draft') }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: v0.7.0, persist-credentials: false }
+      - run: gh release download v0.7.0 -R "$GITHUB_REPOSITORY" -p Chimer-setup.exe -D rascunho && sha256sum rascunho/* && cp src/i18n/locales/en.json rascunho/
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: next, path: rascunho }
   # The new look on a real Windows, coming from the version people have today, with photographs of the real screen.
   box:
-    if: ${{ contains(github.event.head_commit.message, 'box') }}
-    needs: next
+    if: ${{ !cancelled() && (needs.next.result == 'success' || needs.draft.result == 'success') && (contains(github.event.head_commit.message, 'box') || contains(github.event.head_commit.message, 'draft')) }}
+    needs: [next, draft]
     strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025, windows-11-arm] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -141,11 +153,11 @@ jobs:
         with: { name: "caixa-${{ matrix.os }}", path: "w/fotos" }
   # The next catalog on the versions people already have.
   catalog:
-    if: ${{ contains(github.event.head_commit.message, 'catalog') }}
+    if: ${{ contains(github.event.head_commit.message, 'catalog') || contains(github.event.head_commit.message, 'lista-no-ar') }}
     strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-11-arm], version: [v0.6.1, v0.5.0] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
-    env: { CHIMER_CI: "1", CHIMER_WORK: "${{ github.workspace }}\\w", CHIMER_CATALOG: "${{ github.workspace }}\\scripts\\proof\\catalog.json" }
+    env: { CHIMER_CI: "1", CHIMER_WORK: "${{ github.workspace }}\\w", CHIMER_CATALOG: "${{ github.workspace }}\\scripts\\proof\\catalog.json", CHIMER_LIVE: "${{ contains(github.event.head_commit.message, 'lista-no-ar') && '1' || '' }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -165,3 +177,28 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "catalogo-${{ matrix.os }}-${{ matrix.version }}", path: "w/fotos" }
+  # Once the release is public: the versions people have notice it, and the button's file installs over them.
+  aviso:
+    if: ${{ contains(github.event.head_commit.message, 'aviso') }}
+    strategy: { fail-fast: false, matrix: { include: [{ os: windows-2025, version: v0.6.1 }, { os: windows-11-arm, version: v0.6.1 }, { os: windows-2022, version: v0.5.0 }] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env: { CHIMER_WORK: "${{ github.workspace }}\\w" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: The old installer and tools
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          New-Item -ItemType Directory -Force "$env:CHIMER_WORK\pw" | Out-Null
+          gh release download ${{ matrix.version }} -R LucasHenriqueDiniz/chimer -p "*setup.exe" -D "$env:RUNNER_TEMP\old"
+          gh api "repos/LucasHenriqueDiniz/chimer/contents/src/i18n/locales/en.json?ref=v0.7.0" -H "Accept: application/vnd.github.raw" > "$env:RUNNER_TEMP\en.json"
+          Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
+          foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
+      - run: node scripts/proof/aviso.mjs (Get-ChildItem "$env:RUNNER_TEMP\old" -Filter *setup.exe | Select-Object -First 1).FullName 0.7.0 "$env:RUNNER_TEMP\en.json"
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "aviso-${{ matrix.os }}-${{ matrix.version }}", path: "w/fotos" }

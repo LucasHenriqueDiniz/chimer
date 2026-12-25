@@ -219,7 +219,9 @@ const run = {
   async catalog(setup) {
     if (!fs.existsSync(STATE)) stop('rode "before" primeiro'); say('catalogo novo'); await install(setup); const start = currents(); await launch();
     const next = fs.readFileSync(process.env.CHIMER_CATALOG, 'utf8'), packs = JSON.parse(next).packs;
-    await p.route('**/catalog.json*', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: next })); await p.reload(); await p.waitForTimeout(4000);
+    // Live: the published list, exactly as this version reads it. Otherwise the next one is put in its place.
+    if (process.env.CHIMER_LIVE) { want('a lista no ar e a que foi provada', (await (await fetch('https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/catalog.json')).text()) === next); await p.waitForTimeout(4000); }
+    else { await p.route('**/catalog.json*', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: next })); await p.reload(); await p.waitForTimeout(4000); }
     want('pacotes na tela', (await p.locator('[aria-label*=" sounds"]').count()) >= packs.length, [await p.locator('[aria-label*=" sounds"]').count(), packs.length]); await shot('catalogo-1');
     { const t = Date.now(); await p.waitForFunction(() => { const l = [...document.images].filter((i) => /cover/.test(i.src)); return l.length && l.every((i) => i.complete); }, null, { timeout: 60000 }).catch(() => {}); fact('capas prontas em (ms, depois de 4 s)', Date.now() - t); const c = await p.evaluate(() => [...document.images].filter((i) => /cover/.test(i.src)).map((i) => [i.src.split('/').pop(), i.complete && i.naturalWidth])); want('as capas novas abrem', c.length >= packs.length && c.every(([n, w]) => n === 'cover-800.webp' && w > 0), c.filter(([n, w]) => n !== 'cover-800.webp' || !w)); }
     for (const id of ['win95', 'win98', 'win98-plus', 'xp-real', 'vista', 'win7', 'win8', 'win10']) {
