@@ -88,11 +88,12 @@ export function ChangelogPage({ lang, t, downloadHref }: PageProps) {
 
         {loading && <p className="page-note">{t('dl.loading')}</p>}
 
+        {/* There are versions: an empty list means GitHub didn't answer, or answered "too many requests". */}
         {!loading && releases.length === 0 && (
           <div className="page-card">
             <h2>{t('cl.none.h')}</h2>
             <p>{t('cl.none.p')}</p>
-            <a className="primary-button" href={REPO_URL} target="_blank" rel="noreferrer">{t('cl.none.cta')}</a>
+            <a className="primary-button" href={`${REPO_URL}/releases`} target="_blank" rel="noreferrer">{t('cl.none.cta')}</a>
           </div>
         )}
 
