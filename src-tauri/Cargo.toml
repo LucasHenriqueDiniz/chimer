@@ -1,6 +1,6 @@
 [package]
 name = "chimer"
-version = "0.6.0"
+version = "0.6.1"
 description = "A sound scheme picker for Windows 10 and 11."
 authors = ["Lucas Henrique Diniz Ostroski"]
 edition = "2021"
@@ -31,4 +31,9 @@ tauri-plugin-dialog = "2.7.2"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 url = "2"
 dirs = "6"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+] }
 
