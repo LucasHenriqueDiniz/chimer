@@ -213,11 +213,22 @@ const run = {
     putBack(); console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO PASSOU'}`);
   },
 
+  // Which of these files does a notification really play? Same sound, three places and permissions.
+  async notificacao() {
+    if (!CI && !fs.existsSync(STATE)) stop('rode "before" primeiro'); say('notificacao: o mesmo som, em lugares e com permissoes diferentes');
+    const ding = 'C:\\Windows\\Media\\Windows Ding.wav', dir = `${HOME.roaming}\\chimer-prova`, KEY = 'HKCU\\AppEvents\\Schemes\\Apps\\.Default\\Notification.Default\\.Current', was = currents()['.Default\\Notification.Default'];
+    const put = (n) => { fs.mkdirSync(`${dir}\\${n}`, { recursive: true }); fs.copyFileSync(ding, `${dir}\\${n}\\som.wav`); return `${dir}\\${n}\\som.wav`; };
+    const plain = put('comum'), open = put('liberado'); fact('permissoes', execFileSync('icacls', [`${dir}\\liberado`, '/grant', '*S-1-15-2-1:(OI)(CI)(RX)', '*S-1-15-2-2:(OI)(CI)(RX)', '/T'], quiet).split(/\r?\n/)[0]);
+    const measure = async (name, f) => { reg('add', KEY, '/ve', '/t', 'REG_SZ', '/d', f, '/f'); await sleep(1500); if (!CI) mustBeMuted(); let out; try { out = audio(TOAST).split(/\r?\n/).pop(); } catch (e) { out = 'nao deu: ' + String(e).slice(0, 600); } fact(name, out); await sleep(1500); };
+    await measure('como esta no Windows', was); await measure('pasta do Windows', ding); await measure('pasta do usuario, permissao comum', plain); await measure('pasta do usuario, liberada para o Windows', open); await measure('pasta do Windows, de novo', ding); await measure('pasta do usuario, permissao comum, de novo', plain); await measure('liberada, de novo', open);
+    fs.rmSync(dir, { recursive: true, force: true }); if (CI) reg('add', KEY, '/ve', '/t', 'REG_SZ', '/d', was, '/f'); else putBack();
+  },
+
   async idioma(setup) {
     if (!fs.existsSync(STATE)) stop('rode "before" primeiro'); wipe(); say('primeira vez que abre, sem escolher idioma'); await install(setup); await launch(true);
     const seen = await p.evaluate(() => ({ tela: document.documentElement.lang, navegador: navigator.languages, ajuste: localStorage.getItem('sounddeck.lang') })); fact('idiomas', seen); const windows = ps('(Get-UICulture).Name'); fact('Windows', windows);
     want('abre no idioma do Windows', seen.tela === (['pt', 'es', 'de', 'fr'].find((l) => windows.startsWith(l)) ?? 'en'), seen.tela); await shot('idioma-1-boas-vindas');
-    await p.keyboard.press('Escape'); await sleep(500); await shot('idioma-2-biblioteca'); await p.locator('[role=tab]').last().click(); await sleep(500); await shot('idioma-3-ajustes');
+    await p.keyboard.press('Escape'); await sleep(500); await shot('idioma-2-biblioteca'); const skip = p.locator('dialog[open] button').first(); if (await skip.count()) await skip.click(); await sleep(500); await p.locator('#panel-library, main').first().waitFor({ timeout: 5000 }).catch(() => {}); await p.locator('header [role=tab], nav [role=tab]').last().click({ timeout: 5000 }).catch((e) => fact('ajustes', String(e).slice(0, 120))); await sleep(500); await shot('idioma-3-ajustes');
     await quit(); await remove(); wipe(); putBack(); console.log(`\n${bad ? bad + ' FALHARAM' : 'TUDO PASSOU'}`);
   },
 

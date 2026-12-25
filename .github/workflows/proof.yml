@@ -31,6 +31,31 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: panel, path: "${{ runner.temp }}/shots" }
+  bell:
+    if: ${{ contains(github.event.head_commit.message, 'bell') }}
+    strategy: { fail-fast: false, matrix: { os: [windows-11-arm, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env: { CHIMER_CI: "1", CHIMER_WORK: "${{ github.workspace }}\\w", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: LABSN/sound-ci-helpers@v1
+        continue-on-error: true
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force $env:CHIMER_WORK | Out-Null
+          node scripts/proof/pc.mjs audio
+          node scripts/proof/pc.mjs notificacao
+      - shell: pwsh
+        name: What Defender says about the published installers
+        run: |
+          Update-MpSignature -EA Continue; Get-MpComputerStatus | Select-Object AMRunningMode, AntivirusSignatureVersion, RealTimeProtectionEnabled | Format-List
+          foreach ($v in 'v0.5.0', 'v0.4.0') { gh release download $v -R LucasHenriqueDiniz/chimer -D "C:\d\$v" }
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          foreach ($f in Get-ChildItem C:\d -Recurse -File) { "== $($f.FullName) $((Get-FileHash $f.FullName).Hash)"; & $mp -Scan -ScanType 3 -File $f.FullName -DisableRemediation | Select-Object -Last 6 }
+          exit 0
   pc:
     if: ${{ contains(github.event.head_commit.message, 'PC') }}
     strategy:
