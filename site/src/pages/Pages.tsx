@@ -127,11 +127,13 @@ export function ChangelogPage({ lang, t, downloadHref }: PageProps) {
 }
 
 export function PrivacyPage({ lang, t, downloadHref }: PageProps) {
-  const sections = [
+  const sections: { h: string; p: string; more?: { href: string; text: string } }[] = [
     { h: t('pv.h1'), p: t('pv.p1') },
     { h: t('pv.h2'), p: t('pv.p2') },
     { h: t('pv.h3'), p: t('pv.p3') },
     { h: t('pv.h4'), p: t('pv.p4') },
+    // Cloudflare adds the counter to the pages by itself: it isn't in this repository, so nothing here shows it is there.
+    { h: t('pv.site.h'), p: t('pv.site.p'), more: { href: 'https://developers.cloudflare.com/web-analytics/data-metrics/', text: t('pv.site.more') } },
     { h: t('pv.h5'), p: t('pv.p5') },
   ];
 
@@ -144,6 +146,7 @@ export function PrivacyPage({ lang, t, downloadHref }: PageProps) {
           <div key={section.h}>
             <h2 className="page-h2">{section.h}</h2>
             <p className="page-body">{section.p}</p>
+            {section.more && <a className="text-link" href={section.more.href} target="_blank" rel="noreferrer">{section.more.text} <ArrowUpRight size={15} /></a>}
           </div>
         ))}
         <p className="page-note"><FileText size={15} /> {t('pv.updated')}</p>
