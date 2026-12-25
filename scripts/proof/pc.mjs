@@ -288,7 +288,7 @@ const run = {
 };
 
 /** Notifications are played from an app container, which reads only what is open to all of them. */
-function open(f) { return ps(`(Get-Acl -LiteralPath '${f.replace(/'/g, "''")}').GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) | % { $_.IdentityReference.Value }`).split(/\r?\n/).includes('S-1-15-2-1'); }
+function open(f) { return ps(`[IO.File]::GetAccessControl('${f.replace(/'/g, "''")}').GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) | % { $_.IdentityReference.Value }`).split(/\r?\n/).includes('S-1-15-2-1'); }
 function heard(s) { return / ms, nivel /.test(JSON.stringify(s)); }
 
 /** The app's data made by the test: only ever deleted once the person's own is out of the way. */
