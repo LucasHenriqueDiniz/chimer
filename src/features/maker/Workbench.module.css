@@ -1,4 +1,6 @@
 .bench {
+  --hollow: var(--deck-hollow);
+  --hollow-hover: var(--deck-hover);
   grid-area: deck;
   display: flex;
   flex-direction: column;
