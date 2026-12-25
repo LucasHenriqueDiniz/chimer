@@ -55,7 +55,8 @@ jobs:
         shell: pwsh
         run: |
           $files = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe, src-tauri/target/release/bundle/msi/*.msi, src-tauri/target/release/chimer.exe
-          ./.github/scripts/defender.ps1 @($files.FullName)
+          if ($files.Count -ne 3) { throw "Expected two installers and the program, found: $files" }
+          ./.github/scripts/defender.ps1 $files.FullName
 
       # The site's download button points at releases/latest/download/Chimer-setup.exe,
       # so a release without that file would break it the moment it is published.

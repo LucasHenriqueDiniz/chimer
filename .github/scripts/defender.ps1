@@ -31,8 +31,11 @@ Remove-Item $harmless -Force -ErrorAction SilentlyContinue
 if ($test.Clean) { throw "Defender missed the test file, so it is not really scanning here.`n$($test.Text)" }
 "The scan works: it caught the test file."
 
+# A list given as one argument is unrolled here, or it would be scanned as one name.
+$files = @($args | ForEach-Object { $_ })
+if (-not $files) { throw "No file to scan." }
 $reported = 0
-foreach ($file in $args) {
+foreach ($file in $files) {
   $item = Get-Item $file
   $result = Scan $item.FullName
   $sha = (Get-FileHash $item.FullName -Algorithm SHA256).Hash.ToLower()
