@@ -1,0 +1,10 @@
+// The live site from another network, with nothing answered in its place: node site.mjs <version>
+import { chromium } from 'playwright';
+const BASE = 'https://chimer.lucashdo.com', VERSION = process.argv[2], b = await chromium.launch({ channel: 'chrome' }); let bad = 0;
+const want = (k, ok, v = '') => { if (!ok) bad++; console.log(`  ${ok ? 'PASSOU ' : 'FALHOU '} ${k}${v === '' ? '' : ': ' + JSON.stringify(v)}`); };
+await Promise.all(['en', 'pt', 'es', 'de', 'fr'].map(async (l) => { for (const w of [390, 1366]) {
+  const c = await b.newContext(w === 390 ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } }), p = await c.newPage(), wrong = [];
+  p.on('pageerror', (e) => wrong.push(e.message)); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && wrong.push(m.text())); p.on('response', (r) => r.status() >= 400 && wrong.push(r.status() + ' ' + r.url())); p.on('requestfailed', (r) => !/ERR_ABORTED/.test(r.failure()?.errorText) && wrong.push(r.failure()?.errorText + ' ' + r.url()));
+  const pre = BASE + (l === 'en' ? '/' : `/${l}/`); await p.goto(pre); await p.waitForTimeout(1500); await p.locator('.tower-panel button').nth(1).click(); await p.waitForTimeout(1500); const name = await p.locator('.tower-name').innerText(); await p.locator('.film').scrollIntoViewIfNeeded(); await p.waitForTimeout(4000); const film = await p.evaluate(() => { const v = document.querySelector('.film video'); return v && !v.paused && v.currentTime > 0; }); await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(1000);
+  await p.goto(pre + 'changelog/'); await p.waitForSelector('.release', { timeout: 15000 }).catch(() => {}); const notes = await p.locator('.release').first().innerText().catch(() => ''); want(`${l} ${w}: andar, filme, notas e console limpo`, name === '98' && film && notes.includes(VERSION) && !wrong.length, { name, film, notes: notes.slice(0, 40), wrong }); await c.close(); } }));
+console.log(bad ? `${bad} FALHARAM` : 'TUDO PASSOU'); await b.close(); process.exit(bad ? 1 : 0);
