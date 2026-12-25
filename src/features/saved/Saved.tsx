@@ -58,6 +58,7 @@ function Row({ backup }: { backup: BackupEntry }) {
   const { t, lang } = useI18n();
   const { goBack, restoringId, applying } = useAppState();
   const when = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeStyle: "short" }).format(new Date(backup.createdAt));
+  const size = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(backup.sizeBytes / 1024);
   const going = restoringId === backup.id;
 
   return (
@@ -65,7 +66,7 @@ function Row({ backup }: { backup: BackupEntry }) {
       <Tape />
       <div>
         <h2>{resolveBackupLabel(backup, t)}</h2>
-        <p>{[when, t("saved.sounds", { count: backup.eventCount }), backup.sizeLabel].join(" · ")}</p>
+        <p>{[when, t("saved.sounds", { count: backup.eventCount }), `${size}\u00a0KB`].join(" · ")}</p>
       </div>
       {backup.restorable ? (
         <Button

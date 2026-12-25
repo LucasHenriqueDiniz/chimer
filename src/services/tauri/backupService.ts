@@ -28,12 +28,6 @@ function delay<T>(value: T, ms = LATENCY_MS): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));
 }
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 /** Built from what the backup is, so it follows the interface language. */
 function labelFor(row: BackupSummaryDto): Pick<BackupEntry, "labelKey" | "labelVars"> {
   if (row.kind === "before-restore") return { labelKey: "backups.beforeRestore" };
@@ -54,7 +48,7 @@ export async function listBackups(): Promise<BackupEntry[]> {
     ...labelFor(row),
     ownSounds: row.own_sounds,
     eventCount: row.event_count,
-    sizeLabel: formatSize(row.size_bytes),
+    sizeBytes: row.size_bytes,
     restorable: row.event_count > 0,
   }));
 }
@@ -93,7 +87,7 @@ export function pushBackup(label: Pick<BackupEntry, "labelKey" | "labelVars">): 
     ...label,
     ownSounds: mockBackups.length === 0,
     eventCount: 71,
-    sizeLabel: "18.4 KB",
+    sizeBytes: 18_840,
     restorable: true,
   };
   mockBackups = [entry, ...mockBackups];

@@ -124,7 +124,7 @@
   opacity: 0.85;
 }
 
-.options .inSquare {
+.options li.inSquare {
   background: var(--sun);
   color: var(--ink);
 }
