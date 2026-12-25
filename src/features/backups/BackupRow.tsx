@@ -33,8 +33,14 @@ export function BackupRow({ backup, busy, restored, onRestore }: BackupRowProps)
       {!backup.restorable ? (
         <Badge variant="neutral">{t("backups.notRestorable")}</Badge>
       ) : (
-        <Button variant="secondary" size="sm" icon={<UndoIcon size={14} />} loading={busy} onClick={onRestore}>
-          {t("backups.restore")}
+        <Button
+          variant={backup.ownSounds ? "primary" : "secondary"}
+          size="sm"
+          icon={<UndoIcon size={14} />}
+          loading={busy}
+          onClick={onRestore}
+        >
+          {backup.ownSounds ? t("backups.ownRestore") : t("backups.restore")}
         </Button>
       )}
     </div>

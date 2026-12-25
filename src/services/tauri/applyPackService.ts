@@ -28,7 +28,7 @@ interface ApplyEntryDto {
 
 interface ApplyPackResultDto {
   applied: number;
-  backup_id: string | null;
+  backup_id: string;
 }
 
 export function buildApplySummary(pack: SoundPack): ApplySummary {
@@ -48,7 +48,6 @@ export function buildApplySummary(pack: SoundPack): ApplySummary {
     usingPackSound,
     usingWindowsDefault,
     disabled,
-    willCreateBackup: true,
   };
 }
 
@@ -95,7 +94,6 @@ async function resolveWavPath(
 async function runRealApply(
   pack: SoundPack,
   onProgress: ProgressFn,
-  options: { skipBackup?: boolean },
   isCancelled: () => boolean,
 ): Promise<ApplyOutcome> {
   const checkCancelled = () => {
@@ -157,7 +155,6 @@ async function runRealApply(
   onProgress({ phase: "writing-registry", phaseProgress: 0.1 });
   const result = await invoke<ApplyPackResultDto>("apply_sound_pack", {
     entries,
-    createBackup: !options.skipBackup,
     backupLabel: `Before applying ${pack.name}`,
     packName: pack.name,
     createdAt: new Date().toISOString(),
@@ -204,14 +201,9 @@ const PHASE_DURATION_MS: Record<ApplyPhase, number> = {
 async function runSimulatedApply(
   pack: SoundPack,
   onProgress: ProgressFn,
-  options: { skipBackup?: boolean },
   isCancelled: () => boolean,
 ): Promise<ApplyOutcome> {
-  const phases = options.skipBackup
-    ? APPLY_PHASE_ORDER.filter((phase) => phase !== "creating-backup")
-    : APPLY_PHASE_ORDER;
-
-  for (const phase of phases) {
+  for (const phase of APPLY_PHASE_ORDER) {
     const duration = PHASE_DURATION_MS[phase];
     const steps = Math.max(1, Math.round(duration / 90));
     for (let step = 1; step <= steps; step += 1) {
@@ -231,17 +223,16 @@ async function runSimulatedApply(
     }
   }
 
-  if (!options.skipBackup) {
-    pushBackup({
-      id: `bkp-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      labelKey: "backups.autoLabel",
-      labelVars: { name: pack.name },
-      eventCount: pack.assignments.length,
-      sizeLabel: "2.0 MB",
-      restorable: true,
-    });
-  }
+  pushBackup({
+    id: `bkp-${Date.now()}`,
+    createdAt: new Date().toISOString(),
+    labelKey: "backups.autoLabel",
+    labelVars: { name: pack.name },
+    ownSounds: false,
+    eventCount: pack.assignments.length,
+    sizeLabel: "2.0 MB",
+    restorable: true,
+  });
   setAppliedPackId(pack.id);
 
   return { status: "success", appliedCount: pack.assignments.length };
@@ -250,7 +241,6 @@ async function runSimulatedApply(
 export function runApplyPack(
   pack: SoundPack,
   onProgress: ProgressFn,
-  options: { skipBackup?: boolean } = {},
 ): { promise: Promise<ApplyOutcome>; handle: ApplyPackHandle } {
   let cancelled = false;
   const handle: ApplyPackHandle = {
@@ -261,7 +251,7 @@ export function runApplyPack(
   const isCancelled = () => cancelled;
 
   const run = isRunningInTauri() ? runRealApply : runSimulatedApply;
-  const promise = run(pack, onProgress, options, isCancelled).catch(
+  const promise = run(pack, onProgress, isCancelled).catch(
     (error: unknown): ApplyOutcome => {
       if (error instanceof CancelledError) {
         return { status: "recoverable-error", message: "error.applyCancelled" };

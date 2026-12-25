@@ -44,7 +44,16 @@
     ],
     "windows": {
       "wix": {
-        "upgradeCode": "5D9E4064-1D5C-54EF-99FE-5BE007530355"
+        "upgradeCode": "5D9E4064-1D5C-54EF-99FE-5BE007530355",
+        "fragmentPaths": [
+          "installer/put-back-sounds.wxs"
+        ],
+        "componentRefs": [
+          "PutBackSoundsStep"
+        ]
+      },
+      "nsis": {
+        "installerHooks": "installer/hooks.nsh"
       }
     }
   }
