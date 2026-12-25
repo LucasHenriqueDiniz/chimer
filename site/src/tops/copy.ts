@@ -10,6 +10,7 @@ const pt = {
   resume: 'Mexer a cena',
   silent: 'Nesse Windows isto era mudo',
   building: { title: 'Um Windows em cada andar.', hint: 'Toque nas coisas dos quartos.' },
+  orchestra: { title: 'Troque a banda do seu Windows.', hint: 'Toque num músico. Quem dorme era mudo nesse Windows.', years: 'Escolha o Windows' },
   sounds: {
     start: 'Abertura (o 11 não toca mais)', bin: 'Lixeira vazia', error: 'Erro', warn: 'Aviso', notify: 'Notificação',
     usb: 'Pen drive', permission: 'Pedido de permissão', battery: 'Bateria no fim', minimize: 'Minimizar',
@@ -24,6 +25,7 @@ const en: typeof pt = {
   resume: 'Start the scene',
   silent: 'This Windows did it in silence',
   building: { title: 'A Windows on every floor.', hint: 'Touch the things in the rooms.' },
+  orchestra: { title: 'Give your Windows another band.', hint: 'Touch a player. The ones asleep made no sound in that Windows.', years: 'Choose the Windows' },
   sounds: {
     start: 'Opening (11 no longer plays it)', bin: 'Empty bin', error: 'Error', warn: 'Warning', notify: 'Notification',
     usb: 'USB drive', permission: 'Asking permission', battery: 'Battery running out', minimize: 'Minimize',

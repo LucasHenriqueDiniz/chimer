@@ -19,10 +19,12 @@ import type { Lang, Translate, TranslationKey } from '../i18n';
 import { hrefFor } from '../i18n';
 import { useLatestVersion } from '../useLatestRelease';
 import { BuildingTop } from '../tops/building/BuildingTop';
+import { MachineTop } from '../tops/machine/MachineTop';
+import { OrchestraTop } from '../tops/orchestra/OrchestraTop';
 
 /** Which of the tops being chosen from this build shows; none is the one that is live. */
 const TOP = import.meta.env.VITE_TOP as string | undefined;
-const Top = TOP === 'building' ? BuildingTop : null;
+const Top = TOP === 'building' ? BuildingTop : TOP === 'orchestra' ? OrchestraTop : TOP === 'machine' ? MachineTop : null;
 
 /** How many cards show before the grid is expanded. */
 const FEATURED_COUNT = 6;
