@@ -97,7 +97,7 @@ p { text-wrap: pretty; }
 .tape-case::before { content: ''; position: absolute; left: 22%; right: 22%; top: 7%; height: 6%; border-radius: 3px; background: repeating-linear-gradient(90deg, rgb(0 0 0 / .34) 0 6px, transparent 6px 12px); }
 .tape-case::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: -6px; height: 7px; border-radius: 0 0 3px 3px; background: repeating-linear-gradient(90deg, #ffe08a 0 7px, #9a6a10 7px 10px); }
 .tape-case img, .tape-case b { position: absolute; top: 20%; left: 8%; width: 84%; height: 64%; max-width: none; border-radius: 8px; box-shadow: 0 0 0 4px rgb(0 0 0 / .28); }
-.tape-case img { object-fit: cover; object-position: 50% 60%; background: rgb(0 0 0 / .25); }
+.tape-case img { object-fit: cover; background: rgb(0 0 0 / .25); }
 .tape-case img:not([hidden]) + b { display: none; }
 /* A pack without a picture, or whose picture didn't arrive, has a paper label. */
 .tape-case b { display: grid; place-items: center; background: var(--cream); color: var(--ink); font-size: 44px; font-weight: 800; line-height: 1; }

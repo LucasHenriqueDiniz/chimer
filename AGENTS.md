@@ -429,6 +429,7 @@ routing or the entry points, verify the built HTML still contains the copy —
   the published catalog, never fetched at runtime: the pack list belongs in the
   served HTML, and the bucket sends no `Cache-Control`. Re-run `build:packs`
   after publishing catalog changes.
+  It also writes the covers the page serves, small, into `public/img/covers/`.
 - **The download button** is a plain link to a file name that never changes
   (see "Release"), so it works without JavaScript and without the GitHub API.
 - **Release data** (version, date, notes, the `.msi`) is fetched client-side,

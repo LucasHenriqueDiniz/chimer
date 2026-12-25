@@ -23,7 +23,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 20,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/Windows%20XP%20Logon%20Sound.wav",
     "family": "system",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/xp-real/cover.jpg",
+    "coverUrl": "/img/covers/xp-real.webp",
     "gradientFrom": "#4180c8",
     "gradientTo": "#1c205f"
   },
@@ -35,7 +35,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 11,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/start.wav",
     "family": "system",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98/cover.jpg",
+    "coverUrl": "/img/covers/win98.webp",
     "gradientFrom": "#4173c8",
     "gradientTo": "#1e1c5f"
   },
@@ -47,7 +47,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 10,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win95/The%20Microsoft%20Sound.wav",
     "family": "system",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win95/cover.jpg",
+    "coverUrl": "/img/covers/win95.webp",
     "gradientFrom": "#2f8f8a",
     "gradientTo": "#12403e"
   },
@@ -59,7 +59,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 21,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/Windows%20Logon%20Sound.wav",
     "family": "system",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista/cover.jpg",
+    "coverUrl": "/img/covers/vista.webp",
     "gradientFrom": "#416ec8",
     "gradientTo": "#201c5f"
   },
@@ -71,7 +71,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 21,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/Windows%20Logon%20Sound.wav",
     "family": "system",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7/cover.jpg",
+    "coverUrl": "/img/covers/win7.webp",
     "gradientFrom": "#4190c8",
     "gradientTo": "#1c285f"
   },
@@ -83,7 +83,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 16,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win10/Windows%20Logon.wav",
     "family": "system",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win10/cover.jpg",
+    "coverUrl": "/img/covers/win10.webp",
     "gradientFrom": "#41adc8",
     "gradientTo": "#1c365f"
   },
@@ -95,7 +95,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 12,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win8/Windows%20Background.wav",
     "family": "system",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win8/cover.jpg",
+    "coverUrl": "/img/covers/win8.webp",
     "gradientFrom": "#41c8c3",
     "gradientTo": "#1c465f"
   },
@@ -107,7 +107,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-afternoon/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-afternoon/cover.jpg",
+    "coverUrl": "/img/covers/win7-afternoon.webp",
     "gradientFrom": "#4190c8",
     "gradientTo": "#1c285f"
   },
@@ -119,7 +119,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 15,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plusxp-aquarium/Aquarium%20SysStart.wav",
     "family": "plus",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plusxp-aquarium/cover.jpg",
+    "coverUrl": "/img/covers/plusxp-aquarium.webp",
     "gradientFrom": "#c8ab41",
     "gradientTo": "#535f1c"
   },
@@ -131,7 +131,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-calligraphy/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-calligraphy/cover.jpg",
+    "coverUrl": "/img/covers/win7-calligraphy.webp",
     "gradientFrom": "#41afc8",
     "gradientTo": "#1c385f"
   },
@@ -143,7 +143,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-characters/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-characters/cover.jpg",
+    "coverUrl": "/img/covers/win7-characters.webp",
     "gradientFrom": "#4194c8",
     "gradientTo": "#1c2a5f"
   },
@@ -155,7 +155,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-cityscape/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-cityscape/cover.jpg",
+    "coverUrl": "/img/covers/win7-cityscape.webp",
     "gradientFrom": "#41a4c8",
     "gradientTo": "#1c325f"
   },
@@ -167,7 +167,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 15,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plusxp-davinci/daVinci%20SysStart.wav",
     "family": "plus",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plusxp-davinci/cover.jpg",
+    "coverUrl": "/img/covers/plusxp-davinci.webp",
     "gradientFrom": "#c8bf41",
     "gradientTo": "#485f1c"
   },
@@ -179,7 +179,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-delta/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-delta/cover.jpg",
+    "coverUrl": "/img/covers/win7-delta.webp",
     "gradientFrom": "#41bdc8",
     "gradientTo": "#1c3e5f"
   },
@@ -191,7 +191,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-festival/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-festival/cover.jpg",
+    "coverUrl": "/img/covers/win7-festival.webp",
     "gradientFrom": "#41bdc8",
     "gradientTo": "#1c3e5f"
   },
@@ -203,7 +203,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-garden/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-garden/cover.jpg",
+    "coverUrl": "/img/covers/win7-garden.webp",
     "gradientFrom": "#41a0c8",
     "gradientTo": "#1c305f"
   },
@@ -215,7 +215,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 17,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista-glass/start.wav",
     "family": "vistathemes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista-glass/cover.jpg",
+    "coverUrl": "/img/covers/vista-glass.webp",
     "gradientFrom": "#414ac8",
     "gradientTo": "#321c5f"
   },
@@ -227,7 +227,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-heritage/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-heritage/cover.jpg",
+    "coverUrl": "/img/covers/win7-heritage.webp",
     "gradientFrom": "#41adc8",
     "gradientTo": "#1c365f"
   },
@@ -239,7 +239,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 15,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-jungle/Jungle%20Windows%20Start.wav",
     "family": "plus",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-jungle/cover.jpg",
+    "coverUrl": "/img/covers/plus95-jungle.webp",
     "gradientFrom": "#c87541",
     "gradientTo": "#5f501c"
   },
@@ -251,7 +251,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-landscape/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-landscape/cover.jpg",
+    "coverUrl": "/img/covers/win7-landscape.webp",
     "gradientFrom": "#41a4c8",
     "gradientTo": "#1c325f"
   },
@@ -263,7 +263,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 15,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-musica/Musica%20Windows%20Start.wav",
     "family": "plus",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-musica/cover.jpg",
+    "coverUrl": "/img/covers/plus95-musica.webp",
     "gradientFrom": "#c88541",
     "gradientTo": "#5f581c"
   },
@@ -275,7 +275,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 15,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plusxp-nature/Nature%20SysStart.wav",
     "family": "plus",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plusxp-nature/cover.jpg",
+    "coverUrl": "/img/covers/plusxp-nature.webp",
     "gradientFrom": "#c8a241",
     "gradientTo": "#575f1c"
   },
@@ -287,7 +287,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 19,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista-pearl/Windows%20Logon%20Sound.wav",
     "family": "vistathemes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista-pearl/cover.jpg",
+    "coverUrl": "/img/covers/vista-pearl.webp",
     "gradientFrom": "#4158c8",
     "gradientTo": "#2b1c5f"
   },
@@ -299,7 +299,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-quirky/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-quirky/cover.jpg",
+    "coverUrl": "/img/covers/win7-quirky.webp",
     "gradientFrom": "#416ec8",
     "gradientTo": "#201c5f"
   },
@@ -311,7 +311,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-raga/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-raga/cover.jpg",
+    "coverUrl": "/img/covers/win7-raga.webp",
     "gradientFrom": "#41a9c8",
     "gradientTo": "#1c345f"
   },
@@ -323,7 +323,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 15,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-robotz/Robotz%20Windows%20Start.wav",
     "family": "plus",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-robotz/cover.jpg",
+    "coverUrl": "/img/covers/plus95-robotz.webp",
     "gradientFrom": "#c85841",
     "gradientTo": "#5f421c"
   },
@@ -335,7 +335,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-savanna/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-savanna/cover.jpg",
+    "coverUrl": "/img/covers/win7-savanna.webp",
     "gradientFrom": "#41bdc8",
     "gradientTo": "#1c3e5f"
   },
@@ -347,7 +347,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 14,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-sonata/Windows%20Logon%20Sound.wav",
     "family": "win7themes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win7-sonata/cover.jpg",
+    "coverUrl": "/img/covers/win7-sonata.webp",
     "gradientFrom": "#41b4c8",
     "gradientTo": "#1c3a5f"
   },
@@ -359,7 +359,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 15,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plusxp-space/Space%20SysStart.wav",
     "family": "plus",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plusxp-space/cover.jpg",
+    "coverUrl": "/img/covers/plusxp-space.webp",
     "gradientFrom": "#c8a041",
     "gradientTo": "#585f1c"
   },
@@ -371,7 +371,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 19,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista-tinker/Windows%20Logon.wav",
     "family": "vistathemes",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/vista-tinker/cover.jpg",
+    "coverUrl": "/img/covers/vista-tinker.webp",
     "gradientFrom": "#4155c8",
     "gradientTo": "#2c1c5f"
   },
@@ -383,7 +383,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 15,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-utopia/Utopia%20Windows%20Start.WAV",
     "family": "plus",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/plus95-utopia/cover.jpg",
+    "coverUrl": "/img/covers/plus95-utopia.webp",
     "gradientFrom": "#c87c41",
     "gradientTo": "#5f541c"
   },
@@ -395,7 +395,7 @@ export const PACKS: CatalogPack[] = [
     "soundCount": 16,
     "previewUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98-plus/start.wav",
     "family": "plus",
-    "coverUrl": "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs/win98-plus/cover.jpg",
+    "coverUrl": "/img/covers/win98-plus.webp",
     "gradientFrom": "#6a2f86",
     "gradientTo": "#3a1f63"
   }

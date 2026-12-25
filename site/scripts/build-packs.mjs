@@ -9,13 +9,15 @@
  *
  * Re-run it after publishing catalog changes:  npm run build:packs --prefix site
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 const BASE = 'https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'src', 'packs.generated.ts');
+const COVERS = join(ROOT, 'public', 'img', 'covers');
 
 /** Groups the catalog into the families the collection section shows. */
 function familyOf(pack) {
@@ -102,6 +104,32 @@ async function previewUrlFor(pack) {
   return null;
 }
 
+/**
+ * The covers in the bucket are drawn for the program's large window: the first
+ * six alone were half a megabyte, most of what a phone downloaded. The page
+ * serves its own, as wide as a card gets on a sharp screen.
+ */
+rmSync(COVERS, { recursive: true, force: true });
+mkdirSync(COVERS, { recursive: true });
+
+const WIDTH = 480;
+const HEIGHT = 320;
+
+async function coverFor(pack) {
+  if (!pack.cover?.imageUrl) return null;
+  const url = `${BASE}/packs/${pack.id}/${pack.cover.imageUrl}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  const { data, info } = await sharp(Buffer.from(await response.arrayBuffer())).resize({ width: WIDTH }).toBuffer({ resolveWithObject: true });
+  const height = Math.min(info.height, HEIGHT);
+  // Some covers stand upright; what matters in them is a little under the middle.
+  await sharp(data)
+    .extract({ left: 0, top: Math.round((info.height - height) * 0.6), width: info.width, height })
+    .webp({ quality: 76, effort: 6 })
+    .toFile(join(COVERS, `${pack.id}.webp`));
+  return `/img/covers/${pack.id}.webp`;
+}
+
 const packs = await Promise.all(catalog.packs.map(async (pack) => ({
   id: pack.id,
   name: pack.name,
@@ -110,9 +138,7 @@ const packs = await Promise.all(catalog.packs.map(async (pack) => ({
   soundCount: pack.files.length,
   previewUrl: await previewUrlFor(pack),
   family: familyOf(pack),
-  // Every pack in the catalog carries a cover today; fall back to the
-  // generated gradient rather than rendering a broken image if one doesn't.
-  coverUrl: pack.cover?.imageUrl ? `${BASE}/packs/${pack.id}/${pack.cover.imageUrl}` : null,
+  coverUrl: await coverFor(pack),
   gradientFrom: pack.cover?.gradientFrom ?? '#444',
   gradientTo: pack.cover?.gradientTo ?? '#222',
 })));
