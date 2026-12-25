@@ -1,0 +1,22 @@
+.notes {
+  display: grid;
+  gap: 10px;
+}
+
+.notes li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.notes li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--sun);
+}

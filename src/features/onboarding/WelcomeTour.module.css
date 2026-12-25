@@ -1,0 +1,143 @@
+.scene {
+  display: grid;
+  place-items: center;
+  height: 246px;
+  overflow: hidden;
+}
+
+.text {
+  min-height: 72px;
+  font-size: 18px;
+}
+
+.shelf {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  padding: 0 34px;
+  border-bottom: 12px solid #d9941a;
+}
+
+.shelf > * {
+  width: 96px;
+  font-size: 24px;
+  animation: drop 0.5s var(--bounce) both;
+}
+
+.shelf > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.shelf > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.shelf > :nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+@keyframes drop {
+  0% {
+    transform: translateY(-190px) rotate(-14deg);
+  }
+}
+
+.squares {
+  display: flex;
+  gap: 14px;
+}
+
+.squares span {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  border-radius: 20px;
+  color: #fff;
+  animation: press 2s ease-in-out infinite;
+}
+
+.squares span:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.squares span:nth-child(3) {
+  animation-delay: 1s;
+}
+
+.squares span:nth-child(4) {
+  animation-delay: 1.5s;
+}
+
+@keyframes press {
+  0%,
+  22%,
+  100% {
+    transform: none;
+    filter: none;
+  }
+  11% {
+    transform: translateY(8px);
+    filter: brightness(1.45);
+  }
+}
+
+.eject {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 132px;
+  border-radius: 34px;
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 14px 0 var(--sun-deep);
+  animation: push 1.8s ease-in-out infinite;
+}
+
+@keyframes push {
+  50% {
+    transform: translateY(10px);
+    box-shadow: 0 4px 0 var(--sun-deep);
+  }
+}
+
+.own {
+  width: 190px;
+  animation: sway 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+.footer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer ol {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+
+.footer li {
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--cream);
+  opacity: 0.35;
+  transition: width 0.2s, opacity 0.2s;
+}
+
+.footer li[aria-current] {
+  width: 30px;
+  opacity: 1;
+}

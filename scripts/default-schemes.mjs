@@ -154,7 +154,9 @@ export const DEFAULT_SCHEMES = {
  * Moments these two went through in silence, so that the app can say it instead
  * of looking like a pack with holes. Applying leaves them as Windows has them.
  */
-const SILENT_THEN = ["MenuCommand", "Open", "Close", "Minimize", "Maximize", "RestoreUp", "RestoreDown"];
+const SILENT_THEN = [
+  "Minimize", "Maximize", "RestoreUp", "RestoreDown", "Open", "Close", "MenuPopup", "MenuCommand", "AppGPFault",
+];
 const SILENT = { win95: SILENT_THEN, win98: SILENT_THEN };
 
 /** Files that came from the original CD, with where, so the credit says so. */

@@ -13,14 +13,14 @@ Built with Tauri 2, React 19 and TypeScript.
 - **Sound packs** — browse a catalog of sound schemes and apply one with a click.
 - **Preview before applying** — listen to each event (startup, recycle bin, error, notification) before committing.
 - **Backup and restore** — the current scheme is saved before every apply; go back to it whenever you want.
-- **Per-event editing** — swap individual sounds instead of the whole pack.
-- **Custom packs** — build your own pack locally (name it, pick a `.wav` per event); nothing is uploaded.
+- **Swap any sound** — take one from another pack, use a `.wav` of yours, or silence it.
+- **Make your own pack** — mix sounds of any Windows with your files, give it a cover; nothing is uploaded.
 - **100% local** — files live on your machine; no account, no telemetry, no upload.
 
-Thirty packs are available from the catalog: the Windows 98, XP, Vista, 7, 8
-and 10 default schemes, the thirteen Windows 7 bonus themes, the Vista
-Glass/Pearl/Tinker themes, and the Microsoft Plus! packs for Windows 95 and XP
-— all real audio from the original schemes.
+The catalog has 32 packs: the default sounds of Windows 95, 98, XP, Vista, 7, 8
+and 10, the thirteen Windows 7 bonus themes, the Vista Glass, Pearl and Tinker
+themes, and the Microsoft Plus! packs. All of it is audio from the original
+schemes.
 
 ## Installation
 
@@ -44,7 +44,7 @@ winget install LucasHenriqueDiniz.Chimer
 The app writes directly to the Windows registry's sound-scheme keys
 (`src-tauri/src/windows_sound.rs`), under `HKCU\AppEvents\Schemes\Apps`, and
 keeps the `.wav` files in a per-pack managed folder. The backup
-(`src/features/backups`) serializes the current scheme before any write, so
+(`src-tauri/src/backups.rs`) serializes the current scheme before any write, so
 applying a pack is always reversible.
 
 No system file is modified, no DLL is replaced, and nothing is written
@@ -86,11 +86,11 @@ Claude Code reads the same file too.)
 ```txt
 src/
   features/
-    packs/         # pack catalog and installation
-    apply-pack/    # apply-to-system flow
-    sound-events/  # individual Windows events
-    backups/       # scheme backup and restore
-    custom-pack/   # local-only custom pack creation
+    shelves/       # the library of packs
+    board/         # a pack open: hearing and swapping its sounds
+    maker/         # making a pack
+    saved/         # the schemes saved before each change
+    apply-pack/    # putting a pack in Windows
   services/tauri/  # bridge to the Rust backend
 src-tauri/src/
   windows_sound.rs # sound registry read/write

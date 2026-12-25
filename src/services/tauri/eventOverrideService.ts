@@ -5,8 +5,8 @@ import { migrateEventKey } from "../eventIdCompat";
 /**
  * Per-pack event overrides, persisted locally.
  *
- * The Editor used to be in-session only: you could swap a sound, apply, and
- * the moment you navigated away the edit was gone. Overrides are stored here
+ * Swapped sounds used to last only as long as the screen: you could swap one,
+ * apply, and the moment you navigated away it was gone. They are stored here
  * instead, keyed by pack id and then by event, so each pack keeps its own
  * edits and switching between packs doesn't blend them together.
  *

@@ -10,7 +10,7 @@ export interface BackupEntry {
   /** The latest backup without a single Chimer file: the person's own sounds. */
   ownSounds: boolean;
   eventCount: number;
-  sizeLabel: string;
+  sizeBytes: number;
   restorable: boolean;
 }
 

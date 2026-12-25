@@ -5,25 +5,45 @@
 }
 
 html,
-body {
+body,
+#root {
   height: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--surface-canvas);
-  color: var(--text-primary);
-  font: var(--text-md);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.4 "Rubik", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  /* Nothing here is worth copying except what was typed, and dragging across the
+     squares used to select their names. */
+  user-select: none;
 }
 
-#root {
-  height: 100vh;
-  min-width: 0;
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+ul,
+ol {
+  list-style: none;
 }
 
 img,
@@ -33,95 +53,52 @@ svg {
 }
 
 button,
-input,
-select,
-textarea {
+input {
   font: inherit;
   color: inherit;
 }
 
 button {
+  padding: 0;
+  border: 0;
   background: none;
-  border: none;
   cursor: pointer;
 }
 
 button:disabled {
-  cursor: not-allowed;
+  cursor: default;
 }
 
-a {
-  color: var(--accent);
+input {
+  user-select: text;
 }
 
-ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-h1,
-h2,
-h3,
-h4,
-p {
-  margin: 0;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Windows-native focus visibility: distinct blue ring, independent of the
-   product accent, always rendered for keyboard focus. */
 :focus {
   outline: none;
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-::selection {
-  background: var(--accent-soft);
-  color: var(--text-primary);
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }
 
 ::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
+  width: 14px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  border: 4px solid transparent;
   border-radius: 999px;
-  border: 3px solid var(--surface-canvas);
-  background-clip: padding-box;
+  background: var(--hollow-hover) padding-box;
 }
 
+/* Everything still happens, only at once. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;

@@ -1,0 +1,40 @@
+.scene {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 30px 0;
+  text-align: center;
+}
+
+.scene > svg {
+  width: min(520px, 80%);
+}
+
+.scene h2 {
+  font-size: 34px;
+}
+
+.scene p {
+  max-width: 460px;
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.scene button {
+  white-space: nowrap;
+}
+
+.scene details {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.scene summary {
+  padding: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scene code {
+  user-select: text;
+}

@@ -1,0 +1,61 @@
+.cartridge {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 0.86;
+  border-radius: 12px 12px 8px 8px;
+  background: var(--violet);
+  box-shadow: inset 0 -8px 0 rgb(0 0 0 / 0.28), inset 0 4px 0 rgb(255 255 255 / 0.35);
+}
+
+.cartridge img,
+.label {
+  position: absolute;
+  top: 22%;
+  left: 8%;
+  width: 84%;
+  height: 63%;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.28);
+}
+
+.cartridge img {
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 60%;
+  background: rgb(0 0 0 / 0.25);
+}
+
+.label {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.label svg {
+  width: 72cqmin;
+  height: 72cqmin;
+}
+
+.ribs {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 7%;
+  height: 6%;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.34) 0 5px, transparent 5px 10px);
+}
+
+.pins {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -5px;
+  height: 6px;
+  border-radius: 0 0 3px 3px;
+  background: repeating-linear-gradient(90deg, #ffc94d 0 6px, #9a6a10 6px 9px);
+}

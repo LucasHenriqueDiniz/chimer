@@ -1,4 +1,5 @@
-import type { PackEventAssignment } from "../../types/soundEvent";
+import { SOUND_EVENT_CATALOG } from "../../mocks/soundEventCatalog";
+import { eventKey, type PackEventAssignment } from "../../types/soundEvent";
 import type { SoundPack } from "../../types/pack";
 import { migrateEventId } from "../eventIdCompat";
 
@@ -11,32 +12,6 @@ import { migrateEventId } from "../eventIdCompat";
  * folder when the pack is applied (`import_sound`), and Windows plays the copy.
  */
 const STORAGE_KEY = "sounddeck.customPacks";
-
-function hashString(seed: string): number {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-  return hash;
-}
-
-function coverForName(name: string): SoundPack["cover"] {
-  const hash = hashString(name || "custom");
-  const hue = hash % 360;
-  const glyph =
-    name
-      .trim()
-      .split(/\s+/)
-      .map((word) => word[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase() || "?";
-  return {
-    gradientFrom: `hsl(${hue}, 55%, 42%)`,
-    gradientTo: `hsl(${(hue + 40) % 360}, 55%, 18%)`,
-    glyph,
-  };
-}
 
 function slugify(name: string): string {
   const slug = name
@@ -89,43 +64,52 @@ function writeAll(packs: SoundPack[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(packs));
 }
 
+/**
+ * A pack saved by an older version knows only the events that version had, and a
+ * square that isn't in the list could never be given a sound.
+ */
+function withEverySquare(assignments: PackEventAssignment[]): PackEventAssignment[] {
+  const byKey = new Map(assignments.map((a) => [eventKey(a.eventId), a]));
+  return SOUND_EVENT_CATALOG.map(({ id }) => byKey.get(eventKey(id)) ?? { eventId: id, state: "default" });
+}
+
 export function listCustomPacks(): SoundPack[] {
-  return readAll();
+  return readAll().map((pack) => ({ ...pack, assignments: withEverySquare(pack.assignments) }));
 }
 
-export interface CreateCustomPackInput {
-  name: string;
-  /** Already resolved with t() at the call site — see the "author" comment in PackDetails.tsx. */
-  author: string;
-  description: string;
-  assignments: PackEventAssignment[];
-}
+export type CustomPackInput = Pick<SoundPack, "name" | "cover" | "assignments">;
 
-export function saveCustomPack(input: CreateCustomPackInput): SoundPack {
+/**
+ * Never the id of a pack that existed before: whatever is still written under it
+ * (what is in Windows, changes left halfway) would come back on a new one that
+ * only shares its name, and most of them are called "My pack".
+ */
+const newId = (name: string) => `custom-${slugify(name)}-${Date.now().toString(36)}`;
+
+/** Saves over the pack `id` names, or as a new one. */
+export function saveCustomPack(input: CustomPackInput, id?: string): SoundPack {
   const packs = readAll();
-  const existingIds = new Set(packs.map((p) => p.id));
-  const base = `custom-${slugify(input.name)}`;
-  let id = base;
-  let suffix = 2;
-  while (existingIds.has(id)) {
-    id = `${base}-${suffix}`;
-    suffix += 1;
-  }
-
+  const old = packs.find((p) => p.id === id);
   const pack: SoundPack = {
-    id,
-    name: input.name,
-    author: input.author,
+    author: "",
+    description: "",
+    ...old,
+    ...input,
+    id: old?.id ?? newId(input.name),
     origin: "custom",
-    description: input.description,
-    cover: coverForName(input.name),
-    assignments: input.assignments,
   };
-
-  writeAll([...packs, pack]);
+  writeAll(old ? packs.map((p) => (p === old ? pack : p)) : [...packs, pack]);
   return pack;
 }
 
-export function deleteCustomPack(id: string): void {
-  writeAll(readAll().filter((p) => p.id !== id));
+/** Takes a pack off the shelf and returns the way to put it back where it was. */
+export function deleteCustomPack(id: string): () => void {
+  const before = readAll();
+  const at = before.findIndex((p) => p.id === id);
+  if (at < 0) return () => {};
+  writeAll(before.filter((p) => p.id !== id));
+  return () => {
+    const now = readAll();
+    writeAll([...now.slice(0, at), before[at], ...now.slice(at)]);
+  };
 }

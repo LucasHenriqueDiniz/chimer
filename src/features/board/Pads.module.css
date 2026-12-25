@@ -1,0 +1,188 @@
+.pads {
+  display: grid;
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr));
+  gap: 13px 12px;
+  min-height: 0;
+  padding-bottom: 7px;
+}
+
+.system {
+  --face: var(--system);
+  --edge: var(--system-deep);
+}
+
+.notifications {
+  --face: var(--notifications);
+  --edge: var(--notifications-deep);
+}
+
+.devices {
+  --face: var(--devices);
+  --edge: var(--devices-deep);
+}
+
+.power {
+  --face: var(--power);
+  --edge: var(--power-deep);
+}
+
+.explorer {
+  --face: var(--explorer);
+  --edge: var(--explorer-deep);
+}
+
+.session {
+  --face: var(--session);
+  --edge: var(--session-deep);
+}
+
+.pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.1s, background-color 0.18s;
+}
+
+.pad > svg {
+  width: clamp(26px, 5.2vh, 44px);
+  height: clamp(26px, 5.2vh, 44px);
+}
+
+.pack {
+  background: var(--face);
+  --hole: var(--face);
+  color: #fff;
+  box-shadow: 0 7px 0 var(--edge);
+  /* A sound landing in a square: the plastic pops up. */
+  animation: land 0.26s var(--bounce);
+}
+
+@keyframes land {
+  0% {
+    transform: scale(0.82);
+  }
+}
+
+.pack:hover {
+  filter: brightness(1.12);
+}
+
+.pack:active,
+.playing {
+  transform: translateY(6px);
+  box-shadow: 0 1px 0 var(--edge);
+}
+
+.playing {
+  animation: lit 0.22s ease-in-out infinite alternate;
+}
+
+@keyframes lit {
+  from {
+    filter: brightness(1.15);
+  }
+  to {
+    filter: brightness(1.55);
+  }
+}
+
+.default,
+.disabled {
+  background: var(--hollow);
+  --hole: var(--bg);
+}
+
+.default:hover,
+.disabled:hover {
+  background: var(--hollow-hover);
+}
+
+/* A hole where a square could go, in the colour it would have. */
+.default {
+  box-shadow: inset 0 6px 0 var(--hollow);
+}
+
+.default > svg {
+  color: color-mix(in srgb, var(--face) 78%, var(--text));
+}
+
+.disabled > svg {
+  opacity: 0.5;
+}
+
+.disabled::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 15px);
+  width: 58px;
+  height: 5px;
+  rotate: -40deg;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.pad[aria-pressed="true"] {
+  outline: 4px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* A file held over it, ready to be let go. */
+.under {
+  background: var(--text);
+  --hole: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+  scale: 1.06;
+}
+
+.under > svg {
+  opacity: 1;
+}
+
+.failed {
+  animation: refuse 0.3s;
+}
+
+@keyframes refuse {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.swapped::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.unheard {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  opacity: 0.85;
+}
+
+@media (max-width: 1150px) {
+  .pad {
+    font-size: 12.5px;
+  }
+}

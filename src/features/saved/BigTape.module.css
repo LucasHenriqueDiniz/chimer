@@ -1,0 +1,34 @@
+.reel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.waiting .reel {
+  animation: turn 3.2s linear infinite;
+}
+
+.chewed .reel {
+  animation: jam 1.1s ease-in-out infinite alternate;
+}
+
+.loose {
+  animation: sway 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jam {
+  to {
+    transform: rotate(26deg);
+  }
+}
+
+@keyframes sway {
+  to {
+    transform: translateY(7px);
+  }
+}

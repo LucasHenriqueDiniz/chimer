@@ -1,13 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
 import { APPLY_PHASE_ORDER } from "../../types/applyPack";
-import type { ApplyOutcome, ApplyPhase, ApplySummary } from "../../types/applyPack";
+import type { ApplyOutcome, ApplyPhase } from "../../types/applyPack";
 import type { SoundPack } from "../../types/pack";
 import type { PackEventAssignment } from "../../types/soundEvent";
 import { describeAppError } from "./appError";
 import { pushBackup } from "./backupService";
 import { downloadPackAsset } from "./packDownloadService";
-import { setAppliedPack } from "./packService";
-import { resolvePackFileUrl } from "./remoteCatalogService";
+import { rememberApplied } from "./packService";
+import { getConfiguredCatalogBaseUrl, resolvePackFileUrl } from "./remoteCatalogService";
 import { isRunningInTauri, scanEvents } from "./windowsSoundService";
 
 /**
@@ -30,26 +30,6 @@ interface ApplyEntryDto {
 interface ApplyPackResultDto {
   applied: number;
   backup_id: string;
-}
-
-export function buildApplySummary(pack: SoundPack): ApplySummary {
-  let usingPackSound = 0;
-  let usingWindowsDefault = 0;
-  let disabled = 0;
-
-  for (const assignment of pack.assignments) {
-    if (assignment.state === "pack") usingPackSound += 1;
-    else if (assignment.state === "default") usingWindowsDefault += 1;
-    else disabled += 1;
-  }
-
-  return {
-    packName: pack.name,
-    totalEvents: pack.assignments.length,
-    usingPackSound,
-    usingWindowsDefault,
-    disabled,
-  };
 }
 
 export interface ApplyPackHandle {
@@ -76,14 +56,16 @@ async function resolveWavPath(
   if (!fileName) {
     throw new Error(`Missing file for ${assignment.eventId.app}\\${assignment.eventId.event}`);
   }
-  if (!pack.remoteBaseUrl) {
+  // A pack somebody made has no address of its own, only sounds taken from others.
+  const base = pack.remoteBaseUrl ?? (assignment.sourcePackId ? getConfiguredCatalogBaseUrl() : null);
+  if (!base) {
     throw new Error(`"${pack.name}" has no downloadable audio for ${fileName}.`);
   }
 
   // A sound borrowed from another pack lives under that pack's prefix in the
   // bucket; resolving it against the pack being applied would 404.
   const ownerId = assignment.sourcePackId ?? pack.id;
-  const url = resolvePackFileUrl(pack.remoteBaseUrl, ownerId, fileName);
+  const url = resolvePackFileUrl(base, ownerId, fileName);
   return downloadPackAsset(url, ownerId, fileName);
 }
 
@@ -180,9 +162,9 @@ async function runRealApply(
     };
   }
 
-  setAppliedPack(pack);
+  rememberApplied(pack);
   onProgress({ phase: "complete", phaseProgress: 1 });
-  return { status: "success", appliedCount: result.applied };
+  return { status: "success", appliedCount: result.applied, backupId: result.backup_id };
 }
 
 const PHASE_DURATION_MS: Record<ApplyPhase, number> = {
@@ -220,19 +202,10 @@ async function runSimulatedApply(
     }
   }
 
-  pushBackup({
-    id: `bkp-${Date.now()}`,
-    createdAt: new Date().toISOString(),
-    labelKey: "backups.autoLabel",
-    labelVars: { name: pack.name },
-    ownSounds: false,
-    eventCount: pack.assignments.length,
-    sizeLabel: "2.0 MB",
-    restorable: true,
-  });
-  setAppliedPack(pack);
+  const backupId = pushBackup({ labelKey: "backups.autoLabel", labelVars: { name: pack.name } });
+  rememberApplied(pack);
 
-  return { status: "success", appliedCount: pack.assignments.length };
+  return { status: "success", appliedCount: pack.assignments.length, backupId };
 }
 
 export function runApplyPack(

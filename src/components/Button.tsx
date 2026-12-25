@@ -1,46 +1,34 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
-import { SpinnerIcon } from "./icons/icons";
 import styles from "./Button.module.css";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
-type Size = "sm" | "md" | "lg";
+/**
+ * "go" is the one thing the screen is for, and there is one at most. "sun" is
+ * the way back or the next step on something dark. The rest are "soft".
+ */
+type Look = "go" | "sun" | "strong" | "soft";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant;
-  size?: Size;
-  loading?: boolean;
+interface Shape {
+  look?: Look;
   icon?: ReactNode;
+  children?: ReactNode;
 }
+
+const classes = (look: Look, bare: boolean, extra?: string) =>
+  [styles.button, styles[look], bare ? styles.square : "", extra].filter(Boolean).join(" ");
 
 export function Button({
-  variant = "secondary",
-  size = "md",
-  loading = false,
+  look = "soft",
   icon,
-  disabled,
-  className,
   children,
+  className,
   ...rest
-}: ButtonProps) {
+}: Shape & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button
-      className={[styles.button, styles[variant], styles[size], className].filter(Boolean).join(" ")}
-      disabled={disabled || loading}
-      aria-disabled={disabled || loading || undefined}
-      aria-busy={loading || undefined}
-      {...rest}
-    >
-      {loading ? <SpinnerIcon size={size === "sm" ? 14 : 16} className={styles.spinnerIcon} /> : icon}
-      <span>{children}</span>
+    <button type="button" className={classes(look, !children, className)} {...rest}>
+      {icon}
+      {children}
     </button>
   );
-}
-
-interface ButtonLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  variant?: Variant;
-  size?: Size;
-  icon?: ReactNode;
-  href: string;
 }
 
 /**
@@ -49,22 +37,16 @@ interface ButtonLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
  * `window.open` does nothing at all inside the app.
  */
 export function ButtonLink({
-  variant = "secondary",
-  size = "md",
+  look = "soft",
   icon,
-  className,
   children,
+  className,
   ...rest
-}: ButtonLinkProps) {
+}: Shape & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
   return (
-    <a
-      className={[styles.button, styles[variant], styles[size], className].filter(Boolean).join(" ")}
-      target="_blank"
-      rel="noreferrer"
-      {...rest}
-    >
+    <a className={classes(look, !children, className)} target="_blank" rel="noreferrer" {...rest}>
       {icon}
-      <span>{children}</span>
+      {children}
     </a>
   );
 }
