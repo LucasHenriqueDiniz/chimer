@@ -5,7 +5,7 @@
 param([switch]$Fix, [string]$Shots = "$env:TEMP\chimer-teste\fotos")
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
-Add-Type -Namespace P -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f); [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'
+Add-Type -Namespace P -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f); [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, string l); [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h); [DllImport("user32.dll")] public static extern int GetDlgCtrlID(IntPtr h);'
 New-Item -ItemType Directory -Force $Shots | Out-Null
 $all = [Windows.Automation.Condition]::TrueCondition
 function Tops { [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $all) | ForEach-Object { [int]$_.Current.NativeWindowHandle } }
@@ -23,12 +23,19 @@ if (!$h) { 'the Sound window did not open' } else {
   foreach ($e in $w.FindAll('Descendants', $all)) { $c = $e.Current; if ($c.Name -and $c.ControlType.ProgrammaticName -match 'Tab|ComboBox|Button|Text') { "  $($c.ControlType.ProgrammaticName -replace 'ControlType\.','') '$($c.Name)'" } }
   $combo = $w.FindAll('Descendants', $all) | Where-Object { $_.Current.ClassName -eq 'ComboBox' } | Select-Object -First 1
   if ($combo) {
-    $ch = [IntPtr]$combo.Current.NativeWindowHandle; $count = [int][P.W]::SendMessage($ch, 0x146, 0, 0); $sel = [int][P.W]::SendMessage($ch, 0x147, 0, 0); "schemes: $count, chosen now: number $sel"
+    $ch = [IntPtr]$combo.Current.NativeWindowHandle; $count = [int][P.W]::SendMessage($ch, 0x146, [IntPtr]0, [IntPtr]0); $sel = [int][P.W]::SendMessage($ch, 0x147, [IntPtr]0, [IntPtr]0); "schemes: $count, chosen now: number $sel"
     $x = $combo.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern); $x.Expand(); Start-Sleep 1
     $items = $combo.FindAll('Descendants', $all) | Where-Object { $_.Current.ControlType.ProgrammaticName -match 'ListItem' }; $items | ForEach-Object { "  scheme '$($_.Current.Name)'" }
     if ($Fix) {
-      $pick = $items | Where-Object { $_.Current.Name -eq 'Windows Default' } | Select-Object -First 1; $pick.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); $x.Collapse(); Start-Sleep 1; Shot $h 'painel-som-escolhido'
-      $ok = $w.FindAll('Descendants', $all) | Where-Object { $_.Current.Name -eq 'OK' } | Select-Object -First 1; $ok.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 4
+      # The choice opens a question that holds the caller, so it is posted, as the mouse would.
+      $x.Collapse(); $n = [int][P.W]::SendMessage($ch, 0x158, [IntPtr](-1), 'Windows Default'); "Windows Default is number $n"; [P.W]::SendMessage($ch, 0x14E, [IntPtr]$n, [IntPtr]0) | Out-Null
+      $parent = [P.W]::GetParent($ch); $id = [P.W]::GetDlgCtrlID($ch); $tops = Tops
+      [P.W]::PostMessage($parent, 0x111, [IntPtr]((1 -shl 16) -bor $id), $ch) | Out-Null; Start-Sleep 2
+      $asks = @(Tops | Where-Object { $_ -and $_ -notin $tops }) + @($w.FindAll('Children', $all) | Where-Object { $_.Current.ControlType.ProgrammaticName -match 'Window' } | ForEach-Object { [int]$_.Current.NativeWindowHandle })
+      foreach ($a in $asks | Select-Object -Unique) { $q = [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$a); "question: '$($q.Current.Name)'"; Shot $a 'painel-som-pergunta'; $q.FindAll('Descendants', $all) | Where-Object { $_.Current.Name } | ForEach-Object { "  $($_.Current.ControlType.ProgrammaticName -replace 'ControlType\.','') '$($_.Current.Name)'" }
+        $no = $q.FindAll('Descendants', $all) | Where-Object { $_.Current.Name -match '^&?No$' } | Select-Object -First 1; if ($no) { [P.W]::PostMessage([IntPtr]$no.Current.NativeWindowHandle, 0xF5, [IntPtr]0, [IntPtr]0) | Out-Null; Start-Sleep 2 } }
+      Shot $h 'painel-som-escolhido'
+      $ok = $w.FindAll('Descendants', $all) | Where-Object { $_.Current.Name -eq 'OK' } | Select-Object -First 1; [P.W]::PostMessage([IntPtr]$ok.Current.NativeWindowHandle, 0xF5, [IntPtr]0, [IntPtr]0) | Out-Null; Start-Sleep 4
       $left = $events | Where-Object { (Value "$_\.Current") -eq 'C:\nao\existe.wav' }; "still stuck: $(@($left).Count) $(@($left | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')"
       $off = $events | Where-Object { (Value "$_\.Current") -ne (Value "$_\.Default") }; "different from the Windows sound: $(@($off).Count) $(@($off | ForEach-Object { Split-Path $_ -Leaf }) -join ', ')"
     } else { $x.Collapse() }
