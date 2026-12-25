@@ -1,0 +1,23 @@
+name: Proof
+on:
+  push:
+    branches: ["proof/perf"]
+permissions:
+  contents: read
+jobs:
+  # What each Windows ships: which file every event points at, and its hash.
+  scheme:
+    if: ${{ contains(github.event.head_commit.message, 'scheme') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - shell: pwsh
+        run: |
+          $o = Get-CimInstance Win32_OperatingSystem; "OS`t$($o.Caption)`t$($o.Version)"
+          Get-ChildItem HKCU:\AppEvents\Schemes\Apps -Recurse | Where-Object PSChildName -in '.Default', '.Current' | Where-Object { $_.PSParentPath -notlike '*Apps' } | ForEach-Object {
+            "EV`t$($_.Name -replace '.*Schemes\\Apps\\', '')`t$($_.GetValue(''))" }
+          Get-ChildItem C:\Windows\Media -Filter *.wav | ForEach-Object { "WAV`t$($_.Name)`t$($_.Length)`t$((Get-FileHash $_.FullName).Hash.Substring(0, 10).ToLower())" }
