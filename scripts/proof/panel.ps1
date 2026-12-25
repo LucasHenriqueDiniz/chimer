@@ -13,6 +13,10 @@ function Tops { [Windows.Automation.AutomationElement]::RootElement.FindAll('Chi
 function Shot($h, $name) { $r = [Windows.Automation.AutomationElement]::FromHandle([IntPtr]$h).Current.BoundingRectangle; if ($r.Width -lt 10) { return }; $b = New-Object Drawing.Bitmap ([int]$r.Width), ([int]$r.Height); $g = [Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc(); [P.W]::PrintWindow([IntPtr]$h, $dc, 2) | Out-Null; $g.ReleaseHdc($dc); $b.Save("$Shots\$name.png"); $g.Dispose() }
 function Opened($before, $sec) { for ($i = 0; $i -lt $sec * 2; $i++) { Start-Sleep -Milliseconds 500; $n = Tops | Where-Object { $_ -and $_ -notin $before }; if ($n) { return $n } } }
 "$((Get-CimInstance Win32_OperatingSystem).Caption) $((Get-UICulture).Name)"
+# The words of the question Windows asks before changing the scheme, without making it ask.
+Add-Type 'using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices; public static class Words { [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern IntPtr LoadLibraryEx(string f, IntPtr z, uint fl); [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int LoadString(IntPtr h, uint id, StringBuilder b, int n); public static string[] Of(string f) { var h = LoadLibraryEx(f, IntPtr.Zero, 0x22); var l = new List<string>(); for (uint i = 0; i < 65536; i++) { var b = new StringBuilder(1024); if (LoadString(h, i, b, 1024) > 0) l.Add(b.ToString()); } return l.ToArray(); } }'
+'words in mmsys.cpl about schemes:'; [Words]::Of("$env:windir\System32\mmsys.cpl") | Where-Object { $_ -match 'schem|esquema|modific|modified|Default|Padr' } | ForEach-Object { "  '$($_ -replace '\s+', ' ')'" }
+"languages installed: $((Get-ChildItem "$env:windir\System32\*\mmsys.cpl.mui" -EA SilentlyContinue | ForEach-Object { $_.Directory.Name }) -join ', ')"
 $root = 'HKCU:\AppEvents\Schemes\Apps'
 function Value($k) { $i = Get-Item -LiteralPath $k -EA SilentlyContinue; if ($i) { [string]$i.GetValue('') } else { '' } }
 $events = Get-ChildItem $root | ForEach-Object { Get-ChildItem -LiteralPath $_.PSPath } | ForEach-Object { $_.PSPath }
