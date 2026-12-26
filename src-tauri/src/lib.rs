@@ -365,8 +365,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            for window in app.windows().values() {
-                window_icon::fit(window);
+            for window in app.webview_windows().values() {
+                window_icon::fit(&window.as_ref().window());
             }
             Ok(())
         })
