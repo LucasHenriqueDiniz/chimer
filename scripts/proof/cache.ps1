@@ -30,10 +30,16 @@ Start-Process $velho /S -Wait; Start-Sleep 5; $mini.MinimizeAll(); Start-Sleep 2
 if ($modo -eq 'mudo') { Start-Process $novo /S -Wait } else {
   $p = Start-Process $novo -PassThru; for ($i = 0; $i -lt 45 -and !$p.HasExited; $i++) { Start-Sleep 1; foreach ($t in 'Chimer Uninstall', 'Chimer Setup') { $h = [W]::Find($t); if ($h -ne [IntPtr]::Zero) { [W]::Next($h); break } } }; "o instalador terminou: $($p.HasExited)" }
 "versao $((Get-Item $app).VersionInfo.ProductVersion), arquivo de $((Get-Item $app).LastWriteTime)"; Start-Sleep 5
+if ($jeito -notlike 'ja-*') {
 if (!(Get-Process chimer -EA SilentlyContinue)) { Start-Process $app }; Start-Sleep 7; $h = [W]::Find('Chimer'); Get-Estado 'aberto'
 "icones da janela: pequeno $([W]::Icon($h, 0)), grande $([W]::Icon($h, 1)), pequeno2 $([W]::Icon($h, 2))"; [W]::Set($h, $app, 24); Start-Sleep 2; Get-Estado 'aberto-com-24-de-fora'
 Get-Process chimer | Stop-Process -Force; Start-Sleep 2; $mini.MinimizeAll(); Start-Sleep 2; Get-Estado 'depois'
+} else { Get-Estado 'depois' }
+$jeito = $jeito -replace '^ja-', ''
 switch ($jeito) {
+  'flush' { [W]::SHChangeNotify(0x8000000, 0x1000, $null, [IntPtr]::Zero) }
+  'nsis' { $d = "$env:RUNNER_TEMP\avisa"; New-Item -ItemType Directory -Force $d | Out-Null; Set-Content "$d\a.nsi" "Unicode true`nRequestExecutionLevel user`nOutFile a.exe`nSection`nSystem::Call `"shell32::SHChangeNotify(i 0x08000000, i 0x1000, p 0, p 0)`"`nSectionEnd"
+    $m = Get-ChildItem "${env:ProgramFiles(x86)}\NSIS\makensis.exe", "$env:ProgramFiles\NSIS\makensis.exe" -EA SilentlyContinue | Select-Object -First 1; "makensis: $m"; & $m /V2 "$d\a.nsi"; Start-Process "$d\a.exe" /S -Wait }
   'assoc' { [W]::SHChangeNotify(0x8000000, 0, $null, [IntPtr]::Zero) }
   'item' { [W]::SHChangeNotify(0x2000, 0x1005, $app, [IntPtr]::Zero); [W]::SHChangeNotify(0x2000, 0x1005, "$([Environment]::GetFolderPath('Desktop'))\Chimer.lnk", [IntPtr]::Zero) }
   'curto' { powershell -NoProfile -Command "Add-Type 'using System; using System.Runtime.InteropServices; public class S { [DllImport(\"shell32.dll\")] public static extern void SHChangeNotify(int e, uint f, IntPtr a, IntPtr b); }'; [S]::SHChangeNotify(0x8000000, 0x1000, 0, 0)" }
