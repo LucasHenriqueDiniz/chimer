@@ -32,7 +32,7 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
   ];
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} homeAnchors routePath="/">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} homeAnchors route="home">
       <Tower t={t} downloadHref={downloadHref} />
       <Shelf t={t} />
 

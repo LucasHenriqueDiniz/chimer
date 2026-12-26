@@ -35,12 +35,6 @@ or choose one on the [releases page](https://github.com/LucasHenriqueDiniz/chime
 It isn't signed yet, so Windows may show a blue warning: choose **More info**,
 then **Run anyway**.
 
-A winget package is [submitted but not yet merged](https://github.com/microsoft/winget-pkgs/pull/420722). Once it lands:
-
-```bash
-winget install LucasHenriqueDiniz.Chimer
-```
-
 ## How it works
 
 The app writes directly to the Windows registry's sound-scheme keys

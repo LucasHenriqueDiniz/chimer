@@ -30,5 +30,5 @@ export function render(lang: Lang, routeId: RouteId): RenderResult {
   };
 }
 
-export { allPages } from './routes';
-export { LANGS, hrefFor } from './i18n';
+export { allPages, hrefTo } from './routes';
+export { LANGS } from './i18n';
