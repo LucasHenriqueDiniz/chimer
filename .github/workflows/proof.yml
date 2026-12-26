@@ -286,3 +286,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "cache-${{ matrix.os }}-${{ matrix.caso }}", path: "w/fotos" }
+  # What Windows 11 itself lets people change about the sound it starts with.
+  ligar:
+    if: ${{ contains(github.event.head_commit.message, 'ligar') }}
+    runs-on: windows-11-arm
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/proof/ligar.ps1
+        shell: powershell
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ligar, path: "w/fotos" }
