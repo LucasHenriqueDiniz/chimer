@@ -287,6 +287,24 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "cache-${{ matrix.os }}", path: "w/fotos" }
+  # What the winget manifests say about the published files, and whether winget itself accepts and installs them. Nothing is sent to anybody.
+  winget:
+    if: ${{ contains(github.event.head_commit.message, 'winget') }}
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: site/guides }
+      - shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download v0.7.1 -R LucasHenriqueDiniz/chimer -p "Chimer_0.7.1*" -D baixado; Get-ChildItem baixado | ForEach-Object { "$($_.Name) $($_.Length) $((Get-FileHash $_.FullName).Hash)" }
+          $msi = (Get-ChildItem baixado -Filter *.msi)[0].FullName; $i = New-Object -ComObject WindowsInstaller.Installer; $db = $i.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $i, @($msi, 0))
+          foreach ($n in 'ProductCode', 'UpgradeCode', 'ProductVersion', 'Manufacturer') { $v = $db.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $db, "SELECT Value FROM Property WHERE Property='$n'"); $v.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $v, $null) | Out-Null; $r = $v.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $v, $null); "$n $($r.GetType().InvokeMember('StringData', 'GetProperty', $null, $r, 1))" }
+          winget --version; if (!(Test-Path winget/0.7.1)) { 'ainda sem a pasta da 0.7.1'; exit 0 }
+          winget validate --manifest winget/0.7.1 --disable-interactivity; "validate: $LASTEXITCODE"; $bad = $LASTEXITCODE
+          winget settings --enable LocalManifestFiles; winget install --manifest winget/0.7.1 --scope user --silent --accept-package-agreements --accept-source-agreements --disable-interactivity; "install: $LASTEXITCODE"; $bad += $LASTEXITCODE
+          Start-Sleep 5; "instalado: $((Get-Item "$env:LOCALAPPDATA\Chimer\chimer.exe").VersionInfo.ProductVersion)"; winget list Chimer --disable-interactivity --accept-source-agreements; exit $bad
   # The film of the swap, put together from what the video job recorded.
   monta:
     if: ${{ contains(github.event.head_commit.message, 'monta') }}
