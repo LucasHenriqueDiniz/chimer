@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 
 PackageIdentifier: LucasHenriqueDiniz.Chimer
 PackageVersion: 0.7.1
@@ -21,4 +21,4 @@ Installers:
     InstallerSha256: 6233B5154C6176C27E99DD132C99F27AA517F53808B60C34E9CC99E26AE02755
     ProductCode: '{1A33F7A5-B4EB-4C53-A2C8-3F1A9B753997}'
 ManifestType: installer
-ManifestVersion: 1.6.0
+ManifestVersion: 1.28.0
