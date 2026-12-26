@@ -38,9 +38,11 @@
 
 ; Windows remembers the icon a file had and went on showing the old one on the
 ; desktop after an update, restarts included, until something said
-; SHCNE_ASSOCCHANGED. SHCNF_FLUSH waits for the answer: without it the setup is
-; gone before anyone hears it.
+; SHCNE_ASSOCCHANGED. It only works on what is already on the screen, so it waits
+; for the shortcut to get there; SHCNF_FLUSH then waits for the answer. On Windows
+; 11 an icon pinned to the taskbar still only changes at the next sign-in.
 !macro LOOK_AT_ICONS_AGAIN
+  Sleep 3000
   System::Call "shell32::SHChangeNotify(i 0x08000000, i 0x1000, p 0, p 0)"
 !macroend
 
