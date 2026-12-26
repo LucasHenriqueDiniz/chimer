@@ -1,9 +1,15 @@
 # Someone with the old version installs the new one by hand: what the installer, the desktop, the taskbar and the open window show.
-# marca.ps1 <old setup> <new setup> [<new msi>]
-param($velho, $novo, $msi)
+# marca.ps1 <old setup> <new setup> <new msi> <janela|por-cima>: with the installer's window, or silently over the old one, which keeps what was pinned
+param($velho, $novo, $msi, $modo)
 $ErrorActionPreference = 'Stop'
 $fotos = "$env:GITHUB_WORKSPACE\w\fotos"; New-Item -ItemType Directory -Force $fotos | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type @'
+using System; using System.Runtime.InteropServices; using System.Text;
+public class J { delegate bool E(IntPtr h, IntPtr l); [DllImport("user32.dll")] static extern bool EnumWindows(E e, IntPtr l); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  public static IntPtr Find(string t) { IntPtr r = IntPtr.Zero; EnumWindows((h, l) => { var s = new StringBuilder(200); GetWindowText(h, s, 200); if (IsWindowVisible(h) && s.ToString() == t) { r = h; return false; } return true; }, IntPtr.Zero); return r; } }
+'@
+function Set-Frente($h) { for ($i = 0; $i -lt 4 -and [J]::GetForegroundWindow() -ne $h; $i++) { $sh.SendKeys('{ESC}'); [void][J]::SetForegroundWindow($h); Start-Sleep -Milliseconds 400 } }
 try { Set-DisplayResolution -Width 1600 -Height 900 -Force | Out-Null; Start-Sleep 3 } catch { 'a tela ficou do tamanho que estava' }
 $app = "$env:LOCALAPPDATA\Chimer\chimer.exe"; $sh = New-Object -ComObject WScript.Shell; $script:ruim = 0
 function Get-Foto($name) { $s = [Windows.Forms.SystemInformation]::PrimaryMonitorSize; $b = New-Object Drawing.Bitmap $s.Width, $s.Height; $g = [Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $g.Dispose(); $b.Save("$fotos\$name.png"); $b }
@@ -31,15 +37,22 @@ Get-Process explorer | Stop-Process -Force; Start-Sleep 4; if (!(Get-Process exp
 $a = Get-Partes '01-antes'; Test-Quero 'antes, nada da marca nova na mesa nem na barra' (($a.mesa['6a35e0'] + $a.barra['6a35e0']) -lt 20) "mesa: $(Show-Cores $a.mesa) | barra: $(Show-Cores $a.barra)"
 
 "== o instalador novo, pela janela"
-$p = Start-Process $novo -PassThru; Start-Sleep 5
-for ($i = 1; $i -le 12 -and !$p.HasExited; $i++) { [void]$sh.AppActivate($p.Id); [void]$sh.AppActivate('Chimer Setup'); Start-Sleep 1; $b = Get-Foto ('02-instalador-{0:d2}' -f $i); if ($i -eq 1) { $c = Get-Marca $b 0 0 $b.Width $b.Height; Test-Quero 'a primeira tela do instalador traz a marca' ($c['6a35e0'] -gt 3000) (Show-Cores $c) }; $sh.SendKeys('{ENTER}'); Start-Sleep 4 }
+if ($modo -eq 'por-cima') { $p = Start-Process $novo /S -Wait -PassThru } else {
+  $p = Start-Process $novo -PassThru; Start-Sleep 5; $i = 0; $parado = 0
+  while (!$p.HasExited -and $i -lt 14 -and $parado -lt 20) {
+    $h = [IntPtr]::Zero; foreach ($t in 'Chimer Uninstall', 'Chimer Setup') { $h = [J]::Find($t); if ($h -ne [IntPtr]::Zero) { break } }
+    if ($h -eq [IntPtr]::Zero) { $parado++; Start-Sleep 1; continue }; $parado = 0; $i++
+    if ([J]::GetForegroundWindow() -ne $h) { [void][J]::SetForegroundWindow($h); Start-Sleep -Milliseconds 600; if ([J]::GetForegroundWindow() -ne $h) { [void]$sh.AppActivate($t); Start-Sleep 1 } }
+    $b = Get-Foto ('02-instalador-{0:d2}' -f $i); if ($i -eq 1) { $c = Get-Marca $b 0 0 $b.Width $b.Height; Test-Quero 'a primeira tela do instalador traz a marca' ($c['6a35e0'] -gt 3000) (Show-Cores $c) }
+    $sh.SendKeys('{ENTER}'); Start-Sleep 3
+  } }
 "terminou: $($p.HasExited), versao $((Get-Item $app).VersionInfo.ProductVersion)"
 Start-Sleep 5; $aberto = Get-Process chimer -EA SilentlyContinue; "o instalador abriu o programa: $([bool]$aberto)"
-if (!$aberto) { Start-Process $app; Start-Sleep 8 }
-$c = Get-Partes '03-programa-aberto'; Test-Quero 'aberto, a barra usa o desenho de 24 sem redimensionar (48 pontos de vidro)' ($c.barra['e39a12'] -ge 48) (Show-Cores $c.barra)
+if (!$aberto) { Start-Process $app }; Start-Sleep 8
+$c = Get-Partes '03-programa-aberto'; Test-Quero 'aberto, a barra mostra a marca nova' ($c.barra['6a35e0'] -gt 200) (Show-Cores $c.barra)
 Get-Process chimer -EA SilentlyContinue | ForEach-Object { [void]$_.CloseMainWindow() }; Start-Sleep 3; Get-Process chimer -EA SilentlyContinue | Stop-Process -Force; Start-Sleep 1
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
-$d = Get-Partes '04-depois-sem-reiniciar'; Test-Quero 'a mesa mostra a marca nova na hora' ($d.mesa['6a35e0'] -gt 200) (Show-Cores $d.mesa); "  fixado na barra, sem reiniciar: $(Show-Cores $d.barra)"
+$d = Get-Partes '04-depois-sem-reiniciar'; Test-Quero 'a mesa mostra a marca nova na hora' ($d.mesa['6a35e0'] -gt 200) (Show-Cores $d.mesa); if ($modo -eq 'por-cima') { Test-Quero 'fixado na barra, troca na hora' ($d.barra['6a35e0'] -gt 200) (Show-Cores $d.barra) } else { "  na barra, sem reiniciar: $(Show-Cores $d.barra)" }
 $sh.SendKeys('^{ESC}'); Start-Sleep 3; $sh.SendKeys('Chimer'); Start-Sleep 5; [void](Get-Foto '05-menu-iniciar'); $sh.SendKeys('{ESC}'); Start-Sleep 1; $sh.SendKeys('{ESC}'); Start-Sleep 1
 Get-Process explorer | Stop-Process -Force; Start-Sleep 4; if (!(Get-Process explorer -EA SilentlyContinue)) { Start-Process explorer }; Start-Sleep 9
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2

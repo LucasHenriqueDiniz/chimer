@@ -244,7 +244,7 @@ jobs:
   marca:
     if: ${{ contains(github.event.head_commit.message, 'marca') }}
     needs: next
-    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025, windows-11-arm] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025, windows-11-arm], modo: [janela, por-cima] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -260,11 +260,11 @@ jobs:
           reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
           Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
           exit 0
-      - run: ./scripts/proof/marca.ps1 "$env:RUNNER_TEMP\old\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer.msi"
+      - run: ./scripts/proof/marca.ps1 "$env:RUNNER_TEMP\old\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer.msi" ${{ matrix.modo }}
         shell: powershell
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "marca-${{ matrix.os }}", path: "w/fotos" }
+        with: { name: "marca-${{ matrix.os }}-${{ matrix.modo }}", path: "w/fotos" }
   # The desktop kept the old icon after a real update. Uses the installer an earlier run of this workflow built.
   cache:
     if: ${{ contains(github.event.head_commit.message, 'cache') }}
