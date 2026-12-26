@@ -320,13 +320,38 @@ fn scheme_has_chimers_sounds(dirs: &DataDirs) -> bool {
         .is_ok_and(|now| !backups::put_there_by_chimer(&dirs.backups, &dirs.packs, &now).is_empty())
 }
 
-/// The two questions the uninstallers ask, answered through the exit code and
-/// without opening a window. Returns `None` for a normal launch.
+/// Windows remembers the icon a file had and goes on drawing the old one on the
+/// desktop after an update, restarts included, until it hears this. It has to come
+/// from here: said by the installer, a 32-bit program, a 64-bit Windows ignores it.
+fn show_new_icon() {
+    use windows_sys::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_FLUSH};
+    // Twice, because it only works on what is already drawn, and the installer may
+    // have made the desktop shortcut a moment ago.
+    for wait in [0, 3] {
+        std::thread::sleep(std::time::Duration::from_secs(wait));
+        unsafe {
+            SHChangeNotify(
+                SHCNE_ASSOCCHANGED as i32,
+                SHCNF_FLUSH,
+                std::ptr::null(),
+                std::ptr::null(),
+            );
+        }
+    }
+}
+
+/// What the installers and uninstallers ask of the program, answered through the
+/// exit code and without opening a window. Returns `None` for a normal launch.
 ///
+/// - `--show-new-icon`: always 0.
 /// - `--uses-sounds`: 10 when the scheme has something Chimer put there, 0 if not.
 /// - `--put-back-sounds`: 0 when done, 1 if some event would not change.
-pub fn run_uninstall_step() -> Option<i32> {
+pub fn run_installer_step() -> Option<i32> {
     let step = std::env::args().nth(1)?;
+    if step == "--show-new-icon" {
+        show_new_icon();
+        return Some(0);
+    }
     if step != "--uses-sounds" && step != "--put-back-sounds" {
         return None;
     }

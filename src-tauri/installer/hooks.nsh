@@ -29,26 +29,23 @@
   ${EndIf}
 !macroend
 
+Var Installed
+
 ; Up to 0.5.0 a developer check that writes to the sound scheme was installed
 ; too. An update only replaces files it knows about, so it has to be told.
 !macro NSIS_HOOK_POSTINSTALL
   Delete "$INSTDIR\probe.exe"
+  StrCpy $Installed 1
   ${If} ${Silent} ; with a window, .onGUIEnd does it
-    !insertmacro LOOK_AT_ICONS_AGAIN
+    Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --show-new-icon'
   ${EndIf}
 !macroend
 
-; Windows remembers the icon a file had and went on showing the old one on the
-; desktop after an update, restarts included, until something said
-; SHCNE_ASSOCCHANGED. It only works on what is already on the screen, so it waits
-; for the shortcut to get there; SHCNF_FLUSH then waits for the answer. On Windows
-; 11 an icon pinned to the taskbar still only changes at the next sign-in.
-!macro LOOK_AT_ICONS_AGAIN
-  Sleep 3000
-  System::Call "shell32::SHChangeNotify(i 0x08000000, i 0x1000, p 0, p 0)"
-!macroend
-
-; With a window, the desktop shortcut is only made as the last page closes.
+; With a window, the desktop shortcut is only made as the last page closes. This
+; also runs when somebody gives up halfway, and the program that is there then may
+; be one that doesn't know the question and would just open.
 Function .onGUIEnd
-  !insertmacro LOOK_AT_ICONS_AGAIN
+  ${If} $Installed = 1
+    Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --show-new-icon'
+  ${EndIf}
 FunctionEnd
