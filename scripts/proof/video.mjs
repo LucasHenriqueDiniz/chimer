@@ -6,7 +6,7 @@ const { chromium } = createRequire(`${process.env.CHIMER_WORK}\\pw\\`)('playwrig
 // ---- the hand: one PowerShell that stays open, so a click takes no time to start
 const hand = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/proof/mao.ps1'], { stdio: ['pipe', 'pipe', 'inherit'] }); let said = ''; const waiting = [];
 hand.stdout.on('data', (d) => { said += d; let i; while ((i = said.indexOf('\n')) >= 0) { const l = said.slice(0, i).trim(); said = said.slice(i + 1); waiting.shift()?.(l); } });
-const ask = (l) => new Promise((r) => { waiting.push(r); hand.stdin.write(l + '\n'); });
+const moves = []; const ask = (l) => new Promise((r) => { if (l.startsWith('vai')) moves.push([Date.now(), ...l.split(' ').slice(1).map(Number)]); waiting.push(r); hand.stdin.write(l + '\n'); });
 // ---- what is heard, with the moment each piece arrived
 const pieces = [], ear = dgram.createSocket({ type: 'udp4', reuseAddr: true }); let format = null;
 ear.on('message', (m) => { format ??= { rate: ((m[0] & 128 ? 44100 : 48000) * Math.max(1, m[0] & 127)), bits: m[1], channels: m[2] }; pieces.push([Date.now(), Buffer.from(m.subarray(5))]); });
@@ -14,7 +14,7 @@ await new Promise((r) => ear.bind(4010, r)); for (const list of Object.values(os
 execFileSync(SETUP, ['/S']); await sleep(2500);
 const app = spawn(APP, [], { stdio: 'ignore' }); let p; for (let i = 0; i < 100 && !p; i++) { try { p = (await chromium.connectOverCDP('http://127.0.0.1:9222')).contexts().flatMap((c) => c.pages())[0]; } catch { await sleep(300); } }
 await p.waitForSelector('[aria-label^="Windows XP,"]', { timeout: 60000 }); await sleep(1500); const skip = p.getByRole('dialog').getByRole('button', { name: T['common.close'], exact: true }).first(); if (await skip.count()) await skip.click(); await sleep(600);
-console.log('janela', await ask('janela Chimer 0 0')); await sleep(1500); await p.waitForTimeout(2500);
+console.log('ponteiro', await ask('ponteiro')); console.log('janela', await ask('janela Chimer 0 0')); await sleep(1500); await p.waitForTimeout(2500);
 const size = JSON.parse(await ask('tela')); console.log('tela', size);
 const at = async (where) => { const b = await where.boundingBox(), o = await p.evaluate(() => ({ x: window.screenX, y: window.screenY, k: devicePixelRatio })); return [Math.round(o.x + (b.x + b.width / 2) * o.k), Math.round(o.y + (b.y + b.height / 2) * o.k)]; };
 const go = async (where, ms = 650) => { const [x, y] = await at(where); await ask(`vai ${x} ${y} ${ms}`); await sleep(120); await ask('clica'); };
@@ -31,7 +31,7 @@ await error('xp'); await sleep(500);
 mark('volta'); await go(bt('deck.goBack')); await sleep(2000); await error('de volta'); mark('fim'); await sleep(500);
 cam.stdin.write('q'); await new Promise((r) => cam.on('close', r)); const end = Date.now();
 // ---- one track, with silence where nothing was playing
-console.log('som', format, pieces.length, 'pedaços'); fs.writeFileSync(`${OUT}\\marcas.json`, JSON.stringify({ marks, format }));
+console.log('som', format, pieces.length, 'pedaços'); fs.writeFileSync(`${OUT}\\marcas.json`, JSON.stringify({ marks, format, moves: moves.map(([when, ...m]) => [when - first, ...m]) }));
 if (format) { const frame = format.bits / 8 * format.channels, total = Math.ceil((end - first) / 1000 * format.rate) * frame, track = Buffer.alloc(total); let next = 0;
   for (const [when, data] of pieces) { let pos = Math.round((when - first) / 1000 * format.rate) * frame; if (pos < next + format.rate * frame * 0.08) pos = Math.max(next, 0); if (pos < 0 || pos + data.length > total) { if (pos < 0) continue; break; } data.copy(track, pos); next = pos + data.length; }
   const h = Buffer.alloc(44); h.write('RIFF'); h.writeUInt32LE(36 + total, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(format.channels, 22); h.writeUInt32LE(format.rate, 24); h.writeUInt32LE(format.rate * frame, 28); h.writeUInt16LE(frame, 32); h.writeUInt16LE(format.bits, 34); h.write('data', 36); h.writeUInt32LE(total, 40); fs.writeFileSync(`${OUT}\\som.wav`, Buffer.concat([h, track])); }
