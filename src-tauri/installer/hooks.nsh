@@ -43,9 +43,10 @@ Var Installed
 
 ; With a window, the desktop shortcut is only made as the last page closes. This
 ; also runs when somebody gives up halfway, and the program that is there then may
-; be one that doesn't know the question and would just open.
+; be one that doesn't know the question and would just open. MAINBINARYNAME is only
+; defined after this file is read, which a macro can wait for and a function can't.
 Function .onGUIEnd
   ${If} $Installed = 1
-    Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --show-new-icon'
+    Exec '"$INSTDIR\chimer.exe" --show-new-icon'
   ${EndIf}
 FunctionEnd
