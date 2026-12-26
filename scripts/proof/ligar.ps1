@@ -9,9 +9,10 @@ Start-Process ms-settings:sound; Start-Sleep 7; Get-Foto 'som'
 Get-Process SystemSettings -EA SilentlyContinue | Stop-Process -Force
 Start-Process control.exe 'mmsys.cpl,,2'; Start-Sleep 6; Get-Foto 'sons'
 $raiz = [Windows.Automation.AutomationElement]::RootElement; $true_ = [Windows.Automation.Condition]::TrueCondition
+Get-Process WWAHost, UserOOBEBroker -EA SilentlyContinue | ForEach-Object { "aberto: $($_.Name)" }
 $jan = $raiz.FindAll('Children', $true_) | Where-Object { $_.Current.ClassName -eq '#32770' -and $_.Current.Name -match 'Sound' } | Select-Object -First 1
 "janela: $($jan.Current.Name)"
-foreach ($e in $jan.FindAll('Descendants', $true_)) { $c = $e.Current; if ($c.ControlType.ProgrammaticName -match 'CheckBox|Button|TreeItem|TabItem|ComboBox') { "UI`t$($c.ControlType.ProgrammaticName -replace 'ControlType.', '')`t$($c.Name)`tligado=$($c.IsEnabled)" } }
+foreach ($e in $jan.FindAll('Descendants', $true_)) { $c = $e.Current; "UI`t$($c.ControlType.ProgrammaticName -replace 'ControlType.', '')`t$($c.Name)`tligado=$($c.IsEnabled)" }
 foreach ($n in 'SystemStart', 'WindowsLogon', 'WindowsLogoff', 'SystemExit', 'WindowsUnlock') { $k = Get-Item "HKCU:\AppEvents\EventLabels\$n" -EA SilentlyContinue; "rotulo $n : $(if ($k) { "existe, '$($k.GetValue(''))', ExcludeFromCPL=$($k.GetValue('ExcludeFromCPL'))" } else { 'nao existe' }); esquema: $(Test-Path "HKCU:\AppEvents\Schemes\Apps\.Default\$n")" }
 "BootAnimation: $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\LogonUI\BootAnimation' -EA SilentlyContinue | Out-String).Trim())"
 "EditionOverrides: $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\EditionOverrides' -EA SilentlyContinue | Out-String).Trim())"
