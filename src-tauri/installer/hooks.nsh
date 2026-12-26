@@ -33,7 +33,9 @@
 ; too. An update only replaces files it knows about, so it has to be told.
 !macro NSIS_HOOK_POSTINSTALL
   Delete "$INSTDIR\probe.exe"
-  !insertmacro LOOK_AT_ICONS_AGAIN
+  ${If} ${Silent} ; with a window, .onGUIEnd does it
+    !insertmacro LOOK_AT_ICONS_AGAIN
+  ${EndIf}
 !macroend
 
 ; Windows remembers the icon a file had and went on showing the old one on the
