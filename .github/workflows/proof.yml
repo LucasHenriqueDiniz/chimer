@@ -287,6 +287,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "cache-${{ matrix.os }}", path: "w/fotos" }
+  # The film of the swap, put together from what the video job recorded.
+  monta:
+    if: ${{ contains(github.event.head_commit.message, 'monta') }}
+    permissions: { contents: read, actions: read }
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: video-windows-2025, path: bruto, run-id: 51889888719, github-token: "${{ github.token }}" }
+      - run: (which ffmpeg bc || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg bc)) >/dev/null; mkdir -p w; ./scripts/proof/monta.sh bruto w/chimer-swap.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: chimer-swap, path: w }
   # What Windows 11 itself lets people change about the sound it starts with.
   ligar:
     if: ${{ contains(github.event.head_commit.message, 'ligar') }}
