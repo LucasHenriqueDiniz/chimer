@@ -10,6 +10,8 @@ Built with Tauri 2, React 19 and TypeScript.
 
 **[chimer.lucashdo.com](https://chimer.lucashdo.com)** · [Download](https://chimer.lucashdo.com/download) · [Changelog](https://chimer.lucashdo.com/changelog)
 
+<img src=".github/readme/library.png" alt="Chimer open on its library: rows of sound packs drawn as cartridges, from Windows 95 to Windows 10, with Windows XP in use" width="100%">
+
 ## What it does
 
 - **Sound packs** — browse a catalog of sound schemes and apply one with a click.
@@ -18,6 +20,8 @@ Built with Tauri 2, React 19 and TypeScript.
 - **Swap any sound** — take one from another pack, use a `.wav` of yours, or silence it.
 - **Make your own pack** — mix sounds of any Windows with your files, give it a cover; nothing is uploaded.
 - **100% local** — files live on your machine; no account, no telemetry, no upload.
+
+<img src=".github/readme/swap.gif" alt="Putting the Windows XP sounds in Windows with one click, and going back to the sounds from before with another" width="100%">
 
 The catalog has 32 packs: the default sounds of Windows 95, 98, XP, Vista, 7, 8
 and 10, the thirteen Windows 7 bonus themes, the Vista Glass, Pearl and Tinker
