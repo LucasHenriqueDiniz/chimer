@@ -471,7 +471,8 @@ routing or the entry points, verify the built HTML still contains the copy —
   published catalog; run it after changing the sounds of a Windows.
 - **Colours, letter, cartridges and icon are the program's** (`DESIGN.md`). The photos
   of it in `public/img/program-<lang>.*` change together with a release, and so
-  do the cards a pasted link shows, `public/img/card-<lang>.jpg`.
+  do the cards a pasted link shows, `public/img/card-<lang>.jpg`. Just replace the file:
+  the page asks for it by a name with its hash, which `public/_redirects` answers.
 - **Strings** live in `site/src/i18n/*.json`. English is the source of truth —
   `TranslationKey` derives from it, so an unknown key is a type error. The
   privacy, download, changelog and 404 copy was reused verbatim from
