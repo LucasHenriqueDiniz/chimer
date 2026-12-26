@@ -19,13 +19,13 @@ class P {
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string n);
   [STAThread] static void Main(string[] a) {
     var f = new Form { Text = a[0], Width = 420, Height = 160, StartPosition = FormStartPosition.Manual, Left = 40, Top = 40 };
-    f.HandleCreated += (s, e) => {
+    f.Shown += (s, e) => {
       IntPtr small = IntPtr.Zero, big = IntPtr.Zero, me = GetModuleHandle(null);
       if (a[0] == "tauri") { var b = new Bitmap(32, 32); using (var g = Graphics.FromImage(b)) g.Clear(Color.Magenta); small = b.GetHicon(); }
       if (a[0] == "certo") { small = LoadImage(me, (IntPtr)32512, 1, SystemInformation.SmallIconSize.Width, SystemInformation.SmallIconSize.Height, 0); big = LoadImage(me, (IntPtr)32512, 1, SystemInformation.IconSize.Width, SystemInformation.IconSize.Height, 0); }
       SendMessage(f.Handle, 0x80, (IntPtr)0, small); SendMessage(f.Handle, 0x80, (IntPtr)1, big);
     };
-    if (a[0] == "nada") f.ShowIcon = false;
+
     Application.Run(f);
   }
 }
