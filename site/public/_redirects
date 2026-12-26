@@ -1,0 +1,8 @@
+# The cards a pasted link shows. The name in the page has a piece of the picture's hash
+# (scripts/prerender.mjs), and whatever it is, today's card answers. 200 keeps the
+# address: some crawlers don't follow a redirect for a picture.
+/img/card-en-* /img/card-en.jpg 200
+/img/card-pt-* /img/card-pt.jpg 200
+/img/card-es-* /img/card-es.jpg 200
+/img/card-de-* /img/card-de.jpg 200
+/img/card-fr-* /img/card-fr.jpg 200

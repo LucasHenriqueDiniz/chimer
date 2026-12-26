@@ -8,6 +8,7 @@
  *
  * Run as part of `npm run build`, after both Vite passes.
  */
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -21,7 +22,14 @@ const SERVER_DIR = join(ROOT, 'dist-ssr');
 const SITE_ORIGIN = 'https://chimer.lucashdo.com';
 const SITE_NAME = 'Chimer';
 // The card a pasted link shows. The words in it are part of the drawing, so there is one per language.
-const cardOf = (lang) => `${SITE_ORIGIN}/img/card-${lang}.jpg`;
+// LinkedIn, WhatsApp and Discord keep a picture by its address and never ask again, so the
+// address carries a piece of the picture's own hash and changes when the picture does.
+// There is no file by that name: public/_redirects answers every one of them, the ones
+// already shared included, with today's card.
+const cardOf = (lang) => {
+  const hash = createHash('sha256').update(readFileSync(join(DIST, `img/card-${lang}.jpg`))).digest('hex');
+  return `${SITE_ORIGIN}/img/card-${lang}-${hash.slice(0, 8)}.jpg`;
+};
 
 // Open Graph wants a territorialised locale, not the bare language code the
 // rest of the site keys off. The pairing is nominal — the copy is not
