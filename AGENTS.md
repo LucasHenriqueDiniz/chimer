@@ -546,9 +546,11 @@ from the GitHub API at runtime — nothing to rebuild or redeploy.
 ### winget
 
 Manifests under `winget/<version>/`, identifier `LucasHenriqueDiniz.Chimer`.
-It isn't on winget: the last request passed validation and was closed because
-Microsoft's contributor agreement hadn't been accepted. Only the author can accept
-it, and a request is only opened when they ask.
+It isn't on winget yet: 0.7.1 was sent as microsoft/winget-pkgs#517735. The ones
+before it passed validation and were closed because Microsoft's contributor agreement
+hadn't been accepted. Only the author can accept it, and a request is only opened when
+they ask. `winget install --manifest` stops at SmartScreen while the installer isn't
+signed; that is Windows doing its job, so don't work around it.
 Only the **current** release's folder is kept — winget doesn't need every
 past version tracked, just the one that should install today. For every new
 release: delete the previous version's folder, copy the manifest as a new
