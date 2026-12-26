@@ -265,3 +265,24 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "marca-${{ matrix.os }}", path: "w/fotos" }
+  # The desktop kept the old icon after a real update. Uses the installer an earlier run of this workflow built.
+  cache:
+    if: ${{ contains(github.event.head_commit.message, 'cache') }}
+    permissions: { contents: read, actions: read }
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025], caso: ["janela assoc", "janela item", "janela ie4", "mudo data"] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: next, path: novo, run-id: 51884360265, github-token: "${{ github.token }}" }
+      - run: |
+          gh release download v0.7.0 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
+          Get-Process ServerManager -EA SilentlyContinue | Stop-Process -Force -EA SilentlyContinue
+          $m, $j = '${{ matrix.caso }}' -split ' '
+          ./scripts/proof/cache.ps1 "$env:RUNNER_TEMP\old\Chimer-setup.exe" (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName $m $j
+        shell: powershell
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "cache-${{ matrix.os }}-${{ matrix.caso }}", path: "w/fotos" }
