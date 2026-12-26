@@ -3,7 +3,7 @@
  * content hash in the filename: the webview caches by URL, and "same path, new
  * bytes" is what left the old logo on screen after the icon was replaced.
  */
-import brandIcon from "../assets/brand-icon.png";
+import brandIcon from "../assets/mark.svg";
 import { ButtonLink } from "../components/Button";
 import { DownloadIcon, HeartIcon } from "../components/icons/icons";
 import { Toast } from "../components/Toast";

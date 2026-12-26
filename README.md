@@ -1,3 +1,5 @@
+<img src="brand/chimer.svg" alt="" width="96" height="96">
+
 # Chimer
 
 Windows 10/11 sound scheme manager. Pick a pack, preview it, apply it —

@@ -33,4 +33,9 @@
 ; too. An update only replaces files it knows about, so it has to be told.
 !macro NSIS_HOOK_POSTINSTALL
   Delete "$INSTDIR\probe.exe"
+
+  ; Windows remembers the icon a program had and keeps showing it on the desktop
+  ; after an update changes it. This is how it is told to look again
+  ; (SHCNE_ASSOCCHANGED).
+  System::Call "shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)"
 !macroend

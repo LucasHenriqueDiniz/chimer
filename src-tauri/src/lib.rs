@@ -3,11 +3,13 @@ pub mod file_access;
 pub mod pack_download;
 mod rest;
 pub mod sound_file;
+mod window_icon;
 pub mod windows_sound;
 
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
+use tauri::{Manager, WindowEvent};
 
 use backups::{BackupSummary, Change};
 use sound_file::AppError;
@@ -362,7 +364,18 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .on_window_event(rest::when_minimized)
+        .setup(|app| {
+            for window in app.windows().values() {
+                window_icon::fit(window);
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            rest::when_minimized(window, event);
+            if matches!(event, WindowEvent::ScaleFactorChanged { .. }) {
+                window_icon::fit(window);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             scan_events,
             download_pack_asset,
