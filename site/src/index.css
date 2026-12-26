@@ -73,7 +73,7 @@ p { text-wrap: pretty; }
 /* ---- top bar ---- */
 .nav { position: relative; white-space: nowrap; z-index: 20; display: flex; align-items: center; gap: 30px; height: 64px; padding: 0 32px; background: var(--ink); color: var(--cream); font-size: 16px; font-weight: 500; }
 .brand { display: flex; align-items: center; gap: 11px; min-height: 44px; font-size: 22px; font-weight: 800; }
-.brand-icon { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
+.brand-icon { width: 32px; height: 32px; }
 .nav-links { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .nav-links a, .github-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 12px; }
 .nav-links a:hover, .github-link:hover { background: rgb(255 255 255 / .14); }

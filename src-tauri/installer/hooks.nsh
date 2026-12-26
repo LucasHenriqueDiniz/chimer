@@ -29,8 +29,24 @@
   ${EndIf}
 !macroend
 
+Var Installed
+
 ; Up to 0.5.0 a developer check that writes to the sound scheme was installed
 ; too. An update only replaces files it knows about, so it has to be told.
 !macro NSIS_HOOK_POSTINSTALL
   Delete "$INSTDIR\probe.exe"
+  StrCpy $Installed 1
+  ${If} ${Silent} ; with a window, .onGUIEnd does it
+    Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --show-new-icon'
+  ${EndIf}
 !macroend
+
+; With a window, the desktop shortcut is only made as the last page closes. This
+; also runs when somebody gives up halfway, and the program that is there then may
+; be one that doesn't know the question and would just open. MAINBINARYNAME is only
+; defined after this file is read, which a macro can wait for and a function can't.
+Function .onGUIEnd
+  ${If} $Installed = 1
+    Exec '"$INSTDIR\chimer.exe" --show-new-icon'
+  ${EndIf}
+FunctionEnd

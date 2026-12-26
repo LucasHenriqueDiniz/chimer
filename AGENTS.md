@@ -219,6 +219,13 @@ swapped here and not put in Windows yet, and a pack corrected in the catalog.
 **One sound at a time.** Every play button goes through `playSound`, which stops
 whatever was playing. Never create an `Audio` anywhere else.
 
+**The icon** is drawn by `scripts/build-icon.mjs`, which writes every file that
+carries it ([DESIGN.md](DESIGN.md), "The mark"). At 100% the taskbar takes the 32
+pixel drawing of the program's file and shrinks it to 24, whatever icon the window
+is given, so don't add code to hand it another. Windows also remembers the icon a
+file had until it is told to look again. The installer can't say it, being a 32-bit
+program, so it runs `chimer.exe --show-new-icon`.
+
 A new host the app talks to has to be added to the CSP in `tauri.conf.json`,
 and a new link to the web to the `opener:allow-open-url` list in
 `src-tauri/capabilities/default.json`; anything else is blocked. Links must be
@@ -457,7 +464,7 @@ routing or the entry points, verify the built HTML still contains the copy —
 - **One sound at a time**: anything that plays calls `takeTurn` (`oneSound.ts`).
   Which file each floor plays comes from `npm run build:sounds`, which reads the
   published catalog; run it after changing the sounds of a Windows.
-- **Colours, letter and cartridges are the program's** (`DESIGN.md`). The photos
+- **Colours, letter, cartridges and icon are the program's** (`DESIGN.md`). The photos
   of it in `public/img/program-<lang>.*` change together with a release, and so
   do the cards a pasted link shows, `public/img/card-<lang>.jpg`.
 - **Strings** live in `site/src/i18n/*.json`. English is the source of truth —

@@ -83,8 +83,15 @@ Icons and scenes are SVG in the code, in flat colours from the tokens, with thic
 strokes. A square's drawing is chosen by its event in `Glyph.tsx`. The stickers a
 person can put on a cartridge are in `Sticker.tsx`.
 
-The app icon is built by [scripts/build-icon.mjs](scripts/build-icon.mjs) from
-`scripts/icon-source-artwork.png`. It takes the transparency from the artwork's
-brightness and cleans the edge, which otherwise leaves a dark fringe on light
-backgrounds. Make the other sizes with `npm run tauri icon src-tauri/icons/source.png`,
-then delete the `android/` and `ios/` folders it creates.
+## The mark
+
+A note whose head is a lit window: four panes in one warm yellow, on the violet
+of the tokens. Never four colours, and never the panes without the note: that is
+Microsoft's flag.
+
+[scripts/build-icon.mjs](scripts/build-icon.mjs) draws it and writes every file
+that carries it, so change it there and run it. It draws each size again instead
+of shrinking one: at 16 pixels a bar of the window that falls between two pixels
+turns the head into a smudge. `brand/` has the drawings to use elsewhere, and one
+of a single colour for light and for dark backgrounds. The photographs, the film
+and the link cards of the site show the mark too, and are made again by hand.
