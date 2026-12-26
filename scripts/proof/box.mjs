@@ -1,4 +1,4 @@
-// The new look on a real Windows, from the version people have today: node box.mjs <0.6.1 setup> <new setup> <en.json>
+// The new look on a real Windows, from the version people have today: node box.mjs <old setup> <new setup> <en.json>
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -57,9 +57,9 @@ fs.copyFileSync('C:\\Windows\\Media\\tada.wav', 'C:\\meu.wav'); point('SystemAst
 const start = scheme(); let xp;
 fact('tela', ps('Add-Type -AssemblyName System.Windows.Forms; try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { }; Start-Sleep 2; "$([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"'));
 
-await step('a 0.6.1, com o XP e um pacote feito pela pessoa', async () => {
-  fact('versao', await install(OLD)); await launch(); const d = p.locator('dialog[open]'); if (await d.count()) await d.getByRole('button', { name: /Skip|Close|Done/ }).first().click(); await sleep(500);
-  const card = p.locator('[aria-label^="Windows XP,"]').first(); await card.click(); await sleep(400); await card.getByRole('button', { name: /^Apply/ }).click(); await d.getByRole('button', { name: 'Apply pack' }).click(); await d.getByRole('button', { name: /^(Done|Close)$/ }).waitFor({ timeout: 120000 }); await d.getByRole('button', { name: /^(Done|Close)$/ }).click();
+await step('a versao antiga, com o XP e um pacote feito pela pessoa', async () => {
+  const had = await install(OLD), was07 = !/^0\.[0-6]\./.test(had); fact('versao', had); await launch(); const d = p.locator('dialog[open]'); if (await d.count()) await d.getByRole('button', { name: /Skip|Close|Done/ }).first().click(); await sleep(500);
+  if (!was07) { const card = p.locator('[aria-label^="Windows XP,"]').first(); await card.click(); await sleep(400); await card.getByRole('button', { name: /^Apply/ }).click(); await d.getByRole('button', { name: 'Apply pack' }).click(); await d.getByRole('button', { name: /^(Done|Close)$/ }).waitFor({ timeout: 120000 }); await d.getByRole('button', { name: /^(Done|Close)$/ }).click(); } else { await pack('Windows XP').click(); await bt(t('board.put')).click(); want('a antiga colocou o XP', await told(t('apply.done', { name: 'Windows XP' }))); await shot('antiga'); }
   await p.evaluate((own) => localStorage.setItem('sounddeck.customPacks', JSON.stringify([{ id: 'custom-antigo', name: 'Antigo', author: 'You', description: '2 sounds', origin: 'custom', cover: { gradientFrom: '#6a35e0', gradientTo: '#2b1a4a', glyph: 'A' }, assignments: [{ eventId: { app: '.Default', event: 'SystemHand' }, state: 'pack', fileName: 'ação miau.wav', filePath: own }, { eventId: { app: '.Default', event: 'SystemQuestion' }, state: 'disabled' }] }])), own);
   xp = using('xp-real').length; want('XP no registro', xp > 5, xp); await quit();
 });

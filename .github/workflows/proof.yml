@@ -110,8 +110,8 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: v0.7.0, persist-credentials: false }
-      - run: gh release download v0.7.0 -R "$GITHUB_REPOSITORY" -p Chimer-setup.exe -D rascunho && sha256sum rascunho/* && cp src/i18n/locales/en.json rascunho/
+        with: { ref: v0.7.1, persist-credentials: false }
+      - run: gh release download v0.7.1 -R "$GITHUB_REPOSITORY" -p Chimer-setup.exe -D rascunho && sha256sum rascunho/* && cp src/i18n/locales/en.json rascunho/
         env: { GH_TOKEN: "${{ github.token }}" }
       - uses: actions/upload-artifact@v4
         with: { name: next, path: rascunho }
@@ -139,7 +139,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\new", "$env:RUNNER_TEMP\old", "$env:CHIMER_WORK\pw" | Out-Null
           Copy-Item (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName "$env:RUNNER_TEMP\new\Chimer-setup.exe"; Copy-Item (Get-ChildItem novo -Recurse -Filter en.json)[0].FullName "$env:RUNNER_TEMP\en.json"
-          gh release download v0.6.1 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
+          gh release download v0.7.0 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
           Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
           foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
       # Windows 11 opens this throwaway machine on its first-run questions, over everything else.
@@ -183,7 +183,7 @@ jobs:
   # Once the release is public: the versions people have notice it, and the button's file installs over them.
   aviso:
     if: ${{ contains(github.event.head_commit.message, 'aviso') }}
-    strategy: { fail-fast: false, matrix: { include: [{ os: windows-2025, version: v0.6.1 }, { os: windows-11-arm, version: v0.6.1 }, { os: windows-2022, version: v0.5.0 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ os: windows-2025, version: v0.7.0 }, { os: windows-11-arm, version: v0.7.0 }, { os: windows-2022, version: v0.7.0 }, { os: windows-2025, version: v0.6.1 }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env: { CHIMER_WORK: "${{ github.workspace }}\\w" }
@@ -197,10 +197,10 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force "$env:CHIMER_WORK\pw" | Out-Null
           gh release download ${{ matrix.version }} -R LucasHenriqueDiniz/chimer -p "*setup.exe" -D "$env:RUNNER_TEMP\old"
-          gh api "repos/LucasHenriqueDiniz/chimer/contents/src/i18n/locales/en.json?ref=v0.7.0" -H "Accept: application/vnd.github.raw" > "$env:RUNNER_TEMP\en.json"
+          gh api "repos/LucasHenriqueDiniz/chimer/contents/src/i18n/locales/en.json?ref=v0.7.1" -H "Accept: application/vnd.github.raw" > "$env:RUNNER_TEMP\en.json"
           Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
           foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
-      - run: node scripts/proof/aviso.mjs (Get-ChildItem "$env:RUNNER_TEMP\old" -Filter *setup.exe | Select-Object -First 1).FullName 0.7.0 "$env:RUNNER_TEMP\en.json"
+      - run: node scripts/proof/aviso.mjs (Get-ChildItem "$env:RUNNER_TEMP\old" -Filter *setup.exe | Select-Object -First 1).FullName 0.7.1 "$env:RUNNER_TEMP\en.json"
         shell: pwsh
       - uses: actions/upload-artifact@v4
         if: always()
