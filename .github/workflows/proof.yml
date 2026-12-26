@@ -269,7 +269,7 @@ jobs:
   cache:
     if: ${{ contains(github.event.head_commit.message, 'cache') }}
     permissions: { contents: read, actions: read }
-    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025], caso: ["mudo ja-assoc", "mudo ja-flush", "mudo ja-nsis", "mudo nsis"] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -279,13 +279,13 @@ jobs:
       - run: |
           gh release download v0.7.0 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
           Get-Process ServerManager -EA SilentlyContinue | Stop-Process -Force -EA SilentlyContinue
-          $m, $j = '${{ matrix.caso }}' -split ' '
-          ./scripts/proof/cache.ps1 "$env:RUNNER_TEMP\old\Chimer-setup.exe" (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName $m $j
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress | Select-Object -Last 2 }
+          ./scripts/proof/cache.ps1 "$env:RUNNER_TEMP\old\Chimer-setup.exe" (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName
         shell: powershell
         env: { GH_TOKEN: "${{ github.token }}" }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "cache-${{ matrix.os }}-${{ matrix.caso }}", path: "w/fotos" }
+        with: { name: "cache-${{ matrix.os }}", path: "w/fotos" }
   # What Windows 11 itself lets people change about the sound it starts with.
   ligar:
     if: ${{ contains(github.event.head_commit.message, 'ligar') }}
