@@ -36,10 +36,9 @@ Get-Process chimer | Stop-Process -Force; Start-Sleep 2; $mini.MinimizeAll(); St
 switch ($jeito) {
   'assoc' { [W]::SHChangeNotify(0x8000000, 0, $null, [IntPtr]::Zero) }
   'item' { [W]::SHChangeNotify(0x2000, 0x1005, $app, [IntPtr]::Zero); [W]::SHChangeNotify(0x2000, 0x1005, "$([Environment]::GetFolderPath('Desktop'))\Chimer.lnk", [IntPtr]::Zero) }
-  'ie4' { Start-Process "$env:WINDIR\System32\ie4uinit.exe" -show -Wait }
+  'curto' { powershell -NoProfile -Command "Add-Type 'using System; using System.Runtime.InteropServices; public class S { [DllImport(\"shell32.dll\")] public static extern void SHChangeNotify(int e, uint f, IntPtr a, IntPtr b); }'; [S]::SHChangeNotify(0x8000000, 0x1000, 0, 0)" }
   'data' { (Get-Item $app).LastWriteTime = Get-Date; [W]::SHChangeNotify(0x8000000, 0, $null, [IntPtr]::Zero) }
 }
 Start-Sleep 6; Get-Estado "depois-$jeito"
 [W]::SHChangeNotify(0x8000000, 0, $null, [IntPtr]::Zero); Start-Sleep 5; Get-Estado 'por-fim-assoc'
-Start-Process "$env:WINDIR\System32\ie4uinit.exe" -show -Wait; Start-Sleep 5; Get-Estado 'por-fim-ie4'
-Start-Process $app; Start-Sleep 7; Get-Estado 'aberto-de-novo'
+(Get-Item $app).LastWriteTime = Get-Date; [W]::SHChangeNotify(0x8000000, 0x1000, $null, [IntPtr]::Zero); Start-Sleep 5; Get-Estado 'por-fim-data'

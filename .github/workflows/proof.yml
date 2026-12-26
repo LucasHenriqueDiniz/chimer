@@ -269,7 +269,7 @@ jobs:
   cache:
     if: ${{ contains(github.event.head_commit.message, 'cache') }}
     permissions: { contents: read, actions: read }
-    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025], caso: ["janela assoc", "janela item", "janela ie4", "mudo data"] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025, windows-11-arm], caso: ["mudo assoc", "mudo item", "mudo curto"] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
