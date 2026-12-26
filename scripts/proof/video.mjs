@@ -26,8 +26,8 @@ const marks = [], mark = (n) => { marks.push([n, Date.now() - first]); console.l
 const error = async (n) => { mark(`erro ${n}`); await ask(`erro ${n}`); await sleep(1900); const [x, y] = (await ask('ok')).split(' ').map(Number); if (x) { await ask(`vai ${x} ${y} 450`); await ask('clica'); } await sleep(500); };
 await sleep(700); await error('hoje');
 mark('abre'); await go(p.locator('button[aria-label^="Windows XP, "]').first()); await sleep(900);
-mark('coloca'); await go(bt('board.put')); await p.getByRole('button', { name: T['board.inWindows'], exact: true }).first().waitFor({ timeout: 60000 }); await sleep(1300);
-await error('xp'); mark('lixeira'); await ask('lixeira'); await sleep(1600);
+mark('coloca'); await go(bt('board.put')); await p.getByRole('button', { name: T['board.inWindows'], exact: true }).first().waitFor({ timeout: 60000 }); await sleep(2600);
+await error('xp'); mark('lixeira'); await ask('lixeira'); await sleep(2000);
 mark('volta'); await go(bt('deck.goBack')); await sleep(2000); await error('de volta'); mark('fim'); await sleep(500);
 cam.stdin.write('q'); await new Promise((r) => cam.on('close', r)); const end = Date.now();
 // ---- one track, with silence where nothing was playing

@@ -308,7 +308,7 @@ jobs:
   video:
     if: ${{ contains(github.event.head_commit.message, 'video') }}
     permissions: { contents: read, actions: read }
-    strategy: { fail-fast: false, matrix: { os: [windows-2025, windows-11-arm] } }
+    strategy: { fail-fast: false, matrix: { os: [windows-2025] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env: { CHIMER_WORK: "${{ github.workspace }}\\w" }
@@ -329,6 +329,11 @@ jobs:
           $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Proof' -CertStoreLocation Cert:\LocalMachine\My; Export-Certificate -Cert $c -FilePath p.cer | Out-Null; foreach ($l in 'Root', 'TrustedPublisher') { Import-Certificate p.cer -CertStoreLocation "Cert:\LocalMachine\$l" | Out-Null }
           foreach ($f in (Get-ChildItem $sys.DirectoryName -Include *.sys, *.cat -Recurse)) { "$($f.Name): $((Set-AuthenticodeSignature $f.FullName -Certificate $c -HashAlgorithm SHA256).Status)" }
           & (Get-ChildItem sc -Recurse -Filter "devcon-$arq.exe")[0].FullName install $inf *Scream; Start-Sleep 5
+          # MessageBox doesn't play its sound itself: a task that starts with the session does, and here it had no sound card to start with. The scheme is put on Windows' own, as the Sound panel does.
+          Get-ScheduledTask -TaskPath '\Microsoft\Windows\Multimedia\' | ForEach-Object { "$($_.TaskName): $($_.State)"; $_ | Enable-ScheduledTask | Out-Null; $_ | Stop-ScheduledTask; Start-Sleep 1; $_ | Start-ScheduledTask }; Start-Sleep 2; Get-ScheduledTask -TaskPath '\Microsoft\Windows\Multimedia\' | ForEach-Object { "$($_.TaskName): $($_.State)" }
+          "esquema: $((Get-ItemProperty 'HKCU:\AppEvents\Schemes').'(default)'), erro: $((Get-ItemProperty 'HKCU:\AppEvents\Schemes\Apps\.Default\SystemHand\.Current').'(default)')"
+          Get-ChildItem HKCU:\AppEvents\Schemes\Apps\*\* | ForEach-Object { $k = $_.PSPath; if ((Test-Path "$k\.Default") -and (Test-Path "$k\.Current")) { Set-ItemProperty "$k\.Current" '(default)' ([string](Get-ItemProperty "$k\.Default").'(default)') } }; Set-ItemProperty HKCU:\AppEvents\Schemes '(default)' '.Default'
+          "agora: $((Get-ItemProperty 'HKCU:\AppEvents\Schemes').'(default)'), erro: $((Get-ItemProperty 'HKCU:\AppEvents\Schemes\Apps\.Default\SystemHand\.Current').'(default)')"
           Get-CimInstance Win32_SoundDevice | Format-Table Name, Status -AutoSize | Out-String; netsh advfirewall set allprofiles state off | Out-Null; exit 0
       - name: Tools
         shell: pwsh
