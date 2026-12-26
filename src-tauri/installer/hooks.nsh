@@ -33,9 +33,18 @@
 ; too. An update only replaces files it knows about, so it has to be told.
 !macro NSIS_HOOK_POSTINSTALL
   Delete "$INSTDIR\probe.exe"
-
-  ; Windows remembers the icon a program had and keeps showing it on the desktop
-  ; after an update changes it. This is how it is told to look again
-  ; (SHCNE_ASSOCCHANGED).
-  System::Call "shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)"
+  !insertmacro LOOK_AT_ICONS_AGAIN
 !macroend
+
+; Windows remembers the icon a file had and went on showing the old one on the
+; desktop after an update, restarts included, until something said
+; SHCNE_ASSOCCHANGED. SHCNF_FLUSH waits for the answer: without it the setup is
+; gone before anyone hears it.
+!macro LOOK_AT_ICONS_AGAIN
+  System::Call "shell32::SHChangeNotify(i 0x08000000, i 0x1000, p 0, p 0)"
+!macroend
+
+; With a window, the desktop shortcut is only made as the last page closes.
+Function .onGUIEnd
+  !insertmacro LOOK_AT_ICONS_AGAIN
+FunctionEnd

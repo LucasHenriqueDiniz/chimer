@@ -220,10 +220,10 @@ swapped here and not put in Windows yet, and a pack corrected in the catalog.
 whatever was playing. Never create an `Audio` anywhere else.
 
 **The icon** is drawn by `scripts/build-icon.mjs`, which writes every file that
-carries it ([DESIGN.md](DESIGN.md), "The mark"). `window_icon.rs` hands the open
-window the drawings made for its corner and for the taskbar; left alone, Tauri
-gives it a single one that Windows resizes. The installer tells Windows to look at
-icons again (`hooks.nsh`), or the desktop keeps the previous one after an update.
+carries it ([DESIGN.md](DESIGN.md), "The mark"). At 100% the taskbar takes the 32
+pixel drawing of the program's file and shrinks it to 24, whatever icon the window
+is given, so don't add code to hand it another. Windows also remembers the icon a
+file had: the installer tells it to look again (`hooks.nsh`).
 
 A new host the app talks to has to be added to the CSP in `tauri.conf.json`,
 and a new link to the web to the `opener:allow-open-url` list in
