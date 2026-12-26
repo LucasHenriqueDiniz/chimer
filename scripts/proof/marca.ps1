@@ -7,6 +7,9 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @'
 using System; using System.Runtime.InteropServices; using System.Text;
 public class J { delegate bool E(IntPtr h, IntPtr l); [DllImport("user32.dll")] static extern bool EnumWindows(E e, IntPtr l); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr h, int id); [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r); struct R { public int l, t, r, b; } [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, IntPtr e); [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int g, uint f);
+  // Button 1 is Next, Install, Finish or OK; 6 is Yes. With the mouse, because Windows 11 doesn't always hand over the keyboard.
+  public static void Next(IntPtr h) { SetWindowPos(h, (IntPtr)(-1), 0, 0, 0, 0, 3); var b = GetDlgItem(h, 1); if (b == IntPtr.Zero) b = GetDlgItem(h, 6); R r; if (!GetWindowRect(b, out r)) return; SetCursorPos((r.l + r.r) / 2, (r.t + r.b) / 2); System.Threading.Thread.Sleep(80); mouse_event(2, 0, 0, 0, IntPtr.Zero); mouse_event(4, 0, 0, 0, IntPtr.Zero); }
   public static IntPtr Find(string t) { IntPtr r = IntPtr.Zero; EnumWindows((h, l) => { var s = new StringBuilder(200); GetWindowText(h, s, 200); if (IsWindowVisible(h) && s.ToString().StartsWith(t)) { r = h; return false; } return true; }, IntPtr.Zero); return r; } }
 '@
 function Set-Frente($h) { for ($i = 0; $i -lt 4 -and [J]::GetForegroundWindow() -ne $h; $i++) { $sh.SendKeys('{ESC}'); [void][J]::SetForegroundWindow($h); Start-Sleep -Milliseconds 400 } }
@@ -45,7 +48,7 @@ if ($modo -eq 'por-cima') { $p = Start-Process $novo /S -Wait -PassThru } else {
     if ($h -eq [IntPtr]::Zero) { $parado++; Start-Sleep 1; continue }; $parado = 0; $i++
     for ($f = 0; $f -lt 4 -and [J]::GetForegroundWindow() -ne $h; $f++) { if ($f) { $sh.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }; $sh.SendKeys('%'); [void][J]::SetForegroundWindow($h); Start-Sleep -Milliseconds 700 }
     $b = Get-Foto ('02-instalador-{0:d2}' -f $i); if ($i -eq 1) { $c = Get-Marca $b 0 0 $b.Width $b.Height; Test-Quero 'a primeira tela do instalador traz a marca' ($c['6a35e0'] -gt 3000) (Show-Cores $c) }
-    $sh.SendKeys('{ENTER}'); Start-Sleep 3
+    [J]::Next($h); Start-Sleep 3
   } }
 "terminou: $($p.HasExited), versao $((Get-Item $app).VersionInfo.ProductVersion)"
 Start-Sleep 5; $aberto = Get-Process chimer -EA SilentlyContinue; "o instalador abriu o programa: $([bool]$aberto)"

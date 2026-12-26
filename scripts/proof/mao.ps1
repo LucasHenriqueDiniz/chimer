@@ -12,10 +12,12 @@ public class M {
   public static string Full(string t) { var h = FindWindow(null, t); ShowWindow(h, 3); SetForegroundWindow(h); return h.ToString(); }
   static string open; public static void Error(string text) { open = "report.docx"; new Thread(() => { using (var f = new System.Windows.Forms.Form { TopMost = true }) System.Windows.Forms.MessageBox.Show(f, text, open, System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error); }).Start(); }
   public static string Ok() { var h = FindWindow("#32770", open); if (h == IntPtr.Zero) return "0 0"; var b = FindWindowEx(h, IntPtr.Zero, "Button", null); R r; GetWindowRect(b, out r); return (r.l + r.r) / 2 + " " + (r.t + r.b) / 2; }
+  // Pressed by message, not by the mouse: the click also reached the program behind the box.
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); public static void Close() { var h = FindWindow("#32770", open); PostMessage(FindWindowEx(h, IntPtr.Zero, "Button", null), 0xF5, IntPtr.Zero, IntPtr.Zero); }
   public static void Empty() { new Thread(() => SHEmptyRecycleBin(IntPtr.Zero, null, 1)).Start(); }
 }
 '@
 while ($null -ne ($l = [Console]::In.ReadLine())) { $a = $l.Trim() -split ' '
-  $r = switch ($a[0]) { 'vai' { [M]::Go($a[1], $a[2], $a[3]); 'ok' } 'clica' { [M]::Click(); 'ok' } 'janela' { [M]::Full($a[1]) } 'tela' { $s = [Windows.Forms.SystemInformation]::PrimaryMonitorSize; "{`"w`":$($s.Width),`"h`":$($s.Height)}" } 'erro' { [M]::Error('The file could not be opened.'); 'ok' } 'ok' { [M]::Ok() }
+  $r = switch ($a[0]) { 'vai' { [M]::Go($a[1], $a[2], $a[3]); 'ok' } 'clica' { [M]::Click(); 'ok' } 'janela' { [M]::Full($a[1]) } 'tela' { $s = [Windows.Forms.SystemInformation]::PrimaryMonitorSize; "{`"w`":$($s.Width),`"h`":$($s.Height)}" } 'erro' { [M]::Error('The file could not be opened.'); 'ok' } 'ok' { [M]::Ok() } 'fecha' { [M]::Close(); 'ok' }
     'lixeira' { $f = "$env:USERPROFILE\Desktop\velho.txt"; Set-Content $f 'x'; Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($f, 'OnlyErrorDialogs', 'SendToRecycleBin'); [M]::Empty(); 'ok' } default { '?' } }
   [Console]::Out.WriteLine($r); [Console]::Out.Flush() }

@@ -23,11 +23,11 @@ const bt = (k) => p.getByRole('button', { name: T[k], exact: true }).first();
 const cam = spawn('ffmpeg', ['-hide_banner', '-y', '-f', 'gdigrab', '-framerate', '30', '-draw_mouse', '1', '-i', 'desktop', '-copyts', '-vf', 'showinfo', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '12', '-pix_fmt', 'yuv420p', `${OUT}\\bruto.mkv`], { stdio: ['pipe', 'ignore', 'pipe'] }); let log = '', first = null;
 cam.stderr.on('data', (d) => { if (first) return; log += d; const m = /pts_time:([\d.]+)/.exec(log); if (m) first = Number(m[1]) * 1000; }); for (let i = 0; i < 60 && !first; i++) await sleep(100); console.log('primeiro quadro', first, 'agora', Date.now());
 const marks = [], mark = (n) => { marks.push([n, Date.now() - first]); console.log((Date.now() - first).toFixed(0), n); };
-const error = async (n) => { mark(`erro ${n}`); await ask(`erro ${n}`); await sleep(1900); const [x, y] = (await ask('ok')).split(' ').map(Number); if (x) { await ask(`vai ${x} ${y} 450`); await ask('clica'); } await sleep(500); };
+const error = async (n) => { mark(`erro ${n}`); await ask(`erro ${n}`); await sleep(1900); const [x, y] = (await ask('ok')).split(' ').map(Number); if (x) { await ask(`vai ${x} ${y} 450`); await sleep(100); await ask('fecha'); } await sleep(500); };
 await sleep(700); await error('hoje');
 mark('abre'); await go(p.locator('button[aria-label^="Windows XP, "]').first()); await sleep(900);
 mark('coloca'); await go(bt('board.put')); await p.getByRole('button', { name: T['board.inWindows'], exact: true }).first().waitFor({ timeout: 60000 }); await sleep(2600);
-await error('xp'); mark('lixeira'); await ask('lixeira'); await sleep(2000);
+await error('xp'); await sleep(500);
 mark('volta'); await go(bt('deck.goBack')); await sleep(2000); await error('de volta'); mark('fim'); await sleep(500);
 cam.stdin.write('q'); await new Promise((r) => cam.on('close', r)); const end = Date.now();
 // ---- one track, with silence where nothing was playing
