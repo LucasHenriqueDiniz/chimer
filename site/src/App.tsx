@@ -1,4 +1,5 @@
 import { Home } from './pages/Home';
+import { StartGuide, XpGuide } from './pages/Guides';
 import { ChangelogPage, DownloadPage, NotFoundPage, PrivacyPage } from './pages/Pages';
 import { INSTALLER_URL } from './useLatestRelease';
 import { translator, type Lang } from './i18n';
@@ -19,6 +20,10 @@ export function App({ lang, route }: AppProps) {
       return <ChangelogPage {...shared} />;
     case 'privacy':
       return <PrivacyPage {...shared} />;
+    case 'guideXp':
+      return <XpGuide {...shared} />;
+    case 'guideStart':
+      return <StartGuide {...shared} />;
     case 'notFound':
       return <NotFoundPage {...shared} />;
     default:

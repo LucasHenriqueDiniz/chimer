@@ -448,6 +448,11 @@ routing or the entry points, verify the built HTML still contains the copy —
 - **Languages:** English at the root, the rest under `/pt/`, `/es/`, `/de/`,
   `/fr/`. Add one by dropping a `src/i18n/<code>.json` with the same keys and
   adding the code to `LANGS` in `src/i18n.ts`.
+- **The guides** (`src/pages/Guides.tsx`) answer what people type into a search box,
+  so their address changes with the language (`path` in `routes.ts`; build links with
+  `hrefTo`). Each one shows the way without Chimer and says what can't be done: the
+  startup sound of Windows 11 is a resource inside `imageres.dll`, not an event, and
+  Chimer doesn't change it. They never tell anyone to skip a security warning.
 - **The home page opens with a building** (`src/scenes/tower/`), drawn in pixels
   on a canvas. Every floor has the same person, the same PC and **today's
   Windows** on its screen; what changes is the sound, and what is lying around
@@ -540,7 +545,10 @@ from the GitHub API at runtime — nothing to rebuild or redeploy.
 
 ### winget
 
-Manifests under `winget/<version>/`, identifier `LucasHenriqueDiniz.SoundDeck`.
+Manifests under `winget/<version>/`, identifier `LucasHenriqueDiniz.Chimer`.
+It isn't on winget: the last request passed validation and was closed because
+Microsoft's contributor agreement hadn't been accepted. Only the author can accept
+it, and a request is only opened when they ask.
 Only the **current** release's folder is kept — winget doesn't need every
 past version tracked, just the one that should install today. For every new
 release: delete the previous version's folder, copy the manifest as a new

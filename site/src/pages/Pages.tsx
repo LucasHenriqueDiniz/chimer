@@ -1,7 +1,8 @@
 import { ArrowUpRight, Check, Download, FileText, Package, ShieldCheck } from 'lucide-react';
 import { Layout } from '../Layout';
 import { REPO_URL, useReleases, type Release } from '../useLatestRelease';
-import { hrefFor, type Lang, type Translate } from '../i18n';
+import type { Lang, Translate } from '../i18n';
+import { hrefTo } from '../routes';
 
 interface PageProps {
   lang: Lang;
@@ -24,7 +25,7 @@ export function DownloadPage({ lang, t, downloadHref }: PageProps) {
   const msi = latest?.assets.find((a) => a.name.endsWith('.msi'));
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/download">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} route="download">
       <section className="page container">
         <h1>{t('dl.title')}</h1>
         <p className="page-sub">{t('dl.sub')}</p>
@@ -81,7 +82,7 @@ export function ChangelogPage({ lang, t, downloadHref }: PageProps) {
   const { releases, loading } = useReleases();
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/changelog">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} route="changelog">
       <section className="page container">
         <h1>{t('cl.title')}</h1>
         <p className="page-sub">{t('cl.sub')}</p>
@@ -138,7 +139,7 @@ export function PrivacyPage({ lang, t, downloadHref }: PageProps) {
   ];
 
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/privacy">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} route="privacy">
       <section className="page container">
         <h1>{t('pv.title')}</h1>
         <p className="page-sub">{t('pv.sub')}</p>
@@ -157,14 +158,14 @@ export function PrivacyPage({ lang, t, downloadHref }: PageProps) {
 
 export function NotFoundPage({ lang, t, downloadHref }: PageProps) {
   return (
-    <Layout lang={lang} t={t} downloadHref={downloadHref} routePath="/404">
+    <Layout lang={lang} t={t} downloadHref={downloadHref} route="notFound">
       <section className="page container page-404">
         <p className="page-code">{t('nf.code')}</p>
         <h1>{t('nf.h')}</h1>
         <p className="page-sub">{t('nf.p')}</p>
         <div className="hero-actions">
-          <a className="primary-button" href={hrefFor(lang, '/')}>{t('nf.cta')}</a>
-          <a className="text-link" href={hrefFor(lang, '/download')}>{t('nav.download')} <ArrowUpRight size={15} /></a>
+          <a className="primary-button" href={hrefTo(lang, 'home')}>{t('nf.cta')}</a>
+          <a className="text-link" href={hrefTo(lang, 'download')}>{t('nav.download')} <ArrowUpRight size={15} /></a>
         </div>
       </section>
     </Layout>

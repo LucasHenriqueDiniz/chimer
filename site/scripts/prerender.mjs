@@ -28,7 +28,7 @@ const cardOf = (lang) => `${SITE_ORIGIN}/img/card-${lang}.jpg`;
 // region-specific — but a bare "pt" is ignored by most crawlers.
 const OG_LOCALES = { en: 'en_US', pt: 'pt_BR', es: 'es_ES', de: 'de_DE', fr: 'fr_FR' };
 
-const { render, allPages, LANGS, hrefFor } = await import(
+const { render, allPages, LANGS, hrefTo } = await import(
   pathToFileURL(join(SERVER_DIR, 'entry-server.js')).href
 );
 
@@ -53,9 +53,9 @@ for (const { lang, route, url } of pages) {
   // them all, and none of them is treated as duplicate content.
   const alternates = LANGS.map(
     (code) =>
-      `<link rel="alternate" hreflang="${code}" href="${SITE_ORIGIN}${hrefFor(code, route.path)}" />`,
+      `<link rel="alternate" hreflang="${code}" href="${SITE_ORIGIN}${hrefTo(code, route.id)}" />`,
   )
-    .concat(`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}${hrefFor('en', route.path)}" />`)
+    .concat(`<link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}${hrefTo('en', route.id)}" />`)
     .join('\n    ');
 
   const canonical = `${SITE_ORIGIN}${url}`;
@@ -99,7 +99,7 @@ for (const { lang, route, url } of pages) {
           inLanguage: lang,
           isAccessibleForFree: true,
           license: 'https://opensource.org/licenses/MIT',
-          downloadUrl: `${SITE_ORIGIN}${hrefFor(lang, '/download')}`,
+          downloadUrl: `${SITE_ORIGIN}${hrefTo(lang, 'download')}`,
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           author: { '@type': 'Person', name: 'Lucas Henrique Diniz Ostroski' },
           // A "<" inside JSON would end the script element early. No string

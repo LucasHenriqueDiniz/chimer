@@ -235,6 +235,28 @@ p { text-wrap: pretty; }
 .page-404 .page-code { margin-bottom: 14px; font-size: 21px; font-weight: 800; color: var(--red); }
 .page-404 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; margin-top: 34px; }
 
+/* ---- guides: what people search for ---- */
+.guide-top { overflow: hidden; padding-top: 64px; background: var(--blue-deep); color: #fff; text-align: center; }
+.guide-top.is-violet { background: var(--violet-deep); }
+.guide-top h1 { max-width: 17ch; margin: 0 auto; font-size: clamp(40px, 6vw, 76px); font-weight: 800; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
+.guide-top p { max-width: 620px; margin: 20px auto 0; font-size: 20px; }
+.guide-stage { display: flex; justify-content: center; gap: 0 2vw; margin: 30px 0 0; padding: 0 20px 24px; background: linear-gradient(transparent 62%, #f2a45f 62% 64%, #d98149 64%); list-style: none; }
+.guide-stage li { flex: 0 1 200px; min-width: 0; }
+.guide-stage button { display: block; width: 100%; padding: 0; border: 0; border-radius: 20px; background: none; color: inherit; }
+.guide-stage .player { display: block; padding: 0 10%; transition: translate .2s cubic-bezier(.3, 1.6, .5, 1); }
+.guide-stage button:hover .player { translate: 0 -8px; }
+.guide-stage .is-playing .player { animation: guide-hop .42s ease-in-out infinite; }
+@keyframes guide-hop { 50% { translate: 0 -16px; rotate: 2deg; } }
+.guide-name { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 12px; padding: 8px 14px; border-radius: 16px; background: var(--ink); color: var(--cream); font-size: 17px; font-weight: 700; line-height: 1.15; }
+.guide-name svg { flex: none; }
+.guide-stage .is-playing .guide-name { background: var(--sun); color: var(--ink); }
+.guide.page { min-height: 0; padding-block: 24px 90px; }
+.guide > p { font-size: 19px; }
+.guide-shot { display: block; width: 100%; height: auto; margin-top: 34px; border-radius: 20px; background: var(--sun); box-shadow: 0 0 0 6px var(--ink); }
+.guide-note { margin-top: 20px; padding: 20px 24px; border-radius: 20px; background: var(--card); }
+.guide-get { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; margin-top: 56px; }
+.guide-get .solid-button { flex: none; }
+
 @media (min-width: 1700px) {
   body { font-size: 19px; }
   .container { max-width: 1520px; }
@@ -250,6 +272,12 @@ p { text-wrap: pretty; }
   .program ul { max-width: 1300px; }
   .saved-tape { max-width: 620px; }
   .safety strong { font-size: 23px; }
+}
+@media (max-width: 640px) {
+  .guide-top { padding-top: 40px; } .guide-top p { font-size: 18px; }
+  .guide-stage { flex-wrap: wrap; gap: 20px 14px; background: linear-gradient(transparent 80%, #f2a45f 80% 81%, #d98149 81%); }
+  .guide-stage li { flex: 0 1 calc(50% - 7px); } .guide-stage .player { padding: 0 20%; }
+  .guide-get { display: block; } .guide-get .solid-button { width: 100%; margin-top: 22px; }
 }
 @media (max-width: 1100px) {
   .tapes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
