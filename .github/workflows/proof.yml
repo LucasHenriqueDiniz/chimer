@@ -290,19 +290,19 @@ jobs:
   # What the winget manifests say about the published files, and whether winget itself accepts and installs them. Nothing is sent to anybody.
   winget:
     if: ${{ contains(github.event.head_commit.message, 'winget') }}
-    strategy: { fail-fast: false, matrix: { v: [0.7.0, 0.7.1], os: [windows-2025] } }
+    strategy: { fail-fast: false, matrix: { v: [0.7.1], os: [windows-2025] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-        with: { ref: site/guides }
+        with: { ref: winget/0.7.1 }
       - shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}", V: "${{ matrix.v }}" }
         run: |
           gh release download v0.7.1 -R LucasHenriqueDiniz/chimer -p "Chimer_0.7.1*" -D baixado; Get-ChildItem baixado | ForEach-Object { "$($_.Name) $($_.Length) $((Get-FileHash $_.FullName).Hash)" }
           $msi = (Get-ChildItem baixado -Filter *.msi)[0].FullName; $i = New-Object -ComObject WindowsInstaller.Installer; $db = $i.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $i, @($msi, 0))
           foreach ($n in 'ProductCode', 'UpgradeCode', 'ProductVersion', 'Manufacturer') { $v = $db.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $db, "SELECT Value FROM Property WHERE Property='$n'"); $v.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $v, $null) | Out-Null; $r = $v.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $v, $null); "$n $($r.GetType().InvokeMember('StringData', 'GetProperty', $null, $r, 1))" }
-          winget --version; if (!(Test-Path winget/0.7.1)) { 'ainda sem a pasta da 0.7.1'; exit 0 }
+          winget --version; gh release download -R microsoft/winget-cli -p '*.msixbundle' -p '*Dependencies.zip' -D wg; Expand-Archive (Get-ChildItem wg -Filter *.zip)[0].FullName wg/dep; Get-ChildItem wg/dep/x64 -Filter *.appx | ForEach-Object { Add-AppxPackage $_.FullName -EA Continue }; Add-AppxPackage (Get-ChildItem wg -Filter *.msixbundle)[0].FullName -ForceApplicationShutdown; Start-Sleep 5; winget --version; if (!(Test-Path winget/0.7.1)) { 'ainda sem a pasta da 0.7.1'; exit 0 }
           winget validate --manifest winget/0.7.1 --disable-interactivity; "validate: $LASTEXITCODE"; $bad = $LASTEXITCODE
           if ($env:V -ne '0.7.1') { $sha = '18cefccbaa9713c20395d7ec67a801945abe397f5cf62cc3832bbce4543e87a8'; foreach ($f in Get-ChildItem winget/0.7.1/*.yaml) { (Get-Content $f -Raw).Replace('0.7.1', $env:V).Replace('986E1AEC45087806E73F8047439A4A3AE12FF15B6C13F10BF8E5AE21A1D42EF7', $sha.ToUpper()) | Set-Content $f } }
           winget settings --enable LocalManifestFiles; $w = Start-Process winget 'install --manifest winget/0.7.1 --scope user --silent --accept-package-agreements --accept-source-agreements --disable-interactivity' -PassThru -NoNewWindow -RedirectStandardOutput saida.txt; $t0 = Get-Date
