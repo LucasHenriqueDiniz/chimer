@@ -304,3 +304,40 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ligar, path: "w/fotos" }
+  # A short film of a real screen with the real sound. The runner has no sound card, so it gets a virtual one.
+  video:
+    if: ${{ contains(github.event.head_commit.message, 'video') }}
+    permissions: { contents: read, actions: read }
+    strategy: { fail-fast: false, matrix: { os: [windows-2025, windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: { CHIMER_WORK: "${{ github.workspace }}\\w" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: next, path: novo, run-id: 51886330494, github-token: "${{ github.token }}" }
+      - name: A virtual sound card
+        shell: pwsh
+        run: |
+          Set-Service Audiosrv -StartupType Automatic; Start-Service AudioEndpointBuilder, Audiosrv
+          Invoke-WebRequest https://github.com/duncanthrax/scream/releases/download/4.0/Scream4.0.zip -OutFile s.zip; Expand-Archive s.zip sc; Get-ChildItem sc -Recurse -Include *.inf, *.sys, devcon* | ForEach-Object FullName
+          $arq = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }; $sys = (Get-ChildItem sc -Recurse -Filter Scream.sys | Where-Object FullName -match "\\$arq\\")[0]; $inf = Join-Path $sys.DirectoryName Scream.inf; "driver: $($sys.FullName)"
+          $c = (Get-AuthenticodeSignature $sys.FullName).SignerCertificate; "assinado por: $($c.Subject)"; if ($c) { foreach ($l in 'Root', 'TrustedPublisher') { $st = [Security.Cryptography.X509Certificates.X509Store]::new($l, 'LocalMachine'); $st.Open('ReadWrite'); $st.Add($c); $st.Close() } }
+          & (Get-ChildItem sc -Recurse -Filter "devcon-$arq.exe")[0].FullName install $inf *Scream; Start-Sleep 5
+          Get-CimInstance Win32_SoundDevice | Format-Table Name, Status -AutoSize | Out-String; netsh advfirewall set allprofiles state off | Out-Null; exit 0
+      - name: Tools
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "$env:CHIMER_WORK\pw" | Out-Null; Push-Location "$env:CHIMER_WORK\pw"; npm init -y | Out-Null; npm i playwright-core --no-audit --no-fund | Out-Null; Pop-Location
+          if (!(Get-Command ffmpeg -EA SilentlyContinue)) { choco install ffmpeg -y --no-progress | Select-Object -Last 3 }; (ffmpeg -version | Select-Object -First 1)
+          foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments" /v chimer.exe /t REG_SZ /d --remote-debugging-port=9222 /f | Out-Null }
+          reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
+          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager, wsl, WindowsTerminal, OpenConsole -EA SilentlyContinue | Stop-Process -Force -EA SilentlyContinue
+          try { Set-DisplayResolution -Width 1600 -Height 900 -Force | Out-Null } catch { 'a tela ficou do tamanho que estava' }; exit 0
+      - run: node scripts/proof/video.mjs (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName (Get-ChildItem novo -Recurse -Filter en.json)[0].FullName
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "video-${{ matrix.os }}", path: "w/fotos" }
