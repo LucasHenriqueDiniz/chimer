@@ -290,21 +290,29 @@ jobs:
   # What the winget manifests say about the published files, and whether winget itself accepts and installs them. Nothing is sent to anybody.
   winget:
     if: ${{ contains(github.event.head_commit.message, 'winget') }}
-    runs-on: windows-2025
-    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { v: [0.7.0, 0.7.1], os: [windows-2025, windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
         with: { ref: site/guides }
       - shell: pwsh
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ github.token }}", V: "${{ matrix.v }}" }
         run: |
           gh release download v0.7.1 -R LucasHenriqueDiniz/chimer -p "Chimer_0.7.1*" -D baixado; Get-ChildItem baixado | ForEach-Object { "$($_.Name) $($_.Length) $((Get-FileHash $_.FullName).Hash)" }
           $msi = (Get-ChildItem baixado -Filter *.msi)[0].FullName; $i = New-Object -ComObject WindowsInstaller.Installer; $db = $i.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $i, @($msi, 0))
           foreach ($n in 'ProductCode', 'UpgradeCode', 'ProductVersion', 'Manufacturer') { $v = $db.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $db, "SELECT Value FROM Property WHERE Property='$n'"); $v.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $v, $null) | Out-Null; $r = $v.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $v, $null); "$n $($r.GetType().InvokeMember('StringData', 'GetProperty', $null, $r, 1))" }
           winget --version; if (!(Test-Path winget/0.7.1)) { 'ainda sem a pasta da 0.7.1'; exit 0 }
           winget validate --manifest winget/0.7.1 --disable-interactivity; "validate: $LASTEXITCODE"; $bad = $LASTEXITCODE
-          winget settings --enable LocalManifestFiles; winget install --manifest winget/0.7.1 --scope user --silent --accept-package-agreements --accept-source-agreements --disable-interactivity; "install: $LASTEXITCODE"; $bad += $LASTEXITCODE
-          Start-Sleep 5; "instalado: $((Get-Item "$env:LOCALAPPDATA\Chimer\chimer.exe").VersionInfo.ProductVersion)"; winget list Chimer --disable-interactivity --accept-source-agreements; exit $bad
+          if ($env:V -ne '0.7.1') { $sha = (gh release view "v$env:V" -R LucasHenriqueDiniz/chimer --json assets -q ".assets[]|select(.name==\"Chimer_$($env:V)_x64-setup.exe\")|.digest").Substring(7); foreach ($f in Get-ChildItem winget/0.7.1/*.yaml) { (Get-Content $f -Raw).Replace('0.7.1', $env:V).Replace('986E1AEC45087806E73F8047439A4A3AE12FF15B6C13F10BF8E5AE21A1D42EF7', $sha.ToUpper()) | Set-Content $f } }
+          winget settings --enable LocalManifestFiles; $w = Start-Process winget 'install --manifest winget/0.7.1 --scope user --silent --accept-package-agreements --accept-source-agreements --disable-interactivity' -PassThru -NoNewWindow -RedirectStandardOutput saida.txt; $t0 = Get-Date
+          while (!$w.HasExited -and ((Get-Date) - $t0).TotalSeconds -lt 60) { Start-Sleep 1 }; "terminou: $($w.HasExited) em $([int]((Get-Date) - $t0).TotalSeconds) s"; Get-Content saida.txt | Select-Object -Last 3
+          if (!$w.HasExited) { $bad++; Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'chimer|setup|winget|WindowsPackage|consent|smartscreen|WerFault' -or $_.CommandLine -match 'Chimer' } | ForEach-Object { "$($_.ProcessId) <- $($_.ParentProcessId) $($_.Name) $($_.CreationDate) | $($_.CommandLine)" }
+            New-Item -ItemType Directory -Force w | Out-Null; Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object Drawing.Bitmap $r.Width, $r.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size); $m.Save("$PWD\w\preso.png") }
+          "instalado: $((Get-Item "$env:LOCALAPPDATA\Chimer\chimer.exe" -EA SilentlyContinue).VersionInfo.ProductVersion)"; exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "winget-${{ matrix.os }}-${{ matrix.v }}", path: w }
   # The film of the swap, put together from what the video job recorded.
   monta:
     if: ${{ contains(github.event.head_commit.message, 'monta') }}
