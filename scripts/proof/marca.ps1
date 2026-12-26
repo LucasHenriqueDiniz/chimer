@@ -7,7 +7,7 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @'
 using System; using System.Runtime.InteropServices; using System.Text;
 public class J { delegate bool E(IntPtr h, IntPtr l); [DllImport("user32.dll")] static extern bool EnumWindows(E e, IntPtr l); [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-  public static IntPtr Find(string t) { IntPtr r = IntPtr.Zero; EnumWindows((h, l) => { var s = new StringBuilder(200); GetWindowText(h, s, 200); if (IsWindowVisible(h) && s.ToString() == t) { r = h; return false; } return true; }, IntPtr.Zero); return r; } }
+  public static IntPtr Find(string t) { IntPtr r = IntPtr.Zero; EnumWindows((h, l) => { var s = new StringBuilder(200); GetWindowText(h, s, 200); if (IsWindowVisible(h) && s.ToString().StartsWith(t)) { r = h; return false; } return true; }, IntPtr.Zero); return r; } }
 '@
 function Set-Frente($h) { for ($i = 0; $i -lt 4 -and [J]::GetForegroundWindow() -ne $h; $i++) { $sh.SendKeys('{ESC}'); [void][J]::SetForegroundWindow($h); Start-Sleep -Milliseconds 400 } }
 try { Set-DisplayResolution -Width 1600 -Height 900 -Force | Out-Null; Start-Sleep 3 } catch { 'a tela ficou do tamanho que estava' }
@@ -16,7 +16,7 @@ function Get-Foto($name) { $s = [Windows.Forms.SystemInformation]::PrimaryMonito
 # The colours of the new mark: its tile, a pane in the small drawings, a pane in the large ones.
 function Get-Marca($b, $x0, $y0, $x1, $y1) { $c = @{ '6a35e0' = 0; 'e39a12' = 0; 'ffc94d' = 0 }; for ($y = $y0; $y -lt $y1; $y++) { for ($x = $x0; $x -lt $x1; $x++) { $p = $b.GetPixel($x, $y); $k = '{0:x2}{1:x2}{2:x2}' -f $p.R, $p.G, $p.B; if ($c.ContainsKey($k)) { $c[$k]++ } } }; $c }
 function Test-Quero($nome, $ok, $v) { if (!$ok) { $script:ruim++ }; "  $(if ($ok) { 'PASSOU' } else { 'FALHOU' }) $nome$(if ($v) { ": $v" })" }
-function Get-Partes($nome) { $b = Get-Foto $nome; $barra = $b.Height - [Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height; @{ mesa = Get-Marca $b 0 0 420 ($b.Height - $barra); barra = Get-Marca $b 0 ($b.Height - $barra) $b.Width $b.Height } }
+function Get-Partes($nome) { $b = Get-Foto $nome; $barra = $b.Height - [Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height; @{ mesa = Get-Marca $b 0 0 $b.Width ($b.Height - $barra); barra = Get-Marca $b 0 ($b.Height - $barra) $b.Width $b.Height } }
 function Show-Cores($c) { "ladrilho $($c['6a35e0']), vidro pequeno $($c['e39a12']), vidro grande $($c['ffc94d'])" }
 $so = Get-CimInstance Win32_OperatingSystem; "$($so.Caption) $($so.Version)"
 
@@ -40,9 +40,9 @@ $a = Get-Partes '01-antes'; Test-Quero 'antes, nada da marca nova na mesa nem na
 if ($modo -eq 'por-cima') { $p = Start-Process $novo /S -Wait -PassThru } else {
   $p = Start-Process $novo -PassThru; Start-Sleep 5; $i = 0; $parado = 0
   while (!$p.HasExited -and $i -lt 14 -and $parado -lt 20) {
-    $h = [IntPtr]::Zero; foreach ($t in 'Chimer Uninstall', 'Chimer Setup') { $h = [J]::Find($t); if ($h -ne [IntPtr]::Zero) { break } }
+    $h = [IntPtr]::Zero; foreach ($t in 'Chimer Un', 'Chimer Setup') { $h = [J]::Find($t); if ($h -ne [IntPtr]::Zero) { break } }
     if ($h -eq [IntPtr]::Zero) { $parado++; Start-Sleep 1; continue }; $parado = 0; $i++
-    if ([J]::GetForegroundWindow() -ne $h) { [void][J]::SetForegroundWindow($h); Start-Sleep -Milliseconds 600; if ([J]::GetForegroundWindow() -ne $h) { [void]$sh.AppActivate($t); Start-Sleep 1 } }
+    for ($f = 0; $f -lt 4 -and [J]::GetForegroundWindow() -ne $h; $f++) { if ($f) { $sh.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }; [void]$sh.AppActivate($p.Id); [void][J]::SetForegroundWindow($h); Start-Sleep -Milliseconds 700 }
     $b = Get-Foto ('02-instalador-{0:d2}' -f $i); if ($i -eq 1) { $c = Get-Marca $b 0 0 $b.Width $b.Height; Test-Quero 'a primeira tela do instalador traz a marca' ($c['6a35e0'] -gt 3000) (Show-Cores $c) }
     $sh.SendKeys('{ENTER}'); Start-Sleep 3
   } }
@@ -53,6 +53,11 @@ $c = Get-Partes '03-programa-aberto'; Test-Quero 'aberto, a barra mostra a marca
 Get-Process chimer -EA SilentlyContinue | ForEach-Object { [void]$_.CloseMainWindow() }; Start-Sleep 3; Get-Process chimer -EA SilentlyContinue | Stop-Process -Force; Start-Sleep 1
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
 $d = Get-Partes '04-depois-sem-reiniciar'; Test-Quero 'a mesa mostra a marca nova na hora' ($d.mesa['6a35e0'] -gt 200) (Show-Cores $d.mesa); if ($modo -eq 'por-cima') { Test-Quero 'fixado na barra, troca na hora' ($d.barra['6a35e0'] -gt 200) (Show-Cores $d.barra) } else { "  na barra, sem reiniciar: $(Show-Cores $d.barra)" }
+if ($modo -eq 'por-cima' -and $d.barra['6a35e0'] -lt 200) {
+  $pino = Get-ChildItem "$env:APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\*.lnk" -EA SilentlyContinue; "  fixados: $($pino.Name -join ', ')"; $pino = ($pino | Where-Object Name -like 'Chimer*' | Select-Object -First 1).FullName
+  Add-Type 'using System; using System.Runtime.InteropServices; public class N { [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern void SHChangeNotify(int e, uint f, [MarshalAs(UnmanagedType.LPWStr)] string a, IntPtr b); }'
+  $tenta = [ordered]@{ 'avisar do atalho' = { [N]::SHChangeNotify(0x2000, 0x1005, $pino, [IntPtr]::Zero) }; 'mudar a data do atalho' = { (Get-Item $pino).LastWriteTime = Get-Date; [N]::SHChangeNotify(0x2000, 0x1005, $pino, [IntPtr]::Zero) }; 'salvar o atalho de novo' = { $x = $sh.CreateShortcut($pino); $x.Save(); [N]::SHChangeNotify(0x2000, 0x1005, $pino, [IntPtr]::Zero) }; 'avisar de tudo outra vez' = { [N]::SHChangeNotify(0x8000000, 0x1000, $null, [IntPtr]::Zero) } }
+  if ($pino) { foreach ($k in $tenta.Keys) { & $tenta[$k]; Start-Sleep 5; $x = Get-Partes "04b-$k"; "  fixado, depois de $k : $(Show-Cores $x.barra)"; if ($x.barra['6a35e0'] -gt 200) { break } } } }
 $sh.SendKeys('^{ESC}'); Start-Sleep 3; $sh.SendKeys('Chimer'); Start-Sleep 5; [void](Get-Foto '05-menu-iniciar'); $sh.SendKeys('{ESC}'); Start-Sleep 1; $sh.SendKeys('{ESC}'); Start-Sleep 1
 Get-Process explorer | Stop-Process -Force; Start-Sleep 4; if (!(Get-Process explorer -EA SilentlyContinue)) { Start-Process explorer }; Start-Sleep 9
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
