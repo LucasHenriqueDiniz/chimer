@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $w = "$env:RUNNER_TEMP\icone"; $fotos = "$env:GITHUB_WORKSPACE\w\fotos"; New-Item -ItemType Directory -Force $w, $fotos | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $csc = Get-ChildItem "$env:WINDIR\Microsoft.NET\Framework*\v4*\csc.exe" | Select-Object -Last 1 -ExpandProperty FullName
-$cores = [ordered]@{ 16 = 'Red'; 20 = 'Orange'; 24 = 'Yellow'; 32 = 'Lime'; 40 = 'Cyan'; 48 = 'Blue'; 64 = 'BlueViolet'; 256 = 'White' }
+$cores = [ordered]@{ '16' = 'Red'; '20' = 'Orange'; '24' = 'Yellow'; '32' = 'Lime'; '40' = 'Cyan'; '48' = 'Blue'; '64' = 'BlueViolet'; '256' = 'White' }
 function New-Ico($file, $colors) {
   $all = foreach ($n in $colors.Keys) { $b = New-Object Drawing.Bitmap ([int]$n), ([int]$n); $g = [Drawing.Graphics]::FromImage($b); $g.Clear([Drawing.Color]::FromName($colors[$n])); $g.Dispose(); $m = New-Object IO.MemoryStream; $b.Save($m, 'Png'); , @([int]$n, $m.ToArray()) }
   $o = New-Object IO.BinaryWriter ([IO.File]::Create($file)); $o.Write([uint16]0); $o.Write([uint16]1); $o.Write([uint16]$all.Count); $at = 6 + 16 * $all.Count
@@ -45,7 +45,7 @@ foreach ($m in 'tauri', 'certo', 'nada') {
   "$m -> barra: $(Get-Cores $b ($b.Height - 50) $b.Height) | titulo: $(Get-Cores $b 40 80)"; Stop-Process -Id $p.Id; Start-Sleep 2
 }
 # The same program changes its icon, as an update does: the file is written over, the shortcut stays.
-$um = [ordered]@{}; $dois = [ordered]@{}; foreach ($n in $cores.Keys) { $um[$n] = 'Red'; $dois[$n] = 'Blue' }
+$um = @{}; $dois = @{}; foreach ($n in $cores.Keys) { $um[$n] = 'Red'; $dois[$n] = 'Blue' }
 New-Ico "$w\um.ico" $um; New-Ico "$w\dois.ico" $dois
 New-Exe 'velho' "$w\um.ico"; New-Exe 'novo' "$w\dois.ico"
 $dir = "$env:LOCALAPPDATA\TrocaIcone"; New-Item -ItemType Directory -Force $dir | Out-Null; Copy-Item "$w\velho.exe" "$dir\app.exe"
