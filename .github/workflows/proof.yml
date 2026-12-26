@@ -242,7 +242,8 @@ jobs:
         with: { name: "icone-${{ matrix.os }}", path: "w/fotos" }
   # Someone with 0.7.0 installs the next one by hand: the icon in the installer, on the desktop, in the taskbar and in the window.
   marca:
-    if: ${{ contains(github.event.head_commit.message, 'marca') }}
+    needs: next
+    if: ${{ !cancelled() && contains(github.event.head_commit.message, 'marca') }}
     permissions: { contents: read, actions: read }
     strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025, windows-11-arm], modo: [janela, por-cima] } }
     runs-on: ${{ matrix.os }}
@@ -250,7 +251,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: next, path: novo, run-id: 51887891630, github-token: "${{ github.token }}" }
+        with: { name: next, path: novo, run-id: "${{ needs.next.result == 'success' && github.run_id || '51887891630' }}", github-token: "${{ github.token }}" }
       - name: The version people have, and a clear desktop
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
