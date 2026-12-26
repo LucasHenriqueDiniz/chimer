@@ -43,7 +43,7 @@ if ($modo -eq 'por-cima') { $p = Start-Process $novo /S -Wait -PassThru } else {
   while (!$p.HasExited -and $i -lt 14 -and $parado -lt 20) {
     $h = [IntPtr]::Zero; foreach ($t in 'Chimer Un', 'Chimer Setup') { $h = [J]::Find($t); if ($h -ne [IntPtr]::Zero) { break } }
     if ($h -eq [IntPtr]::Zero) { $parado++; Start-Sleep 1; continue }; $parado = 0; $i++
-    for ($f = 0; $f -lt 4 -and [J]::GetForegroundWindow() -ne $h; $f++) { if ($f) { $sh.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }; [void]$sh.AppActivate($p.Id); [void][J]::SetForegroundWindow($h); Start-Sleep -Milliseconds 700 }
+    for ($f = 0; $f -lt 4 -and [J]::GetForegroundWindow() -ne $h; $f++) { if ($f) { $sh.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }; $sh.SendKeys('%'); [void][J]::SetForegroundWindow($h); Start-Sleep -Milliseconds 700 }
     $b = Get-Foto ('02-instalador-{0:d2}' -f $i); if ($i -eq 1) { $c = Get-Marca $b 0 0 $b.Width $b.Height; Test-Quero 'a primeira tela do instalador traz a marca' ($c['6a35e0'] -gt 3000) (Show-Cores $c) }
     $sh.SendKeys('{ENTER}'); Start-Sleep 3
   } }

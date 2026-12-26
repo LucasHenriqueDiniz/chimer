@@ -147,7 +147,7 @@ jobs:
         shell: pwsh
         run: |
           reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
-          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
+          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager, wsl, WindowsTerminal, OpenConsole -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
           exit 0
       - run: node scripts/proof/box.mjs "$env:RUNNER_TEMP\old\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer-setup.exe" "$env:RUNNER_TEMP\en.json"
         shell: pwsh
@@ -233,7 +233,7 @@ jobs:
         shell: pwsh
         run: |
           reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
-          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
+          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager, wsl, WindowsTerminal, OpenConsole -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
           exit 0
       - run: ./scripts/proof/icone.ps1
         shell: powershell
@@ -258,7 +258,7 @@ jobs:
           gh release download v0.7.0 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\new" | Out-Null; Copy-Item (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName "$env:RUNNER_TEMP\new\Chimer-setup.exe"; Copy-Item (Get-ChildItem novo -Recurse -Filter *.msi)[0].FullName "$env:RUNNER_TEMP\new\Chimer.msi"
           reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
-          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
+          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager, wsl, WindowsTerminal, OpenConsole -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
           exit 0
       - run: ./scripts/proof/marca.ps1 "$env:RUNNER_TEMP\old\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer.msi" ${{ matrix.modo }}
         shell: powershell
@@ -297,7 +297,7 @@ jobs:
         shell: pwsh
         run: |
           reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
-          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
+          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager, wsl, WindowsTerminal, OpenConsole -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
           exit 0
       - run: ./scripts/proof/ligar.ps1
         shell: powershell
