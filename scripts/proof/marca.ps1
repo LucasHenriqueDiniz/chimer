@@ -1,0 +1,51 @@
+# Someone with the old version installs the new one by hand: what the installer, the desktop, the taskbar and the open window show.
+# marca.ps1 <old setup> <new setup> [<new msi>]
+param($velho, $novo, $msi)
+$ErrorActionPreference = 'Stop'
+$fotos = "$env:GITHUB_WORKSPACE\w\fotos"; New-Item -ItemType Directory -Force $fotos | Out-Null
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+try { Set-DisplayResolution -Width 1600 -Height 900 -Force | Out-Null; Start-Sleep 3 } catch { 'a tela ficou do tamanho que estava' }
+$app = "$env:LOCALAPPDATA\Chimer\chimer.exe"; $sh = New-Object -ComObject WScript.Shell; $script:ruim = 0
+function Get-Foto($name) { $s = [Windows.Forms.SystemInformation]::PrimaryMonitorSize; $b = New-Object Drawing.Bitmap $s.Width, $s.Height; $g = [Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $g.Dispose(); $b.Save("$fotos\$name.png"); $b }
+# The colours of the new mark: its tile, a pane in the small drawings, a pane in the large ones.
+function Get-Marca($b, $x0, $y0, $x1, $y1) { $c = @{ '6a35e0' = 0; 'e39a12' = 0; 'ffc94d' = 0 }; for ($y = $y0; $y -lt $y1; $y++) { for ($x = $x0; $x -lt $x1; $x++) { $p = $b.GetPixel($x, $y); $k = '{0:x2}{1:x2}{2:x2}' -f $p.R, $p.G, $p.B; if ($c.ContainsKey($k)) { $c[$k]++ } } }; $c }
+function Test-Quero($nome, $ok, $v) { if (!$ok) { $script:ruim++ }; "  $(if ($ok) { 'PASSOU' } else { 'FALHOU' }) $nome$(if ($v) { ": $v" })" }
+function Get-Partes($nome) { $b = Get-Foto $nome; $barra = $b.Height - [Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height; @{ mesa = Get-Marca $b 0 0 420 ($b.Height - $barra); barra = Get-Marca $b 0 ($b.Height - $barra) $b.Width $b.Height } }
+function Show-Cores($c) { "ladrilho $($c['6a35e0']), vidro pequeno $($c['e39a12']), vidro grande $($c['ffc94d'])" }
+$so = Get-CimInstance Win32_OperatingSystem; "$($so.Caption) $($so.Version)"
+
+"== a versao antiga, com atalho na mesa e fixada na barra"
+Start-Process $velho /S -Wait; Start-Sleep 3
+$menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Chimer.lnk"; "atalhos: menu $(Test-Path $menu), mesa $(Test-Path "$([Environment]::GetFolderPath('Desktop'))\Chimer.lnk"), versao $((Get-Item $app).VersionInfo.ProductVersion)"
+@'
+<?xml version="1.0" encoding="utf-8"?>
+<LayoutModificationTemplate xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification" xmlns:defaultlayout="http://schemas.microsoft.com/Start/2014/FullDefaultLayout" xmlns:start="http://schemas.microsoft.com/Start/2014/StartLayout" xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout" Version="1">
+  <CustomTaskbarLayoutCollection PinListPlacement="Replace"><defaultlayout:TaskbarLayout><taskbar:TaskbarPinList>
+    <taskbar:DesktopApp DesktopApplicationLinkPath="%APPDATA%\Microsoft\Windows\Start Menu\Programs\Chimer.lnk" />
+  </taskbar:TaskbarPinList></defaultlayout:TaskbarLayout></CustomTaskbarLayoutCollection>
+</LayoutModificationTemplate>
+'@ | Set-Content "$env:RUNNER_TEMP\barra.xml" -Encoding UTF8
+foreach ($h in 'HKCU', 'HKLM') { reg add "$h\Software\Policies\Microsoft\Windows\Explorer" /v StartLayoutFile /t REG_EXPAND_SZ /d "$env:RUNNER_TEMP\barra.xml" /f | Out-Null; reg add "$h\Software\Policies\Microsoft\Windows\Explorer" /v LockedStartLayout /t REG_DWORD /d 1 /f | Out-Null }
+Get-Process explorer | Stop-Process -Force; Start-Sleep 4; if (!(Get-Process explorer -EA SilentlyContinue)) { Start-Process explorer }; Start-Sleep 9
+(New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
+$a = Get-Partes '01-antes'; Test-Quero 'antes, nada da marca nova na mesa nem na barra' (($a.mesa['6a35e0'] + $a.barra['6a35e0']) -lt 20) "mesa: $(Show-Cores $a.mesa) | barra: $(Show-Cores $a.barra)"
+
+"== o instalador novo, pela janela"
+$p = Start-Process $novo -PassThru; Start-Sleep 5
+for ($i = 1; $i -le 12 -and !$p.HasExited; $i++) { [void]$sh.AppActivate($p.Id); [void]$sh.AppActivate('Chimer Setup'); Start-Sleep 1; $b = Get-Foto ('02-instalador-{0:d2}' -f $i); if ($i -eq 1) { $c = Get-Marca $b 0 0 $b.Width $b.Height; Test-Quero 'a primeira tela do instalador traz a marca' ($c['6a35e0'] -gt 3000) (Show-Cores $c) }; $sh.SendKeys('{ENTER}'); Start-Sleep 4 }
+"terminou: $($p.HasExited), versao $((Get-Item $app).VersionInfo.ProductVersion)"
+Start-Sleep 5; $aberto = Get-Process chimer -EA SilentlyContinue; "o instalador abriu o programa: $([bool]$aberto)"
+if (!$aberto) { Start-Process $app; Start-Sleep 8 }
+$c = Get-Partes '03-programa-aberto'; Test-Quero 'aberto, a barra usa o desenho de 24 sem redimensionar (48 pontos de vidro)' ($c.barra['e39a12'] -ge 48) (Show-Cores $c.barra)
+Get-Process chimer -EA SilentlyContinue | ForEach-Object { [void]$_.CloseMainWindow() }; Start-Sleep 3; Get-Process chimer -EA SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+(New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
+$d = Get-Partes '04-depois-sem-reiniciar'; Test-Quero 'a mesa mostra a marca nova na hora' ($d.mesa['6a35e0'] -gt 200) (Show-Cores $d.mesa); "  fixado na barra, sem reiniciar: $(Show-Cores $d.barra)"
+$sh.SendKeys('^{ESC}'); Start-Sleep 3; $sh.SendKeys('Chimer'); Start-Sleep 5; [void](Get-Foto '05-menu-iniciar'); $sh.SendKeys('{ESC}'); Start-Sleep 1; $sh.SendKeys('{ESC}'); Start-Sleep 1
+Get-Process explorer | Stop-Process -Force; Start-Sleep 4; if (!(Get-Process explorer -EA SilentlyContinue)) { Start-Process explorer }; Start-Sleep 9
+(New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
+$e = Get-Partes '06-depois-de-entrar-de-novo'; "  com a area de trabalho reiniciada: mesa $(Show-Cores $e.mesa) | barra $(Show-Cores $e.barra)"
+
+"== o desinstalador e o msi"
+$u = Start-Process "$env:LOCALAPPDATA\Chimer\uninstall.exe" -PassThru; Start-Sleep 5; [void]$sh.AppActivate('Chimer Uninstall'); [void](Get-Foto '07-desinstalador'); Get-Process | Where-Object MainWindowTitle -like 'Chimer Un*' | Stop-Process -Force; Start-Sleep 1
+if ($msi) { $m = Start-Process msiexec "/i `"$msi`"" -PassThru; Start-Sleep 8; [void]$sh.AppActivate('Chimer Setup'); [void](Get-Foto '08-msi'); $sh.SendKeys('{ENTER}'); Start-Sleep 3; [void](Get-Foto '09-msi'); Stop-Process -Id $m.Id -Force }
+"falhas: $ruim"; exit $ruim

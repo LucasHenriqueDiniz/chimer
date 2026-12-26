@@ -54,22 +54,21 @@ jobs:
         if: always()
         with: { name: "fotos-${{ matrix.os }}", path: "w/fotos" }
   next:
-    if: ${{ contains(github.event.head_commit.message, 'perf') || contains(github.event.head_commit.message, 'win10') || contains(github.event.head_commit.message, 'box') }}
+    if: ${{ contains(github.event.head_commit.message, 'perf') || contains(github.event.head_commit.message, 'win10') || contains(github.event.head_commit.message, 'box') || contains(github.event.head_commit.message, 'marca') }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with: { ref: app/box }
+        with: { ref: app/new-mark }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
-      # The catalog that comes with it isn't published yet: this copy of the program reads it under its test name.
-      - run: sed -i 's#/catalog.json#/catalog-next.json#' src/services/tauri/remoteCatalogService.ts && git diff --stat && npm ci && npx tauri build --bundles nsis
+      - run: npm ci && npx tauri build
         shell: bash
       - uses: actions/upload-artifact@v4
-        with: { name: next, path: "src-tauri/target/release/bundle/nsis/*-setup.exe\nsrc/i18n/locales/en.json" }
+        with: { name: next, path: "src-tauri/target/release/bundle/nsis/*-setup.exe\nsrc-tauri/target/release/bundle/msi/*.msi\nsrc/i18n/locales/en.json" }
   perf:
     if: ${{ contains(github.event.head_commit.message, 'perf') }}
     needs: next
@@ -241,3 +240,28 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "icone-${{ matrix.os }}", path: "w/fotos" }
+  # Someone with 0.7.0 installs the next one by hand: the icon in the installer, on the desktop, in the taskbar and in the window.
+  marca:
+    if: ${{ contains(github.event.head_commit.message, 'marca') }}
+    needs: next
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025, windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: next, path: novo }
+      - name: The version people have, and a clear desktop
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download v0.7.0 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\new" | Out-Null; Copy-Item (Get-ChildItem novo -Recurse -Filter *setup.exe)[0].FullName "$env:RUNNER_TEMP\new\Chimer-setup.exe"; Copy-Item (Get-ChildItem novo -Recurse -Filter *.msi)[0].FullName "$env:RUNNER_TEMP\new\Chimer.msi"
+          reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE" /v DisablePrivacyExperience /t REG_DWORD /d 1 /f | Out-Null
+          Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, ServerManager -EA SilentlyContinue | ForEach-Object { "$($_.Name)"; $_ | Stop-Process -Force -EA SilentlyContinue }
+          exit 0
+      - run: ./scripts/proof/marca.ps1 "$env:RUNNER_TEMP\old\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer-setup.exe" "$env:RUNNER_TEMP\new\Chimer.msi"
+        shell: powershell
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "marca-${{ matrix.os }}", path: "w/fotos" }
