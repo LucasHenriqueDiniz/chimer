@@ -250,7 +250,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: next, path: novo, run-id: 51886330494, github-token: "${{ github.token }}" }
+        with: { name: next, path: novo, run-id: 51887891630, github-token: "${{ github.token }}" }
       - name: The version people have, and a clear desktop
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
@@ -275,7 +275,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: next, path: novo, run-id: 51886330494, github-token: "${{ github.token }}" }
+        with: { name: next, path: novo, run-id: 51887891630, github-token: "${{ github.token }}" }
       - run: |
           gh release download v0.7.0 -R LucasHenriqueDiniz/chimer -p Chimer-setup.exe -D "$env:RUNNER_TEMP\old"
           Get-Process ServerManager -EA SilentlyContinue | Stop-Process -Force -EA SilentlyContinue
@@ -317,7 +317,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { name: next, path: novo, run-id: 51886330494, github-token: "${{ github.token }}" }
+        with: { name: next, path: novo, run-id: 51887891630, github-token: "${{ github.token }}" }
       - name: A virtual sound card
         shell: pwsh
         run: |
