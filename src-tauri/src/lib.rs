@@ -320,11 +320,22 @@ fn scheme_has_chimers_sounds(dirs: &DataDirs) -> bool {
         .is_ok_and(|now| !backups::put_there_by_chimer(&dirs.backups, &dirs.packs, &now).is_empty())
 }
 
-/// Windows remembers the icon a file had and goes on drawing the old one on the
-/// desktop after an update, restarts included, until it hears this. It has to come
-/// from here: said by the installer, a 32-bit program, a 64-bit Windows ignores it.
+/// Windows remembers the icon a file had and goes on drawing the old one after an
+/// update, restarts included, until it hears this. It has to come from here: said
+/// by the installer, a 32-bit program, a 64-bit Windows ignores it.
 fn show_new_icon() {
-    use windows_sys::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_FLUSH};
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::UI::Shell::{
+        SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNE_UPDATEITEM, SHCNF_FLUSH, SHCNF_PATHW,
+    };
+    // Windows 11 keeps a drawing of its own for what is pinned to the taskbar, and
+    // only makes it again when that very shortcut is said to have changed.
+    let pinned: Option<Vec<u16>> = dirs::config_dir()
+        .map(|dir| {
+            dir.join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Chimer.lnk")
+        })
+        .filter(|shortcut| shortcut.exists())
+        .map(|shortcut| shortcut.as_os_str().encode_wide().chain([0]).collect());
     // Twice, because it only works on what is already drawn, and the installer may
     // have made the desktop shortcut a moment ago.
     for wait in [0, 3] {
@@ -336,6 +347,14 @@ fn show_new_icon() {
                 std::ptr::null(),
                 std::ptr::null(),
             );
+            if let Some(shortcut) = &pinned {
+                SHChangeNotify(
+                    SHCNE_UPDATEITEM as i32,
+                    SHCNF_PATHW | SHCNF_FLUSH,
+                    shortcut.as_ptr().cast(),
+                    std::ptr::null(),
+                );
+            }
         }
     }
 }

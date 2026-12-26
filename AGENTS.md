@@ -224,8 +224,7 @@ carries it ([DESIGN.md](DESIGN.md), "The mark"). At 100% the taskbar takes the 3
 pixel drawing of the program's file and shrinks it to 24, whatever icon the window
 is given, so don't add code to hand it another. Windows also remembers the icon a
 file had until it is told to look again. The installer can't say it, being a 32-bit
-program, so it runs `chimer.exe --show-new-icon`. On Windows 11 an icon pinned to the
-taskbar still only changes at the next sign-in.
+program, so it runs `chimer.exe --show-new-icon`.
 
 A new host the app talks to has to be added to the CSP in `tauri.conf.json`,
 and a new link to the web to the `opener:allow-open-url` list in
