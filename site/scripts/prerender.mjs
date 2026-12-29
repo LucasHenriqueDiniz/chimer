@@ -16,9 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const SERVER_DIR = join(ROOT, 'dist-ssr');
-// Canonical host. sounddeck.lucashdo.com still serves the same pages, so its
-// copies carry a canonical pointing here — that's what tells a crawler the
-// site moved, instead of leaving two hosts competing as duplicates.
+// Canonical host. The pages of sounddeck.lucashdo.com, the old one, redirect here (worker.js).
 const SITE_ORIGIN = 'https://chimer.lucashdo.com';
 const SITE_NAME = 'Chimer';
 // The card a pasted link shows. The words in it are part of the drawing, so there is one per language.

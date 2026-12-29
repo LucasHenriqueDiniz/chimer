@@ -2,18 +2,21 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "chimer",
   "compatibility_date": "2026-08-19",
-  // Both domains stay attached on purpose. chimer is the new canonical host;
-  // sounddeck keeps answering because every download link already published —
-  // in release notes, in the winget manifest's PackageUrl — points at it.
-  // Dropping it would break those, so it is kept and every page served from it
-  // carries a canonical pointing at chimer, which is the correct migration
-  // signal rather than a hard cut.
+  "main": "worker.js",
+  // Both domains stay attached on purpose. chimer is the site; sounddeck, its
+  // address before, is in links already published (release notes, winget) and in
+  // the installers up to v0.4.0. Dropping it would break those, so worker.js
+  // sends each of its pages to the same page of chimer.
   "routes": [
     { "pattern": "chimer.lucashdo.com", "custom_domain": true },
     { "pattern": "sounddeck.lucashdo.com", "custom_domain": true }
   ],
   "assets": {
     "directory": "dist",
+    "binding": "ASSETS",
+    // Pages, robots.txt and the sitemap go through worker.js, which is what sees the
+    // domain. The files of a page are served straight, at both domains.
+    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/img/*", "!/favicon.ico", "!/apple-touch-icon.png"],
     "html_handling": "auto-trailing-slash",
     // Every page is prerendered, so an unknown path is genuinely missing.
     // "single-page-application" would answer 200 with the home page and
