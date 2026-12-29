@@ -494,6 +494,9 @@ routing or the entry points, verify the built HTML still contains the copy —
   Analytics, switched on in its dashboard). It is in no file here and doesn't
   show up locally. The privacy page says what it keeps, from Cloudflare's own
   documentation: change both together.
+- **`sounddeck.lucashdo.com`** was the site's address. `worker.js` sends each of its pages to
+  the same page of `chimer.lucashdo.com`; keep the domain attached: old links and
+  the installers up to v0.4.0 have it.
 - `prerender.mjs` also emits `sitemap.xml`, `robots.txt` and a root `404.html`,
   plus the per-page `<title>`, description, canonical, hreflang, Open Graph and
   Twitter tags, and a `SoftwareApplication` JSON-LD block on each language's
