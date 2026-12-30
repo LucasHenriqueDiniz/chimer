@@ -485,9 +485,10 @@ routing or the entry points, verify the built HTML still contains the copy —
   It also writes the covers the page serves, small, into `public/img/covers/`.
 - **The download button** is a plain link to a file name that never changes
   (see "Release"), so it works without JavaScript and without the GitHub API.
-- **Release data** (version, date, notes, the `.msi`) is fetched client-side,
-  because it changes without a rebuild, and is left out when GitHub doesn't
-  answer. No version number is hardcoded.
+- **Release data** (version, date, notes, the `.msi`, and the download count: the
+  `.exe` and `.msi` of every published release) is fetched client-side, because it
+  changes without a rebuild, and is left out when GitHub doesn't answer. No version
+  number or count is hardcoded. The count's line keeps its height while empty.
 - **The installer isn't signed**, and every download button says so, along with
   what to do about the warning Windows shows. Remove `dl.unsigned` only when it is.
 - **Cloudflare adds a visit counter to every page** on the live domain (Web

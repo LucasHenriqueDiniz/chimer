@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Check, Laptop } from 'lucide-react';
 import { BuildFilm } from '../BuildFilm';
 import { Conductor, Player, type PlayerId } from '../band/cast';
+import { DownloadCount } from '../DownloadCount';
 import { BackDrawing, CartridgePile, ManualDrawing, PickDrawing, PutDrawing } from '../Drawings';
 import { Layout } from '../Layout';
 import { Questions } from '../Questions';
@@ -119,6 +120,7 @@ export function Home({ lang, t, downloadHref }: HomeProps) {
           <h2>{t('d.title')} <em>{t('d.titleEm')}</em></h2>
           <p>{t('d.text')}</p>
           <a className="sun-button" href={downloadHref}><Laptop size={22} aria-hidden="true" /> {t('d.cta')} <small>{versionLabel}</small></a>
+          <DownloadCount lang={lang} t={t} />
           <p className="last-call-note">{t('dl.unsigned')}</p>
         </div>
         <div className="last-call-stage" aria-hidden="true">

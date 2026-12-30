@@ -192,7 +192,8 @@ p { text-wrap: pretty; }
 .last-call::before { content: ''; position: absolute; inset: -8px 0 auto; height: 62px; background: radial-gradient(ellipse 50% 100% at 50% 0, #c22b1e 0 82%, var(--sun) 83% 99%, transparent 100%) 0 0/112px 100% repeat-x; }
 .last-call h2 { font: 400 clamp(32px, 4.6vw, 62px)/1.08 'Bowlby One', 'Rubik', sans-serif; letter-spacing: -.01em; }
 .last-call p { max-width: 640px; margin: 22px auto 32px; font-size: 19px; }
-.last-call .last-call-note { margin: 30px auto 0; font-size: 16px; }
+.last-call .download-count { min-height: 1.6em; margin: 18px auto 0; font-size: 16px; line-height: 1.6; }
+.last-call .last-call-note { margin: 10px auto 0; font-size: 16px; }
 .last-call-stage { display: flex; justify-content: center; gap: 0 1.5vw; margin-top: 34px; padding: 0 4vw 26px; background: linear-gradient(transparent 80%, #f2a45f 80% 82%, #d98149 82%); }
 .last-call-stage .player { flex: 0 1 190px; min-width: 0; }
 
@@ -215,7 +216,8 @@ p { text-wrap: pretty; }
 .page-note { display: flex; align-items: center; gap: 9px; margin: 26px 0 0; font-weight: 500; }
 .page-card { margin-top: 34px; padding: 30px 32px; border-radius: 26px; background: var(--card); }
 .page-card h2 { margin-bottom: 10px; font-size: 25px; }
-.page-card .page-note { margin: 0 0 18px; }
+.page-card .page-note { min-height: 1.6em; margin: 0 0 4px; line-height: 1.6; }
+.page-card .download-count { min-height: 1.6em; margin: 0 0 18px; line-height: 1.6; }
 .asset-list { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
 .asset { display: inline-flex; align-items: center; gap: 11px; min-height: 56px; padding: 0 24px; border-radius: 18px; background: var(--ink); color: var(--cream); font-weight: 700; box-shadow: 0 6px 0 rgb(0 0 0 / .32); transition: transform .12s, box-shadow .12s; }
 .asset:hover { background: #3a2560; }
@@ -279,6 +281,8 @@ p { text-wrap: pretty; }
   .guide-stage li { flex: 0 1 calc(50% - 7px); } .guide-stage .player { padding: 0 20%; }
   .guide-get { display: block; } .guide-get .solid-button { width: 100%; margin-top: 22px; }
 }
+/* The version and its date take two lines on a phone. */
+@media (max-width: 480px) { .page-card .page-note { min-height: 3.2em; } }
 @media (max-width: 1100px) {
   .tapes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .github-link { display: none; }
