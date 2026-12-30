@@ -1,4 +1,5 @@
 import { ArrowUpRight, Check, Download, FileText, Package, ShieldCheck } from 'lucide-react';
+import { DownloadCount } from '../DownloadCount';
 import { Layout } from '../Layout';
 import { REPO_URL, useReleases, type Release } from '../useLatestRelease';
 import type { Lang, Translate } from '../i18n';
@@ -32,29 +33,26 @@ export function DownloadPage({ lang, t, downloadHref }: PageProps) {
 
         <div className="page-card">
           {/* The installer never waits for GitHub: only what is said about it does. */}
-          {(loading || latest) && (
-            <p className="page-note">
-              {latest
-                ? `v${latest.tag_name.replace(/^v/, '')} · ${t('dl.published')} ${formatDate(latest.published_at, lang)}`
-                : t('dl.loading')}
-            </p>
-          )}
+          {/* What GitHub adds keeps its place while it is missing, so nothing moves when it comes. */}
+          <p className="page-note">
+            {latest
+              ? `v${latest.tag_name.replace(/^v/, '')} · ${t('dl.published')} ${formatDate(latest.published_at, lang)}`
+              : loading && t('dl.loading')}
+          </p>
+          <DownloadCount lang={lang} t={t} />
           <div className="asset-list">
             <a className="asset" href={downloadHref}>
               <Download size={18} /> {t('dl.exe')}
             </a>
-            {msi && (
-              <a className="asset" href={msi.browser_download_url}>
-                <Package size={18} /> {t('dl.msi')}
-              </a>
-            )}
+            {/* Without an address it is not a link yet: hidden, and out of reach of the keyboard. */}
+            <a className="asset" href={msi?.browser_download_url} style={msi ? undefined : { visibility: 'hidden' }}>
+              <Package size={18} /> {t('dl.msi')}
+            </a>
           </div>
           <p>{t('dl.unsigned')}</p>
-          {latest && (
-            <a className="text-link" href={latest.html_url} target="_blank" rel="noreferrer">
-              {t('dl.viewrelease')} <ArrowUpRight size={15} />
-            </a>
-          )}
+          <a className="text-link" href={latest?.html_url} target="_blank" rel="noreferrer" style={latest ? undefined : { visibility: 'hidden' }}>
+            {t('dl.viewrelease')} <ArrowUpRight size={15} />
+          </a>
         </div>
 
         <h2 className="page-h2">{t('dl.steps.h')}</h2>
